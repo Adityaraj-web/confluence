@@ -206,26 +206,38 @@ contract V2Handler is Test, V207Helpers {
             d * 1e18,
             (shapeSeed >> 6) % 4 != 0
         );
+        // Most ships are followed by their registration (the maker joins the market); some are not (a re-ship).
+        if ((shapeSeed >> 10) % 4 != 0) doRegister(makerSeed % 12, poolSeed % 2);
+    }
+
+    /// @dev The first maker at or after `seed` that has a strategy in `pool` (else `seed` itself): the actions below
+    ///      mostly act on makers that have something to act on, so the market is populated and churns.
+    function _shipped(uint256 seed, uint256 pool) internal view returns (uint256) {
+        for (uint256 i; i < 12; i++) {
+            uint256 m = (seed % 12 + i) % 12;
+            if (cur1[m][pool] != 0) return m;
+        }
+        return seed % 12;
     }
 
     function register(uint256 makerSeed, uint256 poolSeed) external {
-        doRegister(makerSeed % 12, poolSeed % 2);
+        doRegister(_shipped(makerSeed, poolSeed % 2), poolSeed % 2);
     }
 
     function unregister(uint256 makerSeed, uint256 poolSeed) external {
-        doUnregister(makerSeed % 12, poolSeed % 2);
+        doUnregister(_shipped(makerSeed, poolSeed % 2), poolSeed % 2);
     }
 
     function evict(uint256 callerSeed, uint256 makerSeed, uint256 poolSeed) external {
-        doEvict(callerSeed % N_MAKERS, makerSeed % N_MAKERS, poolSeed % 2);
+        doEvict(callerSeed % N_MAKERS, _shipped(makerSeed, poolSeed % 2), poolSeed % 2);
     }
 
     function dock(uint256 makerSeed, uint256 poolSeed) external {
-        doDock(makerSeed % 12, poolSeed % 2);
+        doDock(_shipped(makerSeed, poolSeed % 2), poolSeed % 2);
     }
 
     function spend(uint256 makerSeed, uint256 tokenSeed, uint256 bpsSeed) external {
-        doSpend(makerSeed % 12, tokenSeed % 2, bpsSeed % 10_001);
+        doSpend(_shipped(makerSeed, tokenSeed >> 1), tokenSeed % 2, bpsSeed % 10_001);
     }
 
     function allowance(uint256 makerSeed, uint256 onSeed) external {
