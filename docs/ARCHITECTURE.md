@@ -4,7 +4,7 @@ v2 turns the hook into a small on-chain router. Inside `beforeSwap` it reads eve
 
 v1 (tag `v1-hackathon`, frozen in `contracts/src/v1/` by V2-00) stays the reference for everything this file does not change; its design is kept in Appendix A below.
 
-**Numbering.** Code comments, specs and DECISIONS entries written before V2-12 say "ARCHITECTURE-v2 section N". That means section N of this file (sections 1 to 8 below). The v1 text keeps its own numbers, prefixed with `A.` (v1 section 5 is A.5). V2-12 merged the two files (D-48).
+**Numbering.** Code comments, specs and DECISIONS entries written before V2-12 say "ARCHITECTURE-v2 section N". That means section N of this file (sections 1 to 8 below). The v1 text keeps its own numbers, prefixed with `A.` (v1 section 5 is A.5). V2-12 merged the two files (D-50).
 
 ## 1. Contracts
 

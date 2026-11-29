@@ -200,9 +200,9 @@ Live mode sends real swaps to your fork and refuses to run unless the RPC is an 
 
 ```bash
 # contracts (from contracts/; needs MAINNET_RPC_URL and FORK_BLOCK in the root .env)
-forge test --no-match-path "test/invariant/*"            # 68 tests, fork tests
+forge test --no-match-path "test/invariant/*"            # fork tests
 forge test --match-contract V2InvariantsTest --fuzz-seed 0x212 -vv   # V2-12 invariant campaign, about 2 minutes
-forge test                                               # everything: 73 passed at the last full run
+forge test                                               # everything: 377 passed at the last full run (V2-12)
 
 # scripts (from the repo root)
 pnpm --dir scripts test                                  # 28 unit tests, no chain

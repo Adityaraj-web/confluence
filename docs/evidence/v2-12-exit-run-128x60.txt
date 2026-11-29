@@ -1,0 +1,79 @@
+# V2-12 exit run (one-off). Command, with the inline forge-config in V2Invariants.t.sol temporarily set to runs = 128, depth = 60 (restored after):
+# cd contracts; set -a; source ../.env; set +a; forge test --match-contract V2InvariantsTest --match-test invariant_ --fuzz-seed 0x212 -vv
+# Call counts vary between runs even with a seed (D-22), so this log is the evidence, not a reproduction.
+Compiling 1 files with Solc 0.8.30
+Solc 0.8.30 finished in 45.03s
+Compiler run successful with warnings:
+Warning (3075): Comparison of internal function pointers can yield unexpected results in the legacy pipeline with the optimizer enabled, and will be disallowed entirely in the next breaking release.
+  --> lib/swap-vm/test/utils/ProgramBuilder.sol:36:17:
+   |
+36 |             if (self.opcodes[i] == targetOpcode) {
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Warning: Failure from "/home/adityaraj_paul/confluence/contracts/cache/invariant/failures/V2InvariantsTest/invariants/invariant_V212_registryBounded" file was ignored because invariant test settings have changed: target selectors changed
+
+Ran 1 test for test/invariant/V2Invariants.t.sol:V2InvariantsTest
+[PASS]
+V2InvariantsTest invariants:
+[PASS] invariant_V212_anchorConstantWithinABlock
+[PASS] invariant_V212_booksExactAndDeltasNet
+[PASS] invariant_V212_hookHoldsNothingAndAllowancesZero
+[PASS] invariant_V212_legsPlusPoolEqualTheTrade
+[PASS] invariant_V212_lensEqualsTheSwap
+[PASS] invariant_V212_makerValueConservedPerStrategy
+[PASS] invariant_V212_neverRevertsWherePoolOnlyPasses
+[PASS] invariant_V212_neverWorseThanPoolOnly
+[PASS] invariant_V212_noFillOutsideTheBand
+[PASS] invariant_V212_noFillWhileDriftBroken
+[PASS] invariant_V212_noUnexpectedRevert
+[PASS] invariant_V212_registryBounded
+[PASS] invariant_V212_statusCodesAndLegsValid
+ V2InvariantsTest invariants (runs: 128, calls: 7680, reverts: 0)
+
+╭-----------+---------------+-------+---------+----------╮
+| Contract  | Selector      | Calls | Reverts | Discards |
++========================================================+
+| V2Handler | advance       | 890   | 0       | 0        |
+|-----------+---------------+-------+---------+----------|
+| V2Handler | allowance     | 448   | 0       | 0        |
+|-----------+---------------+-------+---------+----------|
+| V2Handler | dock          | 434   | 0       | 0        |
+|-----------+---------------+-------+---------+----------|
+| V2Handler | evict         | 464   | 0       | 0        |
+|-----------+---------------+-------+---------+----------|
+| V2Handler | flashRegister | 453   | 0       | 0        |
+|-----------+---------------+-------+---------+----------|
+| V2Handler | refuseNextLeg | 425   | 0       | 0        |
+|-----------+---------------+-------+---------+----------|
+| V2Handler | register      | 488   | 0       | 0        |
+|-----------+---------------+-------+---------+----------|
+| V2Handler | ship          | 910   | 0       | 0        |
+|-----------+---------------+-------+---------+----------|
+| V2Handler | shock         | 468   | 0       | 0        |
+|-----------+---------------+-------+---------+----------|
+| V2Handler | spend         | 457   | 0       | 0        |
+|-----------+---------------+-------+---------+----------|
+| V2Handler | swap          | 1814  | 0       | 0        |
+|-----------+---------------+-------+---------+----------|
+| V2Handler | unregister    | 429   | 0       | 0        |
+╰-----------+---------------+-------+---------+----------╯
+
+Logs:
+  swaps / reverted / bothReverted / lensChecked 10 1 1
+  neverRevertChecked / outOfScope / lensChecked / limitSkipped 7 2 2
+  status FILLED/REVERT/BAND/DRIFT/UNDERFUNDED 6 3 10
+      0 5
+  status MINLEG/GAS/MATH/NOTBETTER/PLAN 6 11 0
+      3 0
+  legs filled 0/1/2/3 7 0 0
+     3: 2
+  registerOk/refused evictOk flash flashEvicted 24 1 0
+      5 3
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 604.94s (603.96s CPU time)
+
+Ran 1 test suite in 605.02s (604.94s CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
+
+real	10m51.811s
+user	1m49.048s
+sys	0m7.890s
