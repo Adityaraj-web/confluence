@@ -303,8 +303,9 @@ contract V2Handler is Test, V207Helpers {
     ) internal returns (uint256 sIdx) {
         address a = makers[m];
         _fund(m, usdcAmt, mumbAmt);
-        StrategyTemplate.Params memory p =
-            StrategyTemplate.Params({feeE9: fee, bandBps: band, driftTicks: drift, exclusive: exclusive, salt: ++saltCtr});
+        StrategyTemplate.Params memory p = StrategyTemplate.Params({
+            feeE9: fee, bandBps: band, driftTicks: drift, exclusive: exclusive, salt: ++saltCtr
+        });
         bytes memory prog = StrategyTemplate.program(p, manager, keys[pool], address(hook.bandGuard()));
         address[] memory tokens = new address[](2);
         tokens[0] = usdc;
@@ -522,8 +523,9 @@ contract V2Handler is Test, V207Helpers {
         modeCount[exactIn ? 0 : 1]++;
         if (!c.rOk) {
             nReverted++;
-            if (!c.gOk) nBothReverted++;
-            else if (c.inScope) {
+            if (!c.gOk) {
+                nBothReverted++;
+            } else if (c.inScope) {
                 nNeverRevertChecked++;
                 _fail(P_NEVER_REVERT, "hooked swap reverted where the pool-only reference passed (in scope)");
             } else {
@@ -582,11 +584,17 @@ contract V2Handler is Test, V207Helpers {
     /// @dev Never worse than the pool-only reference, minus one unit of rounding (V2-07, V2-08).
     function _neverWorse(Ctx memory c) internal {
         if (c.exactIn) {
-            if (c.rPaid < c.gPaid) _fail(P_NEVER_WORSE, "exact in: the hooked swap took less input than pool-only");
-            else if (c.rPaid == c.gPaid && c.rGot + 1 < c.gGot) _fail(P_NEVER_WORSE, "exact in: less output than pool-only");
+            if (c.rPaid < c.gPaid) {
+                _fail(P_NEVER_WORSE, "exact in: the hooked swap took less input than pool-only");
+            } else if (c.rPaid == c.gPaid && c.rGot + 1 < c.gGot) {
+                _fail(P_NEVER_WORSE, "exact in: less output than pool-only");
+            }
         } else {
-            if (c.rGot < c.gGot) _fail(P_NEVER_WORSE, "exact out: less output than pool-only");
-            else if (c.rGot == c.gGot && c.rPaid > c.gPaid + 1) _fail(P_NEVER_WORSE, "exact out: more input than pool-only");
+            if (c.rGot < c.gGot) {
+                _fail(P_NEVER_WORSE, "exact out: less output than pool-only");
+            } else if (c.rGot == c.gGot && c.rPaid > c.gPaid + 1) {
+                _fail(P_NEVER_WORSE, "exact out: more input than pool-only");
+            }
         }
     }
 

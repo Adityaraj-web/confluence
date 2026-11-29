@@ -93,12 +93,12 @@ contract V212UniversalRouterTest is SplitBase {
         if (exactIn) {
             // forge-lint: disable-next-line(unsafe-typecast)
             uint128 a = uint128(amount);
-            params[0] = mh
-                ? abi.encode(InSingleMH(k, zfo, a, 0, 0, ""))
-                : abi.encode(InSingle(k, zfo, a, 0, ""));
+            params[0] = mh ? abi.encode(InSingleMH(k, zfo, a, 0, 0, "")) : abi.encode(InSingle(k, zfo, a, 0, ""));
             params[1] = abi.encode(cIn, amount);
             params[2] = abi.encode(cOut, uint256(0));
-            actions = abi.encodePacked(uint8(Actions.SWAP_EXACT_IN_SINGLE), uint8(Actions.SETTLE_ALL), uint8(Actions.TAKE_ALL));
+            actions = abi.encodePacked(
+                uint8(Actions.SWAP_EXACT_IN_SINGLE), uint8(Actions.SETTLE_ALL), uint8(Actions.TAKE_ALL)
+            );
         } else {
             // forge-lint: disable-next-line(unsafe-typecast)
             uint128 a = uint128(amount);
@@ -107,7 +107,9 @@ contract V212UniversalRouterTest is SplitBase {
                 : abi.encode(OutSingle(k, zfo, a, type(uint128).max, ""));
             params[1] = abi.encode(cIn, uint256(type(uint128).max));
             params[2] = abi.encode(cOut, amount);
-            actions = abi.encodePacked(uint8(Actions.SWAP_EXACT_OUT_SINGLE), uint8(Actions.SETTLE_ALL), uint8(Actions.TAKE_ALL));
+            actions = abi.encodePacked(
+                uint8(Actions.SWAP_EXACT_OUT_SINGLE), uint8(Actions.SETTLE_ALL), uint8(Actions.TAKE_ALL)
+            );
         }
         inputs = new bytes[](1);
         inputs[0] = abi.encode(actions, params);
@@ -238,13 +240,17 @@ contract V212UniversalRouterTest is SplitBase {
             }
             (uint256 pc, uint256 plo, uint256 phi) = _pin(id, exactIn, burn);
             bool within = failures == 0 || (failures <= pc && minFail >= plo && maxFail <= phi);
-            console2.log(exactIn ? "UR exact-in" : "UR exact-out", burn ? "burning guard, fixture" : "legit, fixture", id);
+            console2.log(
+                exactIn ? "UR exact-in" : "UR exact-out", burn ? "burning guard, fixture" : "legit, fixture", id
+            );
             console2.log("   limits where pool-only passes / hooked failures", checked, failures);
             if (failures > 0) console2.log("   lowest / highest failing limit", minFail, maxFail);
             if (!within) findings++;
             if (!report) {
                 assertGe(checked, 15, "the pool alone passes at enough limits");
-                assertTrue(within, "FINDING: a failing gas-limit window through the Universal Router outside the V2-11 pin");
+                assertTrue(
+                    within, "FINDING: a failing gas-limit window through the Universal Router outside the V2-11 pin"
+                );
             }
         }
         if (report) console2.log("fixtures with a window outside the pin", findings);

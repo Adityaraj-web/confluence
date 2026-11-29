@@ -148,7 +148,9 @@ contract V2InvariantsTest is RegistryBase {
     }
 
     function invariant_V212_registryBounded() public view {
-        assertTrue(handler.registryOk(), "registry: > MAX_STRATEGIES, duplicate maker or hash, or a hash not the template");
+        assertTrue(
+            handler.registryOk(), "registry: > MAX_STRATEGIES, duplicate maker or hash, or a hash not the template"
+        );
     }
 
     function invariant_V212_statusCodesAndLegsValid() public view {
@@ -254,7 +256,9 @@ contract V2InvariantsTest is RegistryBase {
         handler.doFlash(12, 0);
         handler.doFlash(13, 1);
         for (uint256 s; s < 10; s++) {
-            assertGt(handler.statusCount(s) + (s == 0 ? 0 : 0), 0, string.concat("status code reached: ", vm.toString(s)));
+            assertGt(
+                handler.statusCount(s) + (s == 0 ? 0 : 0), 0, string.concat("status code reached: ", vm.toString(s))
+            );
         }
         for (uint256 n; n < 4; n++) {
             assertGt(handler.legsHist(n), 0, string.concat("legs filled reached: ", vm.toString(n)));
@@ -294,15 +298,30 @@ contract V2InvariantsTest is RegistryBase {
         for (uint256 i; i < 10; i++) {
             st[i] = handler.statusCount(i);
         }
-        console2.log("swaps / reverted / bothReverted / lensChecked", handler.nSwaps(), handler.nReverted(), handler.nBothReverted());
-        console2.log("neverRevertChecked / outOfScope / lensChecked / limitSkipped", handler.nNeverRevertChecked(), handler.nOutOfScope(), handler.nLensChecked());
+        console2.log(
+            "swaps / reverted / bothReverted / lensChecked",
+            handler.nSwaps(),
+            handler.nReverted(),
+            handler.nBothReverted()
+        );
+        console2.log(
+            "neverRevertChecked / outOfScope / lensChecked / limitSkipped",
+            handler.nNeverRevertChecked(),
+            handler.nOutOfScope(),
+            handler.nLensChecked()
+        );
         console2.log("status FILLED/REVERT/BAND/DRIFT/UNDERFUNDED", st[0], st[1], st[2]);
         console2.log("   ", st[3], st[4]);
         console2.log("status MINLEG/GAS/MATH/NOTBETTER/PLAN", st[5], st[6], st[7]);
         console2.log("   ", st[8], st[9]);
         console2.log("legs filled 0/1/2/3", handler.legsHist(0), handler.legsHist(1), handler.legsHist(2));
         console2.log("   3:", handler.legsHist(3));
-        console2.log("registerOk/refused evictOk flash flashEvicted", handler.nRegisterOk(), handler.nRegisterRefused(), handler.nEvictOk());
+        console2.log(
+            "registerOk/refused evictOk flash flashEvicted",
+            handler.nRegisterOk(),
+            handler.nRegisterRefused(),
+            handler.nEvictOk()
+        );
         console2.log("   ", handler.nFlash(), handler.nFlashEvicted());
     }
 }

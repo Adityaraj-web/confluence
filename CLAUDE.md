@@ -2,7 +2,7 @@
 
 CONFLUENCE is a Uniswap v4 hook that blends a native pool with makers' 1inch Aqua strategies inside one swap.
 v1 was built at ETHGlobal Mumbai (Nov 5-7, 2026) by Adityaraj Paul and Ayush Bhowmick (tag `v1-hackathon`).
-v2 is a solo continuation by Adityaraj. **Current work: Phase 1 (protocol), specs V2-00 to V2-12.**
+v2 is a solo continuation by Adityaraj. **Phase 1 (protocol), specs V2-00 to V2-12, is done and awaits Adityaraj's PR; the next work is Phase 2 (deployment) and Phase 3 (front end), see the Phase 1 handoff in `docs/PROGRESS.md`.**
 
 ## v2 in seven steps (one swap)
 1. Any caller swaps on the pool with empty `hookData`; the PoolManager calls `beforeSwap`.
