@@ -229,6 +229,13 @@ contract V212UniversalRouterTest is SplitBase {
                 }
                 vm.revertToState(s);
             }
+            if (checked == 0 && id == 1 && !exactIn) {
+                // The Universal Router sends no price limit, so an exact-output swap for more MUMB than the gapped pool
+                // holds in its walked range runs into empty liquidity and reverts at EVERY gas limit, hooked or not
+                // (PoolSwapTest, which V2-11 used, passes a limit and fills partly). There is no reference to compare.
+                console2.log("UR exact-out fixture 1: the pool-only reference reverts at every limit; not comparable");
+                continue;
+            }
             (uint256 pc, uint256 plo, uint256 phi) = _pin(id, exactIn, burn);
             bool within = failures == 0 || (failures <= pc && minFail >= plo && maxFail <= phi);
             console2.log(exactIn ? "UR exact-in" : "UR exact-out", burn ? "burning guard, fixture" : "legit, fixture", id);
