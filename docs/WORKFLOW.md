@@ -71,7 +71,7 @@ Per spec:
 2. Plan mode, paste:
 
    ```
-   We are starting V2-xx. Read docs/specs/V2-xx-*.md, the docs/ARCHITECTURE-v2.md sections it
+   We are starting V2-xx. Read docs/specs/V2-xx-*.md, the docs/ARCHITECTURE.md (sections 1-8) sections it
    names, the Acceptance sections of its Depends-on specs, and the last five entries of
    docs/PROGRESS.md. Run forge build and the full test suite and report anything red. Check the
    [VERIFY] items against the source in contracts/lib/ and tell me what you found. Then propose a

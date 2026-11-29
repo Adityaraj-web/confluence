@@ -393,3 +393,32 @@ Entry format:
   - **CI:** Adityaraj adds the `MAINNET_RPC_URL` secret (separate key); expected usage 206 RPC requests cold, 5 warm (D-47). Not run on GitHub yet.
 - **Spec-reviewer findings:** (1) the snapshot scenarios measure 0 / 1 / 2 / 3 / 5 / 7 crossings, not 0 / 4 / 7 (no scenario crosses 4; exact out at most 2); D-47 and GAS.md say so; no resize (Adityaraj, Nov 28). (2) Closed: sweep fixture 4 (gapped pool, 3 makers, 600 USDC in / 500 MUMB out: 4 and 3 crossings, 5 and 4 steps, not truncated) has 0 failing limits in all 3 variants and both modes, with no change to `STEP_GAS`. (3) Closed: `test_V211_reserveConstantsArePinned` pins `GAS_RESERVE`, `STEP_GAS`, `MAX_TICK_STEPS`, `RESERVE_MAX`, `MIN_LEG_GAS` and the 1,290,000 gate. CLAUDE.md's rule names `MAX_TICK_RANGES` and `MAX_TICK_STEPS`. Note: the burning-guard sweep test uses about 992M of Foundry's per-test gas limit (about 1.07e9), so a further fixture needs a split into two tests.
 - Open issues: none new.
+
+## 2026-11-29 · V2-12 · Adityaraj · Done (spec-reviewer run recorded below; not merged, no tags)
+- **What shipped:** `contracts/test/invariant/V2Handler.sol` (17 actions, two hooked pools, 14 makers, pool-only ghost reference) and `V2Invariants.t.sol` (13 invariants, `handlerReachesAllPaths`, the F08 mapping test, `V2PinsTest`: three flash-eviction pins and the M3 and mirror pin); `contracts/test/gas/V212UniversalRouter.t.sol` (4 tests); docs: ARCHITECTURE merged (v1 = Appendix A), THREATS row 6, GAS (Universal Router), D-48 to D-50, README v2 section (Ayush credited as co-builder of v1), FEATURES, pointers. F08 suite deleted. **No change to `src/`.**
+- **Red first:** the skeleton commit 46d79cb had `handlerReachesAllPaths` red (no FILLED leg). The pins, the Universal Router sweep and the F08 mapping test were written after the handler and were not red first.
+- **Campaign:** committed 24 runs x depth 50 (about 101 s); exit run 128 x 60, seed 0x212: 7,680 calls, 0 reverts, 13 of 13 invariants pass, 605 s. No counterexample found; one handler bug (a seed overflow in `_shipped`) was mine and is fixed.
+- **Universal Router sweep:** no failing window beyond V2-11's pin (D-50). Nothing changed.
+- **Mutations (5):** MUT1, MUT3, MUT5 killed; MUT4 survived one layer (drift is checked in `MakerVenue` and in the guard), killed with both; MUT2 (never-worse comparison in the splitter and `PlanCheck`) survived the campaign: only a forged plan reaches it, and V2-10's `test_V210_planWorseThanItsOwnPoolOnlyIsRefused` covers that (D-49).
+- **Final run:** `forge test` 377 passed, 0 failed, 0 skipped (52 suites; baseline 370 / 50); Python reference 15 OK; `gen_vectors.py` output identical (no diff); `forge snapshot --check --tolerance 5` on the 25 CI tests passes; `forge fmt` applied to the new files. Sizes: hook 20,993 B (margin 3,583), Splitter 21,504, SplitterOut 21,079, Lens 13,606, BandGuardV2 3,811 (unchanged).
+- **Stripped runtime hashes at this commit (code without the metadata trailer, first 8 bytes of keccak):** hook 0x435ff420234af237, Splitter 0x4552f077300104a3, SplitterOut 0x52b4861658e95a32, Lens 0x47bf33a5d3e16543, BandGuardV2 0x7193dcce66b4b215 (unchanged since V2-04).
+- **Phase 1 exit (Adityaraj):** open the PR `v2/12-invariants` into `main` and merge it with `--no-ff` (the repository's rule). The merge commit marks Phase 1 exit; there is no `v2-phase1` tag (D-48). Claude Code did neither.
+- **Spec-reviewer findings (no correctness or hard-rule problems; 377 passed re-run by the reviewer):** (1) the seed is not committed: the committed config is inline runs and depth only, so a plain `forge test` uses a random seed; the exit run is reproduced by the command at the top of `docs/evidence/v2-12-exit-run-128x60.txt` (inline config temporarily 128 x 60, `--fuzz-seed 0x212`), and call counts vary even with a seed (D-22); fixed in the docs, not in the config. (2) D-50 omitted two F08 tests: now mapped (below). (3) ARCHITECTURE pointed at D-48, now D-50. (4) this finding list was missing, now here. (5) README test counts were stale, now 377. (6) informational: the exact-in output comparison runs only when the hooked and pool-only swaps pay the same; when the hooked swap pays more (pool-only stopped at the price limit) output is not compared; not weaker than the spec, left as is.
+- Open issues: none new.
+
+### Phase 1 handoff (every carry-over from V2-00 to V2-12, closed or assigned)
+- **Closed in V2-12:** flash-loaned eviction (accepted residual, D-48); Universal Router gas-limit sweep (D-50); v1 F08 suite (retired, D-50); ARCHITECTURE merge.
+- **Phase 2 (deployment and verification):**
+  - Deploy order: `ConfluenceSplitter`, `ConfluenceSplitterOut`, then mine the hook salt (permission bits `beforeSwap` and `beforeSwapReturnDelta` only), then the hook with its three constructor arguments; the hook deploys `BandGuardV2`. Verify the hook, both splitters, the Lens and the guard on the explorer against this commit's sources (the Splitter's metadata hash differs from V2-07's; do not build from V2-07).
+  - A pool has no price until its first swap (`AnchorNotInitialised`): do a seed swap before any `register`.
+  - Re-registration emits `MakerUnregistered` then `MakerRegistered`; the indexer must handle it.
+  - Unichain: the router address is [VERIFY]-answered in D-33 and G0 for V2-00; re-check the Universal Router and Permit2 addresses on the target chain before reusing the V2-12 sweep.
+  - The deployer needs ETH for mining and deployment.
+- **Phase 3 (front end, Lens, indexer):**
+  - Quote with `ConfluenceLens` and V4Quoter (D-37); pin the hook address.
+  - Send `gasLimit = max(eth_estimateGas, Lens.minHookGas + the pool's share)`, never `eth_estimateGas` alone (D-40, GAS.md section 5); `minHookGas` is 2,165,265 / 2,957,790 / 3,754,847 for 1 / 2 / 3 legs.
+  - Exact-output event fields; `pnpm abis` after the final ABI.
+  - Indexer: flag repeated eviction and re-registration churn on one slot (D-48).
+  - Show the THREATS.md residual risks (fee-on-transfer, `approve(0)` reverts, ERC-777 callbacks, flash eviction, the walk-bound window) where a user chooses a pool.
+  - Known product gaps and levers not taken: reading six makers to fill three costs 234,425 gas (D-42); a dropped leg would put a 3-maker swap under 1,000,000 gas (D-43); the `PlanCheck` call cost; the exact-output product gap (V2-09).
+- **Residual risks accepted, all in THREATS.md:** flash eviction; a window of gas limits on pools whose path exceeds the walk bound (D-40); unsupported token behaviours.

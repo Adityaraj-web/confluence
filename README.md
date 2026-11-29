@@ -12,6 +12,20 @@ Built at ETHGlobal Mumbai (Nov 5-7, 2026), Classic track, team of two. Prizes: U
 
 ---
 
+## v2 (Phase 1: the protocol)
+
+A Uniswap v4 pool that blends its own liquidity with makers' 1inch Aqua strategies in one swap, priced on-chain, never worse than the pool alone.
+
+- **v1** (tag `v1-hackathon`) was built at ETHGlobal Mumbai by **Adityaraj Paul and Ayush Bhowmick**. A trader needed an off-chain hint to use the makers.
+- **v2** is a solo continuation by Adityaraj. The hook solves the best split in closed form inside `beforeSwap`, for exact input and exact output, with empty `hookData`: 1,000 USDC for the demo pool gives 991549859869719173233 wei MUMB (v1 with its hint: 991549823315669231761).
+- Makers carry their own guard: fills are pinned to a block-start price no single transaction can move (`BandGuardV2`).
+- The hook is immutable and ownerless. Aqua can never make a swap fail where the same swap pool-only passes, if the pool's own path fits the walk bound ([`docs/GAS.md`](docs/GAS.md) section 6).
+- Design: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) (v2 in sections 1 to 8, v1 in Appendix A). Attacks and residual risks: [`docs/THREATS.md`](docs/THREATS.md). Gas: [`docs/GAS.md`](docs/GAS.md). Why things are as they are: [`docs/DECISIONS.md`](docs/DECISIONS.md) (D-27 onward is v2). Status: [`docs/FEATURES.md`](docs/FEATURES.md).
+- Phase 1 (specs V2-00 to V2-12) is the protocol only. Deployment (Phase 2) and the new front end (Phase 3) are not done; the sections below describe v1 and its demo.
+
+---
+
+
 ## 1. The pitch and the problem
 
 CONFLUENCE is a Uniswap v4 hook whose pool depth comes from a maker's 1inch Aqua strategy, not from locked liquidity. A new token's pool starts thin, and the usual fix is for a market maker to lock inventory in that one pool, where it can serve nothing else. Here the maker's tokens stay in her own wallet until the moment of a fill, and the hook buys part of each swap from her strategy inside the same transaction while the pool curve fills the rest.
@@ -186,9 +200,9 @@ Live mode sends real swaps to your fork and refuses to run unless the RPC is an 
 
 ```bash
 # contracts (from contracts/; needs MAINNET_RPC_URL and FORK_BLOCK in the root .env)
-forge test --no-match-path "test/invariant/*"            # 68 tests, fork tests
-forge test --match-path test/invariant/ConfluenceInvariants.t.sol --fuzz-seed 0xf08 -vv   # F08, about 3 minutes
-forge test                                               # everything: 73 passed at the last full run
+forge test --no-match-path "test/invariant/*"            # fork tests
+forge test --match-contract V2InvariantsTest --fuzz-seed 0x212 -vv   # V2-12 invariant campaign, about 2 minutes
+forge test                                               # everything: 377 passed at the last full run (V2-12)
 
 # scripts (from the repo root)
 pnpm --dir scripts test                                  # 28 unit tests, no chain

@@ -37,7 +37,7 @@ Build in this order. A feature starts only when the features it depends on are D
 
 # v2 Phase 1 (protocol)
 
-Solo build by Adityaraj from Nov 11, 2026. Design: `docs/ARCHITECTURE-v2.md`. Build in milestone order; within a milestone, follow Depends on. V2-03 needs only V2-00 and may run in parallel with V2-01/02.
+Solo build by Adityaraj from Nov 11, 2026. Design: `docs/ARCHITECTURE.md`. Build in milestone order; within a milestone, follow Depends on. V2-03 needs only V2-00 and may run in parallel with V2-01/02.
 
 | ID | Spec | Milestone | Depends on | Status | Gate |
 | --- | --- | --- | --- | --- | --- |
@@ -53,4 +53,4 @@ Solo build by Adityaraj from Nov 11, 2026. Design: `docs/ARCHITECTURE-v2.md`. Bu
 | V2-09 | Quoting parity and Lens | M4 | V2-07, V2-08 | Done (not merged) | D-37; `ConfluenceLens` (13,434 B), `PlanCheck` shared with the hook; Lens = V4Quoter = swap, both modes; `poolExact` false only past the walk (V4Quoter exact there) |
 | V2-10 | Attack suite | M5 Proof | V2-04 to V2-08 | Done (not merged) | D-38, D-39; `test/attack/` A00-A15 and v1 A01/A06; hook: no-return-safe settle, `take` in try/catch, transient lock (+186 B); `docs/THREATS.md` |
 | V2-11 | Gas budget | M5 | V2-07 to V2-09 | Done (not merged) | D-40 to D-47; amount-bounded walk, `readOut` fold, reserve that follows the pool's work (hook +174 B); 3 makers exact in 1,037,807 gas (was 1,109,900); `contracts/.gas-snapshot` (25), `docs/GAS.md`, CI `gas.yml`; gate 1,290,000 gas |
-| V2-12 | Invariants v2 and Phase 1 exit | M5 | all | Todo | Phase 1 exit |
+| V2-12 | Invariants v2 and Phase 1 exit | M5 | all | Done (not merged) | D-48 to D-50; 13 invariants x 17 actions on the fork; exit run 128x60 green; flash eviction accepted; F08 retired; Phase 1 exit = the PR merge commit (no tag) |
