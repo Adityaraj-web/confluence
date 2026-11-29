@@ -37,7 +37,7 @@ Build in this order. A feature starts only when the features it depends on are D
 
 # v2 Phase 1 (protocol)
 
-Solo build by Adityaraj from Nov 11, 2026. Design: `docs/ARCHITECTURE-v2.md`. Build in milestone order; within a milestone, follow Depends on. V2-03 needs only V2-00 and may run in parallel with V2-01/02.
+Solo build by Adityaraj from Nov 11, 2026. Design: `docs/ARCHITECTURE.md`. Build in milestone order; within a milestone, follow Depends on. V2-03 needs only V2-00 and may run in parallel with V2-01/02.
 
 | ID | Spec | Milestone | Depends on | Status | Gate |
 | --- | --- | --- | --- | --- | --- |

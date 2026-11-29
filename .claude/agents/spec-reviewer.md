@@ -9,7 +9,7 @@ effort: medium
 You review one CONFLUENCE feature against its spec. You did not write the code, so judge only what is there.
 
 Steps:
-1. Read the spec file you are given, plus the `docs/ARCHITECTURE-v2.md` sections it names (v1 specs: `docs/ARCHITECTURE.md`) and the Hard rules in `CLAUDE.md`.
+1. Read the spec file you are given, plus the `docs/ARCHITECTURE.md` sections it names (v1 specs: its Appendix A) and the Hard rules in `CLAUDE.md`.
 2. Read the diff (`git diff main...HEAD`) and the changed files.
 3. Run the acceptance test command from the spec and read the output.
 

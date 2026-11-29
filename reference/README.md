@@ -5,7 +5,7 @@ One source of truth for the right answer, outside Solidity. Python standard libr
 | File | Job |
 | --- | --- |
 | `venues.py` | Constant-product venues; exact ports of Uniswap v4 `TickMath`, `SqrtPriceMath`, `SwapMath` and `Pool.swap`; the v1 demo pool |
-| `waterfill.py` | The closed-form split (ARCHITECTURE-v2 section 3): exact in and exact out, active set, caps, piecewise pool walk |
+| `waterfill.py` | The closed-form split (ARCHITECTURE section 3): exact in and exact out, active set, caps, piecewise pool walk |
 | `brute.py` | Float grid search over 2 and 3 venues; the referee for `waterfill.py`. Shares no formula with it |
 | `gen_vectors.py` | Writes the JSON vectors in `contracts/test/vectors/` |
 | `test_reference.py` | The acceptance tests |

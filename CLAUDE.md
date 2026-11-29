@@ -30,7 +30,7 @@ v2 is a solo continuation by Adityaraj. **Current work: Phase 1 (protocol), spec
 - [ ] Committed on the spec branch with `V2-xx:` messages; merged to `main` with `--no-ff`
 
 ## How we work (read first)
-- ONE spec at a time from `docs/specs/V2-*.md`. Before coding: read the spec, the `docs/ARCHITECTURE-v2.md` sections it names, and the last five PROGRESS entries. Propose a plan in plan mode and wait for approval.
+- ONE spec at a time from `docs/specs/V2-*.md`. Before coding: read the spec, the `docs/ARCHITECTURE.md` sections it names, and the last five PROGRESS entries. Propose a plan in plan mode and wait for approval.
 - Write the acceptance tests first and show them red, then make them green.
 - A spec is done only when every check under **Acceptance** passes and the command output is shown.
 - A design change gets one DECISIONS entry (decision, why, date). Never silently change an interface a spec defines.
@@ -77,7 +77,7 @@ contracts/
 reference/                 Python reference model (stdlib only)
 scripts/                   TypeScript (strategy builder, demo runner)
 web/                       v1 replay app (frozen until Phase 3)
-docs/                      ARCHITECTURE-v2.md, specs/V2-*.md, DECISIONS, PROGRESS, FEATURES, THREATS, GAS
+docs/                      ARCHITECTURE.md (v2; v1 in Appendix A), specs/V2-*.md, DECISIONS, PROGRESS, FEATURES, THREATS, GAS
 ```
 
 ## Commands
@@ -96,7 +96,7 @@ docs/                      ARCHITECTURE-v2.md, specs/V2-*.md, DECISIONS, PROGRES
 - Solidity 0.8.30. TS SDKs `@1inch/swap-vm-sdk` 0.4.0, `@1inch/aqua-sdk` 0.3.0, exact.
 - SwapVM sorts tokenA < tokenB; v4 sorts currency0 < currency1. They line up.
 - v1 reference numbers (D-21): 1,000 USDC pool-only 984934194542570551127 wei MUMB; hinted best (hint 550000000) 991549823315669231761 wei.
-- Constants (ARCHITECTURE-v2 section 5) were fixed by V2-11, D-40 to D-47: `MAX_STRATEGIES` 6, `MAX_LEGS` 3, `MAX_TICK_RANGES` 8, `MAX_TICK_STEPS` 16, `MIN_LEG_BPS` 50, `EMA_HALF_LIFE` 60 s, `GAS_RESERVE` 170,000, `LEG_GAS_CAP` 640,000, `MIN_LEG_GAS` 160,000, `PLAN_GAS_CAP` 1,700,000, `STEP_GAS` 60,000, `RESERVE_MAX` 1,130,000. A legged swap needs a gas limit of at least `Lens.minHookGas` + the pool's share, not `eth_estimateGas` (D-40).
+- Constants (ARCHITECTURE section 5) were fixed by V2-11, D-40 to D-47: `MAX_STRATEGIES` 6, `MAX_LEGS` 3, `MAX_TICK_RANGES` 8, `MAX_TICK_STEPS` 16, `MIN_LEG_BPS` 50, `EMA_HALF_LIFE` 60 s, `GAS_RESERVE` 170,000, `LEG_GAS_CAP` 640,000, `MIN_LEG_GAS` 160,000, `PLAN_GAS_CAP` 1,700,000, `STEP_GAS` 60,000, `RESERVE_MAX` 1,130,000. A legged swap needs a gas limit of at least `Lens.minHookGas` + the pool's share, not `eth_estimateGas` (D-40).
 
 ## Hard rules
 - IMPORTANT: Aqua can never make a v4 swap fail where the same swap with every leg skipped (same hooked pool, pool-only) passes, if the pool's own path fits the walk bound (the walk covers the amount within `MAX_TICK_RANGES` segments and `MAX_TICK_STEPS` steps). Past the bound a measured, pinned window of gas limits remains (D-40). Every router call is inside try/catch; any failure settles back and the pool fills that share.
@@ -123,7 +123,7 @@ docs/                      ARCHITECTURE-v2.md, specs/V2-*.md, DECISIONS, PROGRES
 - When a test fails, fix the cause. Never loosen an assertion or skip a test without asking.
 
 ## Where to look
-- v2 design: `docs/ARCHITECTURE-v2.md`. v1 design: `docs/ARCHITECTURE.md`.
+- v2 design: `docs/ARCHITECTURE.md` sections 1-8. v1 design: its Appendix A.
 - Why things are as they are: `docs/DECISIONS.md` (D-27 onward is v2).
 - Handoff log: `docs/PROGRESS.md`. Loop and prompts: `docs/WORKFLOW.md`.
 - Extruction interface and registers: `src/instructions/Extruction.sol`, `src/libs/VM.sol` in swap-vm v1.0.2 under `contracts/lib/`.
