@@ -10,7 +10,14 @@ import {Currency} from "@uniswap/v4-core/src/types/Currency.sol";
 import {PoolKey} from "@uniswap/v4-core/src/types/PoolKey.sol";
 
 import {ConfluenceLens} from "../../src/ConfluenceLens.sol";
+import {Vm} from "forge-std/Vm.sol";
+import {IAqua} from "@1inch/aqua/src/interfaces/IAqua.sol";
+import {BalanceDelta} from "@uniswap/v4-core/src/types/BalanceDelta.sol";
+import {ConfluenceHook} from "../../src/ConfluenceHook.sol";
+import {LegStatus} from "../../src/ConfluenceSplitter.sol";
+import {StrategyTemplate} from "../../src/libraries/StrategyTemplate.sol";
 import {RegistryBase} from "../base/RegistryBase.t.sol";
+import {V207Helpers} from "../base/SplitBase.t.sol";
 import {V2Handler} from "./V2Handler.sol";
 
 /// @notice V2-12: stateful fuzzing of the whole market (both pools, 14 makers, the registry, the anchor, both modes,
@@ -266,6 +273,21 @@ contract V2InvariantsTest is RegistryBase {
         assertEq(handler.valueConserved(), 0, "value conserved");
     }
 
+    /// @notice The F08 suite retires after this one covers its properties (D-48 has the table). Each F08 invariant maps
+    ///         to a V2 invariant below; this test drives the market through the handler and then calls each mapped one.
+    ///         F08 `hookHoldsNothing` -> `hookHoldsNothingAndAllowancesZero`; `makerValueConserved` ->
+    ///         `makerValueConservedPerStrategy`; `noAquaFillOutsideBand` -> `noFillOutsideTheBand`;
+    ///         `splitNeverWorseThanPoolOnly` -> `neverWorseThanPoolOnly`.
+    function test_V212_f08PropertiesAreCovered() public {
+        handler.doSwap(0, true, true, 1_000e6, 12_000_000, false, false);
+        handler.doSwap(1, false, false, 300e6, 12_000_000, false, false);
+        invariant_V212_hookHoldsNothingAndAllowancesZero();
+        invariant_V212_makerValueConservedPerStrategy();
+        invariant_V212_noFillOutsideTheBand();
+        invariant_V212_neverWorseThanPoolOnly();
+        assertGt(handler.statusCount(0), 0, "the properties were checked on real fills");
+    }
+
     /// @dev Logging only (D-22: no pass/fail on per-run counters, Foundry resets state between runs).
     function afterInvariant() public view {
         uint256[10] memory st;
@@ -282,5 +304,195 @@ contract V2InvariantsTest is RegistryBase {
         console2.log("   3:", handler.legsHist(3));
         console2.log("registerOk/refused evictOk flash flashEvicted", handler.nRegisterOk(), handler.nRegisterRefused(), handler.nEvictOk());
         console2.log("   ", handler.nFlash(), handler.nFlashEvicted());
+    }
+}
+
+/// @notice V2-12 pins: flash-loaned depth eviction accepted as a residual risk (V2-10 scenario 6, THREATS.md row 6),
+///         and the M3 numbers unchanged. Registry of six makers with depth 1,000 to 6,000 on each side.
+contract V2PinsTest is RegistryBase, V207Helpers {
+    uint256 internal constant M3_OUT = 991549859869719173233;
+
+    function setUp() public override {
+        super.setUp();
+        _swap(keyV2, trader, true, -1, ""); // one raw unit: the fee takes it all, the pool stays the v1 demo pool
+        vm.prank(deployer);
+        mumb.mint(trader, 100_000e18);
+    }
+
+    function _clean() internal view {
+        assertEq(IERC20(USDC).balanceOf(address(hookV2)), 0, "hook USDC");
+        assertEq(mumb.balanceOf(address(hookV2)), 0, "hook MUMB");
+        assertEq(address(hookV2).balance, 0, "hook ETH");
+        assertEq(IERC20(USDC).allowance(address(hookV2), ROUTER), 0, "hook -> router USDC");
+        assertEq(mumb.allowance(address(hookV2), ROUTER), 0, "hook -> router MUMB");
+        assertEq(IERC20(USDC).allowance(ROUTER, AQUA), 0, "router -> Aqua USDC");
+        assertEq(mumb.allowance(ROUTER, AQUA), 0, "router -> Aqua MUMB");
+    }
+
+    function _salted(uint64 salt) internal pure returns (StrategyTemplate.Params memory p) {
+        p = _p();
+        p.salt = salt;
+    }
+
+    /// @dev Borrow `amt` of each token, ship, register, repay: one transaction's worth of depth.
+    function _flash(address a, uint256 amt, uint64 salt) internal {
+        _fund(a, amt * 1e18, amt * 1e6);
+        _ship(a, _salted(salt), amt * 1e18, amt * 1e6);
+        vm.prank(a);
+        hookV2.register(keyV2, _salted(salt));
+        uint256 u = IERC20(USDC).balanceOf(a);
+        uint256 m = mumb.balanceOf(a);
+        vm.startPrank(a);
+        IERC20(USDC).transfer(address(0xbeef), u);
+        mumb.transfer(address(0xbeef), m);
+        vm.stopPrank();
+    }
+
+    function _got(bool zfo, uint256 amount) internal returns (uint256 got) {
+        BalanceDelta d = _swap(keyV2, trader, zfo, -int256(amount), "");
+        got = uint256(uint128(zfo ? mumbAmount(d) : usdcAmount(d)));
+    }
+
+    /// @dev The same swap with every slot unregistered, from the current state (restored).
+    function _gotPoolOnly(bool zfo, uint256 amount) internal returns (uint256 got) {
+        uint256 snap = vm.snapshotState();
+        ConfluenceHook.Slot[] memory sl = hookV2.strategiesOf(idV2);
+        for (uint256 i; i < sl.length; i++) {
+            vm.prank(sl[i].maker);
+            hookV2.unregister(keyV2);
+        }
+        got = _got(zfo, amount);
+        require(vm.revertToStateAndDelete(snap), "revert failed");
+    }
+
+    function test_V212_flashEvictionIsResidual() public {
+        _fill(6);
+        address victim = makers[0];
+        bytes32 vHash = hookV2.strategiesOf(idV2)[0].strategyHash;
+        uint256 vU = IERC20(USDC).balanceOf(victim);
+        uint256 vM = mumb.balanceOf(victim);
+        (uint256 vv0,) = IAqua(AQUA).rawBalances(victim, ROUTER, vHash, address(mumb));
+        (uint256 vu0,) = IAqua(AQUA).rawBalances(victim, ROUTER, vHash, USDC);
+
+        vm.recordLogs();
+        _flash(makers[7], 1_500, 1);
+        Vm.Log[] memory logs = vm.getRecordedLogs();
+        uint256 evicted;
+        for (uint256 i; i < logs.length; i++) {
+            if (logs[i].emitter == address(hookV2) && logs[i].topics[0] == ConfluenceHook.MakerEvicted.selector) {
+                evicted++;
+                assertEq(address(uint160(uint256(logs[i].topics[2]))), victim, "the victim was evicted");
+                (, ConfluenceHook.EvictReason r) = abi.decode(logs[i].data, (bytes32, ConfluenceHook.EvictReason));
+                assertEq(uint8(r), uint8(ConfluenceHook.EvictReason.DISPLACED), "displaced");
+            }
+        }
+        assertEq(evicted, 1, "one eviction");
+        assertFalse(_isRegistered(victim), "the smallest real maker lost its slot");
+        assertTrue(_isRegistered(makers[7]), "the borrowed depth holds the slot");
+
+        // No value moved: the victim's wallet, Aqua balances and strategy are untouched.
+        assertEq(IERC20(USDC).balanceOf(victim), vU, "victim wallet USDC");
+        assertEq(mumb.balanceOf(victim), vM, "victim wallet MUMB");
+        (uint256 vv1,) = IAqua(AQUA).rawBalances(victim, ROUTER, vHash, address(mumb));
+        (uint256 vu1,) = IAqua(AQUA).rawBalances(victim, ROUTER, vHash, USDC);
+        assertEq(vv1, vv0, "victim Aqua MUMB");
+        assertEq(vu1, vu0, "victim Aqua USDC");
+
+        // A swap in between: never worse than pool-only, the attacker's emptied slot is only underfunded.
+        uint256 po = _gotPoolOnly(true, 1_000e6);
+        vm.recordLogs();
+        uint256 got = _got(true, 1_000e6);
+        (ConfluenceHook.Leg[] memory legs,) = _legsFrom(vm.getRecordedLogs(), address(hookV2));
+        assertGe(got + 1, po, "never worse than pool-only");
+        assertEq(_countStatus(legs, LegStatus.SKIP_UNDERFUNDED), 1, "exactly the attacker's slot is underfunded");
+        _clean();
+
+        // Anyone frees the slot; the victim registers again at no cost.
+        vm.prank(address(0xCAFE));
+        hookV2.evict(keyV2, makers[7]);
+        assertFalse(_isRegistered(makers[7]), "the emptied slot is evictable by anyone");
+        _register(victim, _p());
+        assertTrue(_isRegistered(victim), "the victim is back");
+        _clean();
+    }
+
+    /// @dev The attack repeats every block: the same victim, again, with a fresh strategy (new salt) each time.
+    function test_V212_flashEvictionRepeatsEachBlock() public {
+        _fill(6);
+        address victim = makers[0];
+        for (uint256 round; round < 3; round++) {
+            _flash(makers[7], 1_500, uint64(round + 1));
+            assertFalse(_isRegistered(victim), "evicted again");
+            vm.prank(address(0xCAFE));
+            hookV2.evict(keyV2, makers[7]);
+            _register(victim, _p());
+            assertTrue(_isRegistered(victim), "back again");
+            assertEq(hookV2.strategiesOf(idV2).length, 6, "registry full again");
+            vm.roll(block.number + 1);
+            vm.warp(block.timestamp + 12);
+            _swap(keyV2, trader, true, -1, ""); // the next block's first swap
+            _clean();
+        }
+    }
+
+    /// @dev A competitor already in the registry has a motive: with the victim gone its flow goes to the others. The
+    ///      competitor needs a second address for the loan (a registered maker re-registering only replaces its own
+    ///      slot). Cost to the attacker: gas plus the loan fee; nothing of anyone's moves.
+    function test_V212_flashEvictionByACompetitorGivesItTheVictimsFlow() public {
+        // Six makers of equal depth (1,000); the victim (slot 0, so the one a tie evicts) is the cheapest (0.05% fee),
+        // so it is among the three legs a trade fills. With six makers of 1,000 to 6,000 the shallowest has no flow at
+        // all (MAX_LEGS is 3): the motive below needs the shallow maker to be competitive on price.
+        StrategyTemplate.Params memory cheap = _p();
+        cheap.feeE9 = 500_000;
+        _join(makers[0], 1_000e18, 1_000e6, cheap);
+        for (uint256 i = 1; i < 6; i++) {
+            _join(makers[i], 1_000e18, 1_000e6, _p());
+        }
+        bytes32 vHash = hookV2.strategiesOf(idV2)[0].strategyHash;
+        bytes32 cHash = hookV2.strategiesOf(idV2)[5].strategyHash; // the competitor, already in the registry
+        uint256 po = _gotPoolOnly(true, 1_000e6);
+
+        uint256 s0 = vm.snapshotState();
+        vm.recordLogs();
+        uint256 withVictim = _got(true, 1_000e6);
+        (ConfluenceHook.Leg[] memory l0,) = _legsFrom(vm.getRecordedLogs(), address(hookV2));
+        require(vm.revertToStateAndDelete(s0), "revert failed");
+
+        _flash(makers[8], 1_500, 1); // the competitor's sybil evicts the victim
+        assertFalse(_isRegistered(makers[0]), "the victim lost its slot");
+        vm.recordLogs();
+        uint256 without = _got(true, 1_000e6);
+        (ConfluenceHook.Leg[] memory l1,) = _legsFrom(vm.getRecordedLogs(), address(hookV2));
+
+        assertGt(_legIn(l0, vHash), 0, "the victim had flow while it was in the registry");
+        assertGt(_legIn(l1, cHash), _legIn(l0, cHash), "the competitor now takes more of the trade");
+        assertEq(_countStatus(l1, LegStatus.SKIP_UNDERFUNDED), 1, "the sybil's slot is underfunded, nothing else");
+        assertGe(withVictim + 1, po, "never worse than pool-only (victim in)");
+        assertGe(without + 1, po, "never worse than pool-only (victim evicted)");
+        _clean();
+    }
+
+    function _legIn(ConfluenceHook.Leg[] memory legs, bytes32 h) internal pure returns (uint256) {
+        for (uint256 i; i < legs.length; i++) {
+            if (legs[i].strategyHash == h) return legs[i].amountIn;
+        }
+        return 0;
+    }
+
+    /// @notice M3 and its mirror, unchanged by V2-12 (hook not touched): 1,000 USDC with the 100,000-deep maker.
+    function test_V212_m3AndMirrorUnchanged() public {
+        uint256 s = vm.snapshotState();
+        _join(makers[0], 100_000e18, 100_000e6, _p());
+        uint256 got = _got(true, 1_000e6);
+        assertEq(got, M3_OUT, "M3: 1,000 USDC with empty hookData");
+        _clean();
+        require(vm.revertToStateAndDelete(s), "revert failed");
+
+        _join(makers[0], 100_000e18, 100_000e6, _p());
+        uint256 usdcBefore = IERC20(USDC).balanceOf(trader);
+        BalanceDelta d = _swap(keyV2, trader, true, int256(M3_OUT), "");
+        assertEq(uint256(uint128(mumbAmount(d))), M3_OUT, "mirror: exact output delivered");
+        assertEq(usdcBefore - IERC20(USDC).balanceOf(trader), 1_000_000_001, "mirror: 1,000,000,001 raw USDC");
+        _clean();
     }
 }
