@@ -1,6 +1,6 @@
 # CONFLUENCE
 
-**Live site: https://confluence-delta-seven.vercel.app/**
+**Live site: https://confluence-app.vercel.app/**
 
 *A v4 pool with almost no locked liquidity that trades deep, because its depth sits in makers' own wallets via Aqua.*
 
