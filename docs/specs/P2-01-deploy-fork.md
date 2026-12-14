@@ -52,7 +52,7 @@
 - Broadcast run on the anvil fork: `docs/evidence/p2-01-fork-run.txt` shows the decoded ConfluenceSwap events of both swaps **from the broadcast receipts**, each with a FILLED leg.
 - L1 fee method checked independently (amended Dec 14, 2026, D-51): for one real recent Unichain transaction priced above the 100-byte floor, the Fjord formula with a port of the node's FastLZ on the **signed** bytes equals the `l1Fee` in its receipt to the wei, and `getL1Fee` at its block on the **unsigned** bytes equals the same formula at (FastLZ of the unsigned bytes + 68) to the wei. The oracle's error against the receipt is reported over N real transactions, the largest next to the cost table. The L2 gas of the first splitter deploy also matches `eth_estimateGas` on live Unichain from the deployer address (within the estimate's normal overshoot, stated).
 - `docs/evidence/p2-01-cost.md` has the full table, the subtotals, the 5× line, the inputs with block numbers, and the verdict line. GAS.md and PROGRESS carry the summary.
-- `grep -rn confluence-delta-seven` finds nothing in README.md or docs/.
+- `grep -rn confluence-delta-seven` finds nothing in README.md or docs/ outside docs/specs/ (this spec names the old URL).
 - Full suite at the final commit: previous 377 + the new tests pass, 0 failed (with `.env`); Python reference 15 OK; `forge snapshot --check --tolerance 5` green. If the new fork tests need `UNICHAIN_RPC_URL`, they skip cleanly without it and CI stays green (the plan says whether CI gets the secret).
 - Hook, splitters, Lens, PlanCheck and BandGuardV2 sources are unchanged (`git diff main -- contracts/src` is empty).
 
