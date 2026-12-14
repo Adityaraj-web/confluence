@@ -12,6 +12,22 @@ Built at ETHGlobal Mumbai (Nov 5-7, 2026), Classic track, team of two. Prizes: U
 
 ---
 
+## Deployed on Unichain
+
+**CONFLUENCE is an unaudited prototype.** Read [`docs/THREATS.md`](docs/THREATS.md) before using it.
+
+CONFLUENCE v2's contracts are on Unichain mainnet (chain id 130), deployed on Dec 14, 2026.
+
+| Contract | Address | Explorer |
+| --- | --- | --- |
+| ConfluenceSplitter | `0x42f341b4f3dD385fE091d949B6359765aB6bCCFa` | [Uniscan](https://uniscan.xyz/address/0x42f341b4f3dD385fE091d949B6359765aB6bCCFa#code) · [Blockscout](https://unichain.blockscout.com/address/0x42f341b4f3dD385fE091d949B6359765aB6bCCFa?tab=contract) |
+| ConfluenceSplitterOut | `0xb6Fce96d09668F8b27498975b30d828dE233c240` | [Uniscan](https://uniscan.xyz/address/0xb6Fce96d09668F8b27498975b30d828dE233c240#code) · [Blockscout](https://unichain.blockscout.com/address/0xb6Fce96d09668F8b27498975b30d828dE233c240?tab=contract) |
+| ConfluenceHook | `0xb2921D8c278033538c5Bda5ED366e73C1de14088` | [Uniscan](https://uniscan.xyz/address/0xb2921D8c278033538c5Bda5ED366e73C1de14088#code) · [Blockscout](https://unichain.blockscout.com/address/0xb2921D8c278033538c5Bda5ED366e73C1de14088?tab=contract) |
+| BandGuardV2 | `0x417C6F66bAE642106d81926D22320F07CAd41FCc` | [Uniscan](https://uniscan.xyz/address/0x417C6F66bAE642106d81926D22320F07CAd41FCc#code) · [Blockscout](https://unichain.blockscout.com/address/0x417C6F66bAE642106d81926D22320F07CAd41FCc?tab=contract) |
+| ConfluenceLens | `0x8083b46Dd7F0ec0083A7464d5155A1f2582E3476` | [Uniscan](https://uniscan.xyz/address/0x8083b46Dd7F0ec0083A7464d5155A1f2582E3476#code) · [Blockscout](https://unichain.blockscout.com/address/0x8083b46Dd7F0ec0083A7464d5155A1f2582E3476?tab=contract) |
+
+These are the contracts only: no pool has been created on this hook and no maker is registered by this project yet. Transactions, constructor arguments and compiler settings are in [`deployments/unichain.json`](deployments/unichain.json); the runbook is [`docs/DEPLOY.md`](docs/DEPLOY.md). Blockscout shows a partial match: the code is identical, the metadata hash is not reproducible there (D-54).
+
 ## v2 (Phase 1: the protocol)
 
 A Uniswap v4 pool that blends its own liquidity with makers' 1inch Aqua strategies in one swap, priced on-chain, never worse than the pool alone.
@@ -21,7 +37,7 @@ A Uniswap v4 pool that blends its own liquidity with makers' 1inch Aqua strategi
 - Makers carry their own guard: fills are pinned to a block-start price no single transaction can move (`BandGuardV2`).
 - The hook is immutable and ownerless. Aqua can never make a swap fail where the same swap pool-only passes, if the pool's own path fits the walk bound ([`docs/GAS.md`](docs/GAS.md) section 6).
 - Design: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) (v2 in sections 1 to 8, v1 in Appendix A). Attacks and residual risks: [`docs/THREATS.md`](docs/THREATS.md). Gas: [`docs/GAS.md`](docs/GAS.md). Why things are as they are: [`docs/DECISIONS.md`](docs/DECISIONS.md) (D-27 onward is v2). Status: [`docs/FEATURES.md`](docs/FEATURES.md).
-- Phase 1 (specs V2-00 to V2-12) is the protocol only. Deployment (Phase 2) and the new front end (Phase 3) are not done; the sections below describe v1 and its demo.
+- Phase 1 (specs V2-00 to V2-12) is the protocol. The contracts are deployed (above); a mainnet pool and the new front end (Phase 3) are not done. The sections below describe v1 and its demo.
 
 ---
 
@@ -202,7 +218,7 @@ Live mode sends real swaps to your fork and refuses to run unless the RPC is an 
 # contracts (from contracts/; needs MAINNET_RPC_URL and FORK_BLOCK in the root .env)
 forge test --no-match-path "test/invariant/*"            # fork tests
 forge test --match-contract V2InvariantsTest --fuzz-seed 0x212 -vv   # V2-12 invariant campaign, about 2 minutes
-forge test                                               # everything: 377 passed at the last full run (V2-12)
+forge test                                               # everything: 388 passed at the last full run (P2-02)
 
 # scripts (from the repo root)
 pnpm --dir scripts test                                  # 28 unit tests, no chain
