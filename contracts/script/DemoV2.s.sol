@@ -267,14 +267,16 @@ contract DemoV2 is Script {
     }
 
     /// @notice Anyone may call (a script); the transaction is the trader's. Sends the swap with
-    ///         `gasLimit = Lens.minHookGas + estimate`: the estimate is a pool-only limit (GAS.md section 5), so the
-    ///         sum is a conservative upper bound on what a legged swap needs (D-53). Returns the limit.
+    ///         `gasLimit = Lens.minHookGas + estimate`. The estimate is the least limit at which this very call passes:
+    ///         a pool-only limit when the trader's bound allows a pool-only fill (GAS.md section 5), a legged limit
+    ///         when it does not. Either covers the gas spent outside the legs, so the sum is a conservative upper
+    ///         bound on what a legged swap needs (D-53). Returns the limit.
     /// @param estimate `eth_estimateGas` of the same call.
     function swap(Env memory e, bool exactIn, uint256 amount, uint256 estimate) public returns (uint256 gasLimit) {
         ConfluenceLens.Breakdown memory q = _quote(e, exactIn, amount);
         gasLimit = q.minHookGas + estimate;
         _send(e, _swapCall(e, exactIn, amount, _bound(exactIn, q)), gasLimit);
-        console.log("estimate (pool-only)  ", estimate);
+        console.log("estimate of this call ", estimate);
         console.log("Lens minHookGas       ", q.minHookGas);
         console.log("gas limit sent        ", gasLimit);
     }
@@ -289,6 +291,9 @@ contract DemoV2 is Script {
         ConfluenceLens.Breakdown memory q = _quote(e, exactIn, amount);
         bytes memory data = _swapCall(e, exactIn, amount, _bound(exactIn, q));
         uint256 estimate = _rpcEstimate(e.trader, data);
+        // For the record only: the same swap with no bound, so a pool-only fill passes.
+        uint256 unbounded = _rpcEstimate(e.trader, _swapCall(e, exactIn, amount, exactIn ? 0 : type(uint128).max));
+        console.log("estimate with no bound", unbounded);
         console.log("quoted totalIn        ", q.totalIn);
         console.log("quoted totalOut       ", q.totalOut);
         swap(e, exactIn, amount, estimate);
