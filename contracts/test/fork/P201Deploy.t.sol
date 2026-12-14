@@ -105,6 +105,18 @@ contract P201DeployTest is Test {
         vm.warp(block.timestamp + 1);
     }
 
+    /// @dev The contracts a recorded state diff shows as created, in creation order.
+    function _created(Vm.AccountAccess[] memory acc) internal pure returns (address[] memory created) {
+        uint256 n;
+        created = new address[](acc.length);
+        for (uint256 i; i < acc.length; i++) {
+            if (acc[i].kind == VmSafe.AccountAccessKind.Create && !acc[i].reverted) created[n++] = acc[i].account;
+        }
+        assembly ("memory-safe") {
+            mstore(created, n)
+        }
+    }
+
     function _key() internal view returns (PoolKey memory) {
         return demo.poolKey(e);
     }
@@ -247,16 +259,26 @@ contract P201DeployTest is Test {
     function test_P201_addressesMatchPrediction() public {
         uint64 nonce = vm.getNonce(deployer);
         DeployV2.Deployment memory p = deployScript.predict(deployer);
+        vm.startStateDiffRecording();
         _deploy();
-        assertEq(d.splitter, p.splitter, "splitter");
-        assertEq(d.splitterOut, p.splitterOut, "splitterOut");
-        assertEq(d.hook, p.hook, "hook");
-        assertEq(d.salt, p.salt, "salt");
-        assertEq(d.bandGuard, p.bandGuard, "guard");
-        assertEq(d.lens, p.lens, "lens");
-        // The predictions are what the deployer's nonce says, not just what the script says.
-        assertEq(p.splitter, vm.computeCreateAddress(deployer, nonce), "CREATE from nonce");
-        assertEq(p.lens, vm.computeCreateAddress(deployer, nonce + 3), "CREATE from nonce + 3");
+        address[] memory created = _created(vm.stopAndReturnStateDiff());
+
+        // What the chain created, against what was predicted. (`deploy` returns its predictions, so comparing those
+        // alone would prove nothing.)
+        address[5] memory want = [p.splitter, p.splitterOut, p.hook, p.bandGuard, p.lens];
+        assertEq(created.length, want.length, "number of contracts");
+        for (uint256 i; i < want.length; i++) {
+            assertEq(created[i], want[i], "created where predicted");
+        }
+        // And the predictions are what the nonce, the factory, the salt and the init code say.
+        bytes memory initCode = abi.encodePacked(
+            type(ConfluenceHook).creationCode, abi.encode(address(manager), p.splitter, p.splitterOut)
+        );
+        assertEq(p.splitter, vm.computeCreateAddress(deployer, nonce), "splitter from nonce");
+        assertEq(p.splitterOut, vm.computeCreateAddress(deployer, nonce + 1), "splitterOut from nonce + 1");
+        assertEq(p.hook, vm.computeCreate2Address(p.salt, keccak256(initCode), CREATE2_FACTORY), "hook from salt");
+        assertEq(p.bandGuard, vm.computeCreateAddress(p.hook, 1), "guard from the hook");
+        assertEq(p.lens, vm.computeCreateAddress(deployer, nonce + 3), "lens from nonce + 3");
 
         (address usdc, address mumb) = demo.predictTokens(deployer);
         e = demo.setupWith(e);
@@ -267,19 +289,14 @@ contract P201DeployTest is Test {
     function test_P201_deploysOnlyOurContracts() public {
         vm.startStateDiffRecording();
         _deployAndSetup();
-        Vm.AccountAccess[] memory acc = vm.stopAndReturnStateDiff();
+        address[] memory created = _created(vm.stopAndReturnStateDiff());
 
-        address[] memory created = new address[](acc.length);
-        uint256 n;
-        for (uint256 i; i < acc.length; i++) {
-            if (acc[i].kind == VmSafe.AccountAccessKind.Create && !acc[i].reverted) created[n++] = acc[i].account;
-        }
         address[7] memory want =
             [d.splitter, d.splitterOut, d.hook, d.bandGuard, d.lens, address(e.usdc), address(e.mumb)];
-        assertEq(n, want.length, "number of contracts created");
+        assertEq(created.length, want.length, "number of contracts created");
         for (uint256 i; i < want.length; i++) {
             uint256 seen;
-            for (uint256 j; j < n; j++) {
+            for (uint256 j; j < created.length; j++) {
                 if (created[j] == want[i]) seen++;
             }
             assertEq(seen, 1, "expected contract not created exactly once");
