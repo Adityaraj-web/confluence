@@ -13,6 +13,11 @@ BS=https://unichain.blockscout.com
     echo "p202-verify: $REC is missing" >&2
     exit 1
 }
+state() { # address: what Blockscout says
+    curl -s -m 30 -A p202-verify "$BS/api/v2/smart-contracts/$1" |
+        python3 -I -c 'import json,sys; print("verified" if json.load(sys.stdin).get("is_verified") else "NOT verified")' 2>/dev/null ||
+        echo "status unreadable"
+}
 get() { python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["contracts"][sys.argv[2]][sys.argv[3]])' "$REC" "$1" "$2"; }
 SETTINGS="--chain 130 --compiler-version 0.8.30 --num-of-optimizations 700 --via-ir --evm-version cancun --watch"
 TMP=$(mktemp -d)
@@ -34,13 +39,17 @@ for key in splitter splitterOut hook bandGuard lens; do
     args=$(get $key constructorArgs)
     extra=()
     [ "$args" = 0x ] || extra=(--constructor-args "$args")
-    # shellcheck disable=SC2086
-    forge verify-contract "$addr" "src/$name.sol:$name" $SETTINGS "${extra[@]}" \
-        --verifier blockscout --verifier-url "$BS/api/" >"$TMP/$name.log" 2>&1 || true
-    sleep 5
-    status=$(curl -s -m 30 -A p202-verify "$BS/api/v2/smart-contracts/$addr" |
-        python3 -I -c 'import json,sys; print("verified" if json.load(sys.stdin).get("is_verified") else "NOT verified")' ||
-        echo "status unreadable")
+    # Blockscout rate-limits keyless requests: skip what is verified, and wait before each retry.
+    status=$(state "$addr")
+    for wait in 0 60 120 180 240; do
+        [ "$status" != verified ] || break
+        sleep "$wait"
+        # shellcheck disable=SC2086
+        forge verify-contract "$addr" "src/$name.sol:$name" $SETTINGS "${extra[@]}" \
+            --skip-is-verified-check --verifier blockscout --verifier-url "$BS/api/" >"$TMP/$name.log" 2>&1 || true
+        sleep 20
+        status=$(state "$addr")
+    done
     echo "| $name | \`$addr\` | $status |" >>"$OUT"
     [ "$status" = verified ] || {
         echo "- $name: $(tail -5 "$TMP/$name.log" | tr '\n' ' ')" >>"$TMP/failures"
