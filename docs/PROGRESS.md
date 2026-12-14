@@ -437,3 +437,16 @@ Entry format:
   - **For P2-03, pick the gas formula there:** `G = minHookGas + est` double counts when `est` comes from a slippage-bounded call (1.44M against 170k for the same swap with no bound): `eth_estimateGas` is then already a legged limit, not the pool's share (refines D-40; D-53). `minHookGas + est` is safe but high (3.59M for about 400k used); `max(est, minHookGas + unbounded est)` is about 2.32M.
   - **For Phase 3:** do not read `eth_estimateGas` as "the pool's share" without saying whether the call's bound allows a pool-only fill.
 - **Open issues:** none. The `.env` line fault found on Dec 14 (`DEPLOYER_ADDRESS` on the `UNICHAIN_FORK_BLOCK` line) is fixed by Adityaraj; the runs above had overridden both values in the shell.
+
+## 2026-12-14 · P2-02 · Adityaraj · Done (not merged, no tags; the owner ran the one broadcast)
+- **Live on Unichain (130):** ConfluenceSplitter 0x42f341b4f3dD385fE091d949B6359765aB6bCCFa, ConfluenceSplitterOut 0xb6Fce96d09668F8b27498975b30d828dE233c240, ConfluenceHook 0xb2921D8c278033538c5Bda5ED366e73C1de14088, BandGuardV2 0x417C6F66bAE642106d81926D22320F07CAd41FCc, ConfluenceLens 0x8083b46Dd7F0ec0083A7464d5155A1f2582E3476. Record: `deployments/unichain.json`.
+- **What shipped:** `test/base/DeployChecks.sol` (P201's checks, shared), `test/fork/P202Live.t.sol` (3 tests), `script/p202-go-gate.sh`, `p202-record.sh` + `cost/p202_record.py`, `p202-resume-rehearsal.sh`, `p202-verify.sh`; `docs/DEPLOY.md`, evidence `p2-02-*`, README section, D-54. `contracts/src`, `DeployV2.s.sol`, `scripts/`, `web/` unchanged.
+- **Red first:** b07bb88, 0 of 3 against a stub file.
+- **Rehearsal:** a mined and a dropped pending transaction both resumed to the predicted addresses with a local signer (D-54). Mutations (2): swapped splitters in the file fail all 3 tests; the L2 fee dropped from the sum stops the record script.
+- **Cost:** 0.000010322 ETH, 24.5% under P2-01 and 12.7% under the go gate, all from prices (`docs/evidence/p2-02-cost.md`).
+- **Deviations:** Across instead of the canonical bridge; the file-versus-chain test proves transactions from their signed bytes, not receipts; the rehearsal does not exercise `l1Fee` (D-54).
+- **Spec-reviewer:** not run.
+- **Carry-overs:**
+  - **For P2-03:** no pool exists on the live hook; a pool has no anchor until its first swap. The trader needs ETH on Unichain. Pick the swap gas formula (D-53). The deployer's Unichain nonce is 4 and it holds 0.000369 ETH.
+  - **For Phase 3:** addresses from `deployments/unichain.json`; explorers show partial matches.
+  - **Before any later deploy:** make remappings independent of the checkout path, or verification is partial again.

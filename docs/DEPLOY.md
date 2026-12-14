@@ -60,3 +60,24 @@ cd contracts && forge test --match-path test/fork/P202Live.t.sol -vv
 contracts/script/p202-verify.sh        # Blockscout; prints the five Uniscan commands
 ```
 Uniscan needs a free Etherscan API key in `ETHERSCAN_API_KEY`, in your own shell.
+
+## As run, Dec 14, 2026
+| step | what happened |
+| --- | --- |
+| Fund | Across. Ethereum balance fell from 0.000469734 ETH (P2-01's reading) to 0.000056205 ETH; 0.000379717 ETH arrived on Unichain, so bridging cost about 0.000033812 ETH if nothing else moved. P2-01 had predicted 0.000097691 ETH for the canonical bridge. Unichain nonce stayed 0. |
+| Keystore | `confluence-deployer`, imported by the owner. |
+| Go gate | GO at block 66529386 (`docs/evidence/p2-02-go-gate.md`), sources at commit b053700. |
+| Broadcast | Owner, from c46c845: 4 transactions, blocks 66532624 to 66532632 (20:43:03Z to 20:43:11Z). No resume needed. |
+| Record | `deployments/unichain.json`; every address as predicted; balance change = fees to the wei. |
+| Tests | 3 P202 tests green on a fork at block 66532632. |
+| Blockscout | All five verified (partial match, D-54). Keyless submissions are rate limited: the Lens took a later retry. |
+| Uniscan | All five verified, as reported by the owner: four already were, the Lens was submitted (GUID zagnt2iic7alyxpwvcxeph5afxudwacydrazytiuacei2ullrb). |
+| Sourcify | forge also submitted all five; each reads `match` on sourcify.dev (not `exact_match`). |
+
+### Cost
+| | P2-01 predicted (ETH) | go gate expected (ETH) | paid (ETH) |
+| --- | ---: | ---: | ---: |
+| deploy, four transactions | 0.000013669 | 0.000011825 | 0.000010322 |
+
+Per transaction, and why each is more than 10% under: `docs/evidence/p2-02-cost.md`. In short, the gas matched to the
+unit; forge paid a far smaller priority fee than assumed, and the L1 data fee was higher.

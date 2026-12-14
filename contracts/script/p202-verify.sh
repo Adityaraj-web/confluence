@@ -41,7 +41,7 @@ for key in splitter splitterOut hook bandGuard lens; do
     [ "$args" = 0x ] || extra=(--constructor-args "$args")
     # Blockscout rate-limits keyless requests: skip what is verified, and wait before each retry.
     status=$(state "$addr")
-    for wait in 0 60 120 180 240; do
+    for wait in ${P202_WAITS:-0 60 120 180 240}; do
         [ "$status" != verified ] || break
         sleep "$wait"
         # shellcheck disable=SC2086
