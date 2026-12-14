@@ -40,7 +40,7 @@ anything else from the deployer. In the same directory:
 forge script script/DeployV2.s.sol --rpc-url "$UNICHAIN_RPC_URL" \
   --account confluence-deployer --sender "$DEPLOYER_ADDRESS" --resume --slow
 ```
-Rehearsed on an anvil fork by `contracts/script/p202-resume-rehearsal.sh` (output: `docs/evidence/p2-02-resume-rehearsal.txt`; back up `contracts/broadcast/DeployV2.s.sol/130/` before running it again, it moves that folder). A resumed run does not repeat DeployV2's
+Rehearsed on an anvil fork by `contracts/script/p202-resume-rehearsal.sh` (output: `docs/evidence/p2-02-resume-rehearsal.txt`). It now refuses to start while `contracts/broadcast/` or `contracts/cache/` holds a saved run: back the folders up and move them away yourself first. A resumed run does not repeat DeployV2's
 own address checks: step 5's tests do.
 The rehearsal signs locally, as the keystore does. Both a mined and a dropped pending transaction resumed to the
 predicted addresses.

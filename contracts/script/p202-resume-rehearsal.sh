@@ -7,6 +7,7 @@
 #   A: killed after the first splitter is sent; it is then mined. A transfer to the deployer lands mid-run.
 #   B: killed after the second splitter is sent; the pending transaction is then dropped.
 #
+# Refuses to start if broadcast/ or cache/ already holds a saved DeployV2 run for chain 130.
 # Needs UNICHAIN_RPC_URL in the repo-root .env. Run from anywhere:  contracts/script/p202-resume-rehearsal.sh
 set -euo pipefail
 cd "$(dirname "$0")/.." # contracts/
@@ -31,6 +32,18 @@ PORT=${P202_PORT:-8547}
 RPC=http://127.0.0.1:$PORT # the only endpoint anything is sent to
 OUT=out/p202-rehearsal
 SAVED=(broadcast/DeployV2.s.sol/130 cache/DeployV2.s.sol/130)
+# Refuse to start over a saved run: this script moves these folders into $OUT, which its next run deletes, and they
+# may be the record of a real broadcast. A dry run alone (dry-run/) is not a saved run. Keep this above everything
+# that moves or deletes.
+for d in "${SAVED[@]}"; do
+    for f in "$d"/run-*.json; do
+        [ ! -e "$f" ] || {
+            echo "p202-rehearsal: refusing to start: $f is a saved run." >&2
+            echo "  It may be the record of a live broadcast. Back up $d and move it away yourself, then run again." >&2
+            exit 1
+        }
+    done
+done
 rm -rf "$OUT"
 mkdir -p "$OUT"
 ANVIL=

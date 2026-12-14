@@ -445,8 +445,8 @@ Entry format:
 - **Rehearsal:** a mined and a dropped pending transaction both resumed to the predicted addresses with a local signer (D-54). Mutations (2): swapped splitters in the file fail all 3 tests; the L2 fee dropped from the sum stops the record script.
 - **Cost:** 0.000010322 ETH, 24.5% under P2-01 and 12.7% under the go gate, all from prices (`docs/evidence/p2-02-cost.md`).
 - **Deviations:** Across instead of the canonical bridge; the file-versus-chain test proves transactions from their signed bytes, not receipts; the rehearsal does not exercise `l1Fee` (D-54).
-- **Spec-reviewer (run after 100b8f6):** no blocking gaps, four minor notes. (1) the hook's success is shown by nonce and code, not receipt status: recorded in D-54; (2) the rehearsal had no evidence in the repo: `docs/evidence/p2-02-resume-rehearsal.txt` added; (3) open issue below; (4) this line was stale.
-- **Open issue:** `p202-resume-rehearsal.sh` moves `broadcast/DeployV2.s.sol/130` (the live run file, gitignored) into `out/p202-rehearsal/`, which the next run deletes. The committed `deployments/unichain.json` is unaffected. Back the file up before rehearsing again; the script fix is the owner's call.
+- **Spec-reviewer (run after 100b8f6):** no blocking gaps, four minor notes. (1) the hook's success is shown by nonce and code, not receipt status: recorded in D-54; (2) the rehearsal had no evidence in the repo: `docs/evidence/p2-02-resume-rehearsal.txt` added; (3) fixed, below; (4) this line was stale.
+- **Closed after the review:** `p202-resume-rehearsal.sh` could move and later delete the live run file; it now refuses to start over a saved run (D-54). Backup: `~/p2-02-broadcast-130`.
 - **Carry-overs:**
   - **For P2-03:** no pool exists on the live hook; a pool has no anchor until its first swap. The trader needs ETH on Unichain. Pick the swap gas formula (D-53). The deployer's Unichain nonce is 4 and it holds 0.000369 ETH.
   - **For Phase 3:** addresses from `deployments/unichain.json`; explorers show partial matches.
