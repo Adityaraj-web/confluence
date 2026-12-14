@@ -1,0 +1,95 @@
+P2-01 fork rehearsal: DeployV2 + DemoV2, broadcast to a local anvil fork of Unichain
+Written by contracts/script/p201-fork-run.sh on 2026-12-14T12:46Z; commit cf38b79.
+Nothing here was sent to a live network.
+
+fork block        63605700 (chain id 130)
+deployer          0xe4B6175C1549A20c57919c0EC776f50907FC61DD (impersonated; nonce on the fork at start: 0)
+trader            0xebf309025486922d4fecb6fc233a00dd6165b3ca (impersonated)
+tools             forge Version: 1.8.7
+compiler          solc 0.8.30, via_ir True, optimizer_runs 700, evm cancun
+
+== DeployV2 (predictions printed before broadcast; the script asserts each one after) ==
+  deployer               0xe4B6175C1549A20c57919c0EC776f50907FC61DD
+  deployer nonce         0
+  predicted splitter     0x42f341b4f3dD385fE091d949B6359765aB6bCCFa
+  predicted splitterOut  0xb6Fce96d09668F8b27498975b30d828dE233c240
+  predicted hook         0xb2921D8c278033538c5Bda5ED366e73C1de14088
+  predicted bandGuard    0x417C6F66bAE642106d81926D22320F07CAd41FCc
+  predicted lens         0x8083b46Dd7F0ec0083A7464d5155A1f2582E3476
+  CREATE2 factory        0x4e59b44847b379578588920cA78FbF26c0B4956C
+  hook salt              0x0000000000000000000000000000000000000000000000000000000000002539
+  hook init code hash   
+  0x5d93dcd4cbd42477255716294317acb1107dd3b99e88f579a33685e4a4931668
+  hook constructor args 
+  0x0000000000000000000000001f9840000000000000000000000000000000000400000000000000000000000042f341b4f3dd385fe091d949b6359765ab6bccfa000000000000000000000000b6fce96d09668f8b27498975b30d828de233c240
+
+== DemoV2 setup ==
+  predicted mUSDC        0x0144a0A7523AD20e1612312200F5Ee5Ae0d291A2
+  predicted mMUMB        0xB9Ed1d6a8cE11823c212E1EED8Cc09A00E766A68
+  trader                 0xEbf309025486922d4feCB6Fc233A00Dd6165B3Ca
+
+== Transactions (from the node's receipts) ==
+group       block nonce  gas limit   gas used st  tx hash  /  call
+deploy   63605701     0    6111839    4701415  1  0x6a453b8cc0c967e66e6375c6787b851433cb55855c3e78555d67773c02499486  create ConfluenceSplitter
+deploy   63605702     1    5992304    4609465  1  0xba4c388fbe892d2314e4148ab35dd089b01aab7c9f706f1c42f022e7acec2038  create ConfluenceSplitterOut
+deploy   63605703     2    7556064    5470454  1  0x4a4e6faf7db93b793606d219999b201afdbf5929c9a7da7d196dffd95afaca74  CREATE2 factory: ConfluenceHook
+deploy   63605704     3    3893669    2995130  1  0x06c3ee38270de051f2452ae6f7575b9df4158ebb7ca7bd4632d003a1476ed91e  create ConfluenceLens
+setup    63605705     4     735945     566112  1  0x6bcac82563c5604bf48b90a677e916a00380fe8822efe75842ee1eda0644ba55  create ConfluenceTestToken
+setup    63605706     5     735945     566112  1  0xd7ab9c5bc9952dc7ba858bd1c868f4c7a3422ce13d4ffaaa24acface36b5d049  create ConfluenceTestToken
+setup    63605707     6      99639      68130  1  0x16f9c3c94f1acbc5989be6c65eabac0a4dfe6576e091ab61732150034751a353  ConfluenceTestToken.mint
+setup    63605708     7      94153      68166  1  0x258c5d0c8ea0233fe90b0b3d5e1acb34497d845b5d0029ae6c8116d860b8cf53  ConfluenceTestToken.mint
+setup    63605709     8      70450      51006  1  0xee2aecde251f5cd07cd6344571f77398729691ac829d0dc7bc73df2a6287999a  ConfluenceTestToken.mint
+setup    63605710     9      71943      52086  1  0xb2823515c24e988fa5529de37e96d8a66710c9773b0e1dba7d131bbe3891d3fa  PoolManager.initialize
+setup    63605711    10      67580      46209  1  0xa5b65e593700429d300f657722e698204312964d75b076b19efc22a5108fb0b3  ConfluenceTestToken.approve
+setup    63605712    11      66030      47806  1  0x4b6f87eb43bbcd05ad8267a486f78cfd4dc13ee3b134c530dc9d0845105b1fca  Permit2.approve
+setup    63605713    12      67580      46209  1  0x427b0153b125f492555abd6c23495c988dc86e22faeac7f937204b1ed8dc751a  ConfluenceTestToken.approve
+setup    63605714    13      69933      47818  1  0x33df9e09e528f8044ae46e7eed7a6969326ff40741b1bbfab0c22116dd944f7a  Permit2.approve
+setup    63605715    14     643653     440105  1  0x5788f48cfd04b2ca2a99b4db9e20c34c1cb4d31fa720a322d2e1b3a85c04ea6c  PositionManager.modifyLiquidities
+setup    63605716    15      66030      47806  1  0x9703f328a174226aa2247238d20a1efb71bc777fc586fc5a0930f1185ee3956c  Permit2.approve
+setup    63605717    16     211049     152797  1  0x8e158de79f14a6d309d7745a3fa08c7659bb2c37c7930897a2d4b00a09b86d3d  UniversalRouter.execute
+setup    63605718    17      67650      46257  1  0x3f86bb9395c589972c1be91bf034c112979471d638cfbd10fde52fe288503f83  ConfluenceTestToken.approve
+setup    63605719    18      67650      46257  1  0xbbee3534ec589975a6e808a2ec6c23bce0ef795faf935c032c28be34efbf2e99  ConfluenceTestToken.approve
+setup    63605720    19     113665      82292  1  0x5e5837905e65f9c1eb4a05f6b94d7f8c565c47b214a23a2d63cef0e67fcec3ca  Aqua.ship
+setup    63605721    20     244602     167250  1  0x57d0aed648266e457ce02594694089debefb93526ab3f60e7d1e7c7b090ece74  ConfluenceHook.register
+setup    63605722     0      67580      46209  1  0x08cc9661c0f3f2d3e46998e5f407e2b16fefedd70124a72ee3fe67bbdb66d61e  ConfluenceTestToken.approve
+setup    63605723     1      66030      47806  1  0x1d08eba45a297769a9827f862ed9c3172dbe74464c4a1fd611354610c73855b4  Permit2.approve
+swap     63605725     2    3587545     407333  1  0xb1bce2f1276df4e88c3474d5a276fa343e7b982c81aa43c1e4a3d340f98e14d2  UniversalRouter.execute (swapExactIn)
+swap     63605727     3    3585519     389744  1  0x80c7050dc9abbf996cc22c7b95ad35a210a31f7de4684c7c444f490014d7e389  UniversalRouter.execute (swapExactOut)
+
+== swapExactIn: 0xb1bce2f1276df4e88c3474d5a276fa343e7b982c81aa43c1e4a3d340f98e14d2 ==
+eth_estimateGas of the sent call        1435686
+eth_estimateGas with no slippage bound  169599
+Lens minHookGas                        2151859
+gas limit on the transaction (G)       3587545
+gas used (receipt)                     407333
+G - gas used                           3180212
+quoted totalIn / totalOut              1000000000 / 991549859869719173233
+ConfluenceSwap, decoded from the receipt:
+  zeroForOne true
+  exactIn true
+  amountSpecified -1000000000 [-1e9]
+  snapTick 276324 [2.763e5]
+  emaTick 276324 [2.763e5]
+  sqrtPriceX96 79228162514264337593543950336000000 [7.922e34]
+  liquidity 81385316166712666 [8.138e16]
+  swapFee 3000
+  legs(hash,in,out,status) [(0xf2a8863445ee9df7aa9deaa48bbda9d73ef1c441eea770c69e78460d94469d87, 551312543 [5.513e8], 546653874936843700285 [5.466e20], 0)]
+
+== swapExactOut: 0x80c7050dc9abbf996cc22c7b95ad35a210a31f7de4684c7c444f490014d7e389 ==
+eth_estimateGas of the sent call        1435694
+eth_estimateGas with no slippage bound  150609
+Lens minHookGas                        2149825
+gas limit on the transaction (G)       3585519
+gas used (receipt)                     389744
+G - gas used                           3195775
+quoted totalIn / totalOut              1011063097 / 991549859869719173233
+ConfluenceSwap, decoded from the receipt:
+  zeroForOne true
+  exactIn false
+  amountSpecified 991549859869719173233 [9.915e20]
+  snapTick 276214 [2.762e5]
+  emaTick 276317 [2.763e5]
+  sqrtPriceX96 78795058693373580550214174551989261 [7.879e34]
+  liquidity 81385316166712666 [8.138e16]
+  swapFee 3000
+  legs(hash,in,out,status) [(0xf2a8863445ee9df7aa9deaa48bbda9d73ef1c441eea770c69e78460d94469d87, 557041657 [5.57e8], 546288890720655427375 [5.462e20], 0)]
