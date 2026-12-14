@@ -1,0 +1,29 @@
+P2-02 resume rehearsal: output of contracts/script/p202-resume-rehearsal.sh, Dec 14, 2026 (before the broadcast).
+Run on a local anvil fork of Unichain, signing locally with anvil's published dev key; nothing sent to a live network.
+Result lines only, copied from the run's log. A: killed after the first splitter was sent, then mined.
+B: killed after the second splitter was sent, then dropped. Addresses are the dev account's, not the live ones.
+
+A: splitter at predicted 0x8E45C0936fa1a65bDaD3222bEFeC6a03C83372cE
+A: splitterOut at predicted 0xBEe6FFc1E8627F51CcDF0b4399a1e1abc5165f15
+A: hook at predicted 0x5aED35A5045DaEF0e4C26DDd92BAeD5E4c4f8088
+A: bandGuard at predicted 0x1Cdfc06a72F1C340A7F647fBD8e6B3D51a477d1B
+A: lens at predicted 0x262e2b50219620226C5fB5956432A88fffd94Ba7
+wrote out/p202-rehearsal/A/unichain.json and out/p202-rehearsal/A/cost.md
+[PASS] test_P202_deploymentsFileMatchesChain() (gas: 49624583)
+[PASS] test_P202_liveHashesMatchProgress() (gas: 8927502)
+[PASS] test_P202_liveWiring() (gas: 8186627)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 4.49s (4.92s CPU time)
+Fees: 6326146794381 wei. Incoming transfers: 1234 wei. Balance change + incoming = fees, to the wei.
+- incoming 1234 wei from `0x70997970c51812dc3a010c7d01b50e0d17dc79c8` in block 66529027, tx `0x3ee867226340159de0a1448ac0dfa87859beea110665921590c8c7738d19dcca`
+B: splitter at predicted 0x8E45C0936fa1a65bDaD3222bEFeC6a03C83372cE
+B: splitterOut at predicted 0xBEe6FFc1E8627F51CcDF0b4399a1e1abc5165f15
+B: hook at predicted 0x5aED35A5045DaEF0e4C26DDd92BAeD5E4c4f8088
+B: bandGuard at predicted 0x1Cdfc06a72F1C340A7F647fBD8e6B3D51a477d1B
+B: lens at predicted 0x262e2b50219620226C5fB5956432A88fffd94Ba7
+wrote out/p202-rehearsal/B/unichain.json and out/p202-rehearsal/B/cost.md
+[PASS] test_P202_deploymentsFileMatchesChain() (gas: 49624862)
+[PASS] test_P202_liveHashesMatchProgress() (gas: 8927502)
+[PASS] test_P202_liveWiring() (gas: 8186627)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 4.07s (4.46s CPU time)
+Fees: 6909135777126 wei. Incoming transfers: 0 wei. Balance change + incoming = fees, to the wei.
+resume rehearsal passed
