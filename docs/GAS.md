@@ -134,7 +134,7 @@ A different method from the rest of this file: gas is the receipts' `gasUsed` on
 
 The swaps were sent with gas limits of 3,587,545 and 3,585,519 (`minHookGas` + the estimate, D-53). These receipts are after refunds, with test tokens and a fork's own state, so they are not comparable with the M11 numbers above.
 
-Deploy (a) + demo setup (b) + bridging (d) against 0.0005 ETH, three readings within about 20 minutes (ETH):
+Deploy (a) + demo setup (b) + bridging (d) against 0.0005 ETH, three readings within about 20 minutes (ETH; the cost tool overwrites its file, so only reading 3 is kept as evidence):
 
 | Reading | (a) + (b) | (d) bridging | fits at measured prices | fits at 5x |
 | --- | ---: | ---: | --- | --- |
