@@ -1,0 +1,68 @@
+{
+  "chainId": 130,
+  "deployer": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+  "startNonce": 0,
+  "salt": "0x0000000000000000000000000000000000000000000000000000000000002539",
+  "create2Factory": "0x4e59b44847b379578588920cA78FbF26c0B4956C",
+  "checkBlock": 66532632,
+  "compiler": {
+    "solc": "0.8.30",
+    "viaIr": true,
+    "optimizerRuns": 700,
+    "evmVersion": "cancun"
+  },
+  "mainCommit": "80b889fe78e8bbeb1abf5c8ba0516e551bc68f39",
+  "deployCommit": "c46c845",
+  "contracts": {
+    "splitter": {
+      "name": "ConfluenceSplitter",
+      "address": "0x42f341b4f3dD385fE091d949B6359765aB6bCCFa",
+      "tx": "0xefbde6f60d2b7a214c09011a5c59c6bd1c6fc48ae26361f5ed44bf8d9762ffc0",
+      "block": 66532624,
+      "creator": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+      "constructorArgs": "0x",
+      "blockscout": "https://unichain.blockscout.com/address/0x42f341b4f3dD385fE091d949B6359765aB6bCCFa?tab=contract",
+      "uniscan": "https://uniscan.xyz/address/0x42f341b4f3dD385fE091d949B6359765aB6bCCFa#code"
+    },
+    "splitterOut": {
+      "name": "ConfluenceSplitterOut",
+      "address": "0xb6Fce96d09668F8b27498975b30d828dE233c240",
+      "tx": "0xe0d6870e1c4fc684bdb5557f373396b621b9db136be52cd0f52bead3734a0476",
+      "block": 66532627,
+      "creator": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+      "constructorArgs": "0x",
+      "blockscout": "https://unichain.blockscout.com/address/0xb6Fce96d09668F8b27498975b30d828dE233c240?tab=contract",
+      "uniscan": "https://uniscan.xyz/address/0xb6Fce96d09668F8b27498975b30d828dE233c240#code"
+    },
+    "hook": {
+      "name": "ConfluenceHook",
+      "address": "0xb2921D8c278033538c5Bda5ED366e73C1de14088",
+      "tx": "0x762988ec4c984a838bdac4d514bb8d2945f17ec9ed8a7bf796f5c3235197b3b2",
+      "block": 66532630,
+      "creator": "0x4e59b44847b379578588920cA78FbF26c0B4956C",
+      "constructorArgs": "0x0000000000000000000000001f9840000000000000000000000000000000000400000000000000000000000042f341b4f3dd385fe091d949b6359765ab6bccfa000000000000000000000000b6fce96d09668f8b27498975b30d828de233c240",
+      "blockscout": "https://unichain.blockscout.com/address/0xb2921D8c278033538c5Bda5ED366e73C1de14088?tab=contract",
+      "uniscan": "https://uniscan.xyz/address/0xb2921D8c278033538c5Bda5ED366e73C1de14088#code"
+    },
+    "bandGuard": {
+      "name": "BandGuardV2",
+      "address": "0x417C6F66bAE642106d81926D22320F07CAd41FCc",
+      "tx": "0x762988ec4c984a838bdac4d514bb8d2945f17ec9ed8a7bf796f5c3235197b3b2",
+      "block": 66532630,
+      "creator": "0xb2921D8c278033538c5Bda5ED366e73C1de14088",
+      "constructorArgs": "0x",
+      "blockscout": "https://unichain.blockscout.com/address/0x417C6F66bAE642106d81926D22320F07CAd41FCc?tab=contract",
+      "uniscan": "https://uniscan.xyz/address/0x417C6F66bAE642106d81926D22320F07CAd41FCc#code"
+    },
+    "lens": {
+      "name": "ConfluenceLens",
+      "address": "0x8083b46Dd7F0ec0083A7464d5155A1f2582E3476",
+      "tx": "0xd1823cd63c5151541ab68ed8ccbe26e259ea7fd0166233e061f28e773bb5c42b",
+      "block": 66532632,
+      "creator": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+      "constructorArgs": "0x",
+      "blockscout": "https://unichain.blockscout.com/address/0x8083b46Dd7F0ec0083A7464d5155A1f2582E3476?tab=contract",
+      "uniscan": "https://uniscan.xyz/address/0x8083b46Dd7F0ec0083A7464d5155A1f2582E3476#code"
+    }
+  }
+}
