@@ -1,12 +1,10 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.30;
 
-import {Test} from "forge-std/Test.sol";
 import {Vm, VmSafe} from "forge-std/Vm.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {IAqua} from "@1inch/aqua/src/interfaces/IAqua.sol";
 import {IPoolManager} from "@uniswap/v4-core/src/interfaces/IPoolManager.sol";
-import {Hooks} from "@uniswap/v4-core/src/libraries/Hooks.sol";
 import {TransientStateLibrary} from "@uniswap/v4-core/src/libraries/TransientStateLibrary.sol";
 import {PoolIdLibrary} from "@uniswap/v4-core/src/types/PoolId.sol";
 import {PoolKey} from "@uniswap/v4-core/src/types/PoolKey.sol";
@@ -15,33 +13,22 @@ import {IV4Quoter} from "v4-periphery/src/interfaces/IV4Quoter.sol";
 
 import {ConfluenceHook} from "../../src/ConfluenceHook.sol";
 import {ConfluenceLens} from "../../src/ConfluenceLens.sol";
-import {ConfluenceSplitter, LegStatus} from "../../src/ConfluenceSplitter.sol";
-import {ConfluenceSplitterOut} from "../../src/ConfluenceSplitterOut.sol";
+import {LegStatus} from "../../src/ConfluenceSplitter.sol";
 import {StrategyTemplate} from "../../src/libraries/StrategyTemplate.sol";
 import {DeployV2} from "../../script/DeployV2.s.sol";
 import {DemoV2} from "../../script/DemoV2.s.sol";
+import {DeployChecks} from "../base/DeployChecks.sol";
 
 /// @notice P2-01 acceptance: the deploy and demo scripts themselves, run on a Unichain fork at `UNICHAIN_FORK_BLOCK`
 ///         with the real deployer address. Skips without `UNICHAIN_RPC_URL`; with it set, a missing
 ///         `DEPLOYER_ADDRESS` fails.
-contract P201DeployTest is Test {
+contract P201DeployTest is DeployChecks {
     using PoolIdLibrary for PoolKey;
     using TransientStateLibrary for IPoolManager;
 
     IV4Quoter internal constant QUOTER = IV4Quoter(0xF885781cB68A0BE66AA2AC7eDa5Fe72Bde7dA907);
 
-    /// @dev M3 (V2-07, V2-08): 1,000 USDC exact in with the M3 maker, and the exact output of that amount.
-    uint256 internal constant M3_IN = 1_000e6;
-    uint256 internal constant M3_OUT = 991549859869719173233;
     uint256 internal constant M3_OUT_PAID = 1_000_000_001;
-
-    /// @dev Stripped runtime hashes, PROGRESS V2-12: first 8 bytes of keccak(code without the metadata trailer),
-    ///      immutables as compiled (zero).
-    bytes8 internal constant HASH_HOOK = 0x435ff420234af237;
-    bytes8 internal constant HASH_SPLITTER = 0x4552f077300104a3;
-    bytes8 internal constant HASH_SPLITTER_OUT = 0x52b4861658e95a32;
-    bytes8 internal constant HASH_LENS = 0x47bf33a5d3e16543;
-    bytes8 internal constant HASH_GUARD = 0x7193dcce66b4b215;
 
     address internal deployer;
     address internal trader;
@@ -50,12 +37,6 @@ contract P201DeployTest is Test {
     DeployV2.Deployment internal d;
     DemoV2.Env internal e;
     IPoolManager internal manager;
-
-    /// @dev One entry of an artifact's `immutableReferences`; field order is the JSON keys' alphabetical order.
-    struct Ref {
-        uint256 length;
-        uint256 start;
-    }
 
     /// @dev Balances of one swap's parties; index 0 is mUSDC, 1 is mMUMB.
     struct Book {
@@ -236,24 +217,8 @@ contract P201DeployTest is Test {
         assertGt(CREATE2_FACTORY.code.length, 0, "no CREATE2 factory on Unichain at the fork block");
         _deployAndSetup();
 
-        assertEq(
-            uint160(d.hook) & Hooks.ALL_HOOK_MASK,
-            Hooks.BEFORE_SWAP_FLAG | Hooks.BEFORE_SWAP_RETURNS_DELTA_FLAG,
-            "hook flags"
-        );
-        assertEq(address(e.hook.poolManager()), 0x1F98400000000000000000000000000000000004, "PoolManager");
-        assertEq(address(e.hook.splitter()), d.splitter, "splitter");
-        assertEq(address(e.hook.splitterOut()), d.splitterOut, "splitterOut");
-        assertEq(address(e.hook.bandGuard()), d.bandGuard, "guard address");
-        assertGt(d.bandGuard.code.length, 0, "guard code");
-
-        // The Lens takes everything from `key.hooks`: it calls the deployed splitters.
-        PoolKey memory key = _key();
-        bool zfo = demo.zeroForOne(e);
-        vm.expectCall(d.splitter, abi.encodeWithSelector(ConfluenceSplitter.planExactIn.selector));
-        e.lens.quote(key, zfo, -int256(M3_IN));
-        vm.expectCall(d.splitterOut, abi.encodeWithSelector(ConfluenceSplitterOut.planExactOut.selector));
-        e.lens.quote(key, zfo, int256(M3_OUT));
+        _assertHookWiring(d.hook, 0x1F98400000000000000000000000000000000004, d.splitter, d.splitterOut, d.bandGuard);
+        _assertLensReadsThroughHooks(e.lens, _key(), demo.zeroForOne(e), d.splitter, d.splitterOut);
     }
 
     function test_P201_addressesMatchPrediction() public {
@@ -310,32 +275,6 @@ contract P201DeployTest is Test {
         _assertStripped("ConfluenceSplitterOut", d.splitterOut, HASH_SPLITTER_OUT);
         _assertStripped("ConfluenceLens", d.lens, HASH_LENS);
         _assertStripped("BandGuardV2", d.bandGuard, HASH_GUARD);
-    }
-
-    /// @dev Zeroes every immutable the compiler lists for `name` in the on-chain code, drops the metadata trailer
-    ///      (its length is its own last two bytes) and compares the hash.
-    function _assertStripped(string memory name, address at, bytes8 want) internal view {
-        bytes memory code = at.code;
-        string memory json = vm.readFile(string.concat("./out/", name, ".sol/", name, ".json"));
-        string memory path = ".deployedBytecode.immutableReferences";
-        if (vm.keyExistsJson(json, path)) {
-            string[] memory ids = vm.parseJsonKeys(json, path);
-            for (uint256 i; i < ids.length; i++) {
-                Ref[] memory refs = abi.decode(vm.parseJson(json, string.concat(path, ".", ids[i])), (Ref[]));
-                for (uint256 j; j < refs.length; j++) {
-                    for (uint256 k; k < refs[j].length; k++) {
-                        code[refs[j].start + k] = 0;
-                    }
-                }
-            }
-        }
-        uint256 trailer = (uint256(uint8(code[code.length - 2])) << 8) + uint8(code[code.length - 1]) + 2;
-        uint256 len = code.length - trailer;
-        bytes32 h;
-        assembly ("memory-safe") {
-            h := keccak256(add(code, 0x20), len)
-        }
-        assertEq(bytes8(h), want, name);
     }
 
     function test_P201_registerNeedsSeedSwap() public {
