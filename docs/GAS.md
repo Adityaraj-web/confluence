@@ -118,3 +118,28 @@ On `main`'s hook (gate 330,000) the estimator's limit already skipped part of th
 ## 7. The regression check
 
 `forge snapshot --check --tolerance 5` over `test_V211_snap_*` and `test_V211_worstCaseBelowCeiling` (no fuzz test) against `contracts/.gas-snapshot`; `.github/workflows/gas.yml` runs it on push to `main` and on pull requests. Expected RPC use per CI run, counted through a local proxy: 206 requests with a cold cache (174 `eth_getStorageAt`, 24 `eth_getAccountInfo`, 8 other), 5 with a warm one (the cache is keyed on `FORK_BLOCK`). The job needs the repository secret `MAINNET_RPC_URL` (added by the repository owner) and skips with a visible warning without it.
+
+## 8. Deploy and demo cost on Unichain (P2-01)
+
+A different method from the rest of this file: gas is the receipts' `gasUsed` on a Unichain fork (block 63,605,700), prices are live reads on Dec 14, 2026. Full table, inputs and the L1 fee check: `docs/evidence/p2-01-cost.md`; transactions: `docs/evidence/p2-01-fork-run.txt` (D-51 to D-53).
+
+| Transaction | L2 gas |
+| --- | ---: |
+| ConfluenceSplitter | 4,701,415 |
+| ConfluenceSplitterOut | 4,609,465 |
+| ConfluenceHook (with BandGuardV2, through the CREATE2 factory) | 5,470,454 |
+| ConfluenceLens | 2,995,130 |
+| Deploy total | 17,776,464 |
+| Legged swap through the Universal Router, exact in / exact out (1 maker) | 407,333 / 389,744 |
+
+The swaps were sent with gas limits of 3,587,545 and 3,585,519 (`minHookGas` + the estimate, D-53). These receipts are after refunds, with test tokens and a fork's own state, so they are not comparable with the M11 numbers above.
+
+Deploy (a) + demo setup (b) + bridging (d) against 0.0005 ETH, three readings within about 20 minutes (ETH):
+
+| Reading | (a) + (b) | (d) bridging | fits at measured prices | fits at 5x |
+| --- | ---: | ---: | --- | --- |
+| 1 | 0.000010755 | 0.000083122 | yes | yes |
+| 2 | 0.000010738 | 0.000060447 | yes | yes |
+| 3 (the one in the evidence file) | 0.000015687 | 0.000097691 | yes | **no** |
+
+**At measured prices it fits with a wide margin. The 5x line is not stable:** bridging is the largest item and follows Ethereum's gas price; at reading 3 the 5x line holds only under 0.127 gwei (0.731 gwei at measured prices), and the price was 0.147 gwei. Read it again on the day.

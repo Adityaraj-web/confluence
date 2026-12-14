@@ -15,7 +15,7 @@ Build in this order. A feature starts only when the features it depends on are D
 | F07 | Off-chain quoter | T2 | F05 | Done | Must (demo) |
 | F08 | Invariant and fuzz tests | T1 | F06 | Done | Should |
 | F09 | Setup and demo runner scripts | T2 | F05, F07 | Done | Must (demo) |
-| F10 | Demo web app | Both | F09 | Tier 1 done and deployed (https://confluence-delta-seven.vercel.app/, replay); Tier 2 not built | Should |
+| F10 | Demo web app | Both | F09 | Tier 1 done and deployed (https://confluence-app.vercel.app/, replay); Tier 2 not built | Should |
 | F11 | Submission pack: README, FEEDBACK.md, video | Both | F09 | In progress (README and FEEDBACK.md written, links verified; video, Uniswap form and partner prizes pending) | Must (prizes) |
 | F12 | On-chain bounded search (phase 2) | T2 | F06 | Todo | Stretch |
 
@@ -54,3 +54,9 @@ Solo build by Adityaraj from Nov 11, 2026. Design: `docs/ARCHITECTURE.md`. Build
 | V2-10 | Attack suite | M5 Proof | V2-04 to V2-08 | Done (not merged) | D-38, D-39; `test/attack/` A00-A15 and v1 A01/A06; hook: no-return-safe settle, `take` in try/catch, transient lock (+186 B); `docs/THREATS.md` |
 | V2-11 | Gas budget | M5 | V2-07 to V2-09 | Done (not merged) | D-40 to D-47; amount-bounded walk, `readOut` fold, reserve that follows the pool's work (hook +174 B); 3 makers exact in 1,037,807 gas (was 1,109,900); `contracts/.gas-snapshot` (25), `docs/GAS.md`, CI `gas.yml`; gate 1,290,000 gas |
 | V2-12 | Invariants v2 and Phase 1 exit | M5 | all | Done (not merged) | D-48 to D-50; 13 invariants x 17 actions on the fork; exit run 128x60 green; flash eviction accepted; F08 retired; Phase 1 exit = the PR merge commit (no tag) |
+
+# v2 Phase 2 (deployment)
+
+| ID | Spec | Depends on | Status | Notes |
+| --- | --- | --- | --- | --- |
+| P2-01 | Deploy script and Unichain fork dry run | V2-00 to V2-12 | Done (not merged) | D-51 to D-53; `DeployV2`, `DemoV2`, cost table; nothing sent to a live network. Mainnet go/no-go is Adityaraj's, on `docs/evidence/p2-01-cost.md` |
