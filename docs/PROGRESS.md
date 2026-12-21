@@ -469,4 +469,4 @@ Entry format:
   - **For any later live run:** `forge script --resume` sends any sequence forge finds, a dry-run one included; run the gates (they sweep) and never resume a first run.
   - **For any later deploy:** make remappings independent of the checkout path, or verification is partial again (remappings are not part of what P201/P202 hash, D-56).
   - **Hooklist submission** (Adityaraj), and revisiting routing once a pool with real tokens exists.
-- **Open issues:** none. Not recorded anywhere: Uniscan's match type for the five contracts (P2-02 has only "verified").
+- **Open issues:** none. Not recorded anywhere: Uniscan's match type for the other four contracts (the hook and both tokens are exact on Uniscan; P2-02 has only "verified" for the four).
