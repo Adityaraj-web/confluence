@@ -157,4 +157,4 @@ Receipts from Unichain mainnet (Dec 21, 2026), fees from the receipts: L2 gas us
 | Setup: 17 deployer transactions and 2 trader approvals | | | 0.000001394 |
 | All 22 transactions (funding transfer included) | | | **0.000001816** |
 
-The swaps used about 16% of their limit; unused gas is not charged. Gas used is within 1% of the fork run's (407,333 / 389,744 in the first table above). P2-01 predicted 0.000002017 ETH for the setup and 0.000000602 for the two swaps; both live figures are lower (the cost evidence says what is and is not explained). The funding transfer (0.00003 ETH) is a transfer, not a cost; the trader was left with 0.0000295 ETH.
+The swaps used about 16% of their limit; unused gas is not charged. Gas used is within 1% of the fork run's (407,333 / 389,744 in the first table above). P2-01 predicted 0.000002017 ETH for the setup and 0.000000602 for the two swaps; both live figures are lower (the gas price explains it: 500,001 wei per gas against the 750,000 P2-01 priced at; `docs/evidence/p2-03-cost.md`). The funding transfer (0.00003 ETH) is a transfer, not a cost; the trader was left with 0.0000295 ETH.

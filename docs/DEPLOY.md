@@ -209,6 +209,6 @@ needs your free Etherscan API key in `ETHERSCAN_API_KEY`, in your own shell; the
 | L5, L6 | Exact-in gate GO at block 67135697. Swap `0x0bdc5396778975814804c9ced1e18a966bc0b54ebce0cb6d3a11922cf4251eb4`, block 67137473, trader nonce 2, gas limit 2,560,328 (the D-55 formula), gas used 405,254, leg FILLED. |
 | L7, L8 | Exact-out gate GO at block 67140469. Swap `0xf2f1518a7eaccd6b2011e94ab949aa79b46781b4bb115ca3a0fe54353442c818`, block 67143046, trader nonce 3, gas limit 2,541,395, gas used 388,047, leg FILLED. |
 | L9 | Records and logs copied to `~/p2-03-broadcast-130`. |
-| L10 | `p203-record.sh`, then the P203 suite (5 of 5) and the P202 suite (3 of 3) against live; `p203-verify.sh`: both tokens verified on Blockscout (partial match). Uniscan answered "already verified. Skipping verification" for both, and Sourcify's two jobs ended `already_verified` (D-56). |
+| L10 | `p203-record.sh`, then the P203 suite (5 of 5) and the P202 suite (3 of 3) against live; `p203-verify.sh`: both tokens verified on Blockscout (partial match). Uniscan answered "already verified. Skipping verification" for both and shows an exact match; Sourcify's two jobs ended `already_verified` (D-56). |
 
 Fees for all 22 transactions: 0.000001816 ETH (`docs/evidence/p2-03-cost.md`). Deployer after: nonce 22, 0.000338 ETH; trader: nonce 4, 0.0000295 ETH.

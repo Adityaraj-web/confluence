@@ -42,7 +42,7 @@ One pool on the hook, **made only of two test tokens that have no value** (`mUSD
 - **Exact in:** 1,000 mUSDC bought **991549859869719173233** wei mMUMB; the pool alone, from the same state, gives 984934194542570551127: **67 bps more**. That is above what the v1 hackathon demo reached with an off-chain hint (991549823315669231761; D-21); this swap sent empty `hookData`.
 - **Exact out:** the same 991549859869719173233 wei mMUMB cost **1,011,063,097** raw mUSDC; the pool alone would take 1,017,967,056 (about 68 bps more).
 - Each result equals the on-chain `ConfluenceLens` quote and the Uniswap V4Quoter at the state the swap saw (tests `P203Live.t.sol`, run against the live chain). Both swaps set an explicit gas limit of about 2.5M, because the hook skips its makers when less than 1,290,000 gas is left (`docs/GAS.md` section 5, D-55). The whole demo, 22 transactions, cost 0.000001816 ETH.
-- Receipts decoded: [`docs/evidence/p2-03-live-run.txt`](docs/evidence/p2-03-live-run.txt); cost and balance identities: [`docs/evidence/p2-03-cost.md`](docs/evidence/p2-03-cost.md). Blockscout shows the tokens verified (partial match); Uniscan reports them already verified.
+- Receipts decoded: [`docs/evidence/p2-03-live-run.txt`](docs/evidence/p2-03-live-run.txt); cost and balance identities: [`docs/evidence/p2-03-cost.md`](docs/evidence/p2-03-cost.md). Blockscout shows the tokens verified (partial match); Uniscan shows an exact match for both.
 
 Transactions, constructor arguments and compiler settings are in [`deployments/unichain.json`](deployments/unichain.json); the runbook is [`docs/DEPLOY.md`](docs/DEPLOY.md). Blockscout shows a partial match: the code is identical, the metadata hash is not reproducible there (D-54).
 
