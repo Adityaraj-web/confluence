@@ -81,7 +81,14 @@ SWAP_TOPIC=$(cast keccak "ConfluenceSwap(bytes32,bool,bool,int256,int24,int24,ui
 
 cast chain-id --rpc-url "$RPC" >/dev/null 2>&1 && die "port $PORT is already in use"
 FORK_BLOCK=$(cast block-number --rpc-url "$UNICHAIN_RPC_URL")
-anvil --fork-url "$UNICHAIN_RPC_URL" --fork-block-number "$FORK_BLOCK" --chain-id 130 --network ethereum --port "$PORT" --silent &
+# The fork's gas prices are the live ones (base fee and the median priority fee of the fork block), so that funding and
+# fees are rehearsed at the prices the live runs pay. anvil's own default (about 1 gwei) is 2,000 times higher.
+BASE_FEE=$(cast block "$FORK_BLOCK" -f baseFeePerGas --rpc-url "$UNICHAIN_RPC_URL")
+TIP=$(cast rpc eth_feeHistory 0x1 "$(cast to-hex "$FORK_BLOCK")" '[50]' --rpc-url "$UNICHAIN_RPC_URL" |
+    python3 -I -c 'import json,sys; print(max(int(json.load(sys.stdin)["reward"][0][0], 16), 1))')
+MAX_FEE=$((2 * BASE_FEE + TIP))
+anvil --fork-url "$UNICHAIN_RPC_URL" --fork-block-number "$FORK_BLOCK" --chain-id 130 --network ethereum --port "$PORT" \
+    --base-fee "$BASE_FEE" --gas-price "$MAX_FEE" --silent &
 ANVIL=$!
 for _ in $(seq 1 150); do
     cast chain-id --rpc-url "$RPC" >/dev/null 2>&1 && break
@@ -119,6 +126,7 @@ PY
     echo "Nothing here was sent to a live network."
     echo
     echo "fork block   $FORK_BLOCK"
+    echo "gas prices   base fee $BASE_FEE wei, priority fee $TIP wei, max fee $MAX_FEE wei (live, at the fork block)"
     echo "tools        $(forge --version | head -1), $(anvil --version | head -1)"
     echo "hook / lens  $hook / $lens"
 } >"$EV"
@@ -182,7 +190,7 @@ if [ "$MODE" = 1 ]; then
         MINH=$(grep -F "  Lens minHookGas" "$OUT/logs/$fn.dry.log" | tail -1 | awk '{print $NF}')
         DATA=$(python3 -I -c 'import json,sys; t=json.load(open(sys.argv[1]))["transactions"][0]["transaction"]; print(t.get("input") or t["data"])' \
             "broadcast/DemoV2.s.sol/130/dry-run/$fn-latest.json")
-        python3 -I script/cost/p203_measure.py "$RPC" "$T" "$UR" "$DATA" "$hook" "$EST_B" "$EST_U" "$MINH" "$SWAP_TOPIC" \
+        python3 -I script/cost/p203_measure.py "$RPC" "$T" "$UR" "$DATA" "$hook" "$EST_B" "$EST_U" "$MINH" "$SWAP_TOPIC" "$MAX_FEE" "$TIP" \
             >"$OUT/measure-$mode.json"
         {
             echo
