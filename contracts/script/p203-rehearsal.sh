@@ -228,7 +228,7 @@ PY
     echo
     echo "== P203 tests against this fork =="
     set +e
-    P203_RPC_URL=$RPC P203_DEPLOYMENTS=./$OUT/unichain.json forge test --match-path test/fork/P203Live.t.sol --no-storage-caching -vv \
+    P203_RPC_URL=$RPC P203_DEPLOYMENTS=./$OUT/unichain.json forge test --match-path test/fork/P203Live.t.sol --no-storage-caching --rpc-timeout 600 -vv \
         >"$OUT/tests.log" 2>&1
     set -e
     { echo; echo "== P203 tests against this fork (impersonated senders carry no real signature) =="; grep -E "PASS|FAIL|Suite result|exact |Logs:" "$OUT/tests.log"; } | tee -a "$EV"
@@ -377,7 +377,7 @@ print(f(n), f(n + 1))' "$D" "$D_START")
         echo " proves the script and the identities. The real cost is read from live receipts.)"
     } >>"$EV"
     p203_tests() { # $1: deployments file; prints the test lines
-        P203_RPC_URL=$RPC P203_DEPLOYMENTS=./$1 forge test --match-path test/fork/P203Live.t.sol --no-storage-caching -vv 2>&1 |
+        P203_RPC_URL=$RPC P203_DEPLOYMENTS=./$1 forge test --match-path test/fork/P203Live.t.sol --no-storage-caching --rpc-timeout 600 -vv 2>&1 |
             grep -E "^\[(PASS|FAIL)|Suite result|exact (in|out):" || true
     }
     {
