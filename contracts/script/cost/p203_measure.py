@@ -10,6 +10,7 @@ FILLED), 1,000 gas resolution. Prints one JSON object.
 
 import json
 import sys
+import time
 import urllib.request
 
 FILLED = 0
@@ -53,7 +54,16 @@ def trial(url, trader, to, data, hook, topic0, gas, fees):
                                                    "maxFeePerGas": hex(fees[0]), "maxPriorityFeePerGas": hex(fees[1])})
         except RuntimeError as e:
             return {"gas": gas, "sent": False, "error": str(e)[:160], "filled": False}
-        r = rpc(url, "eth_getTransactionReceipt", h)
+        r = None
+        for attempt in range(60):
+            r = rpc(url, "eth_getTransactionReceipt", h)
+            if r is not None:
+                break
+            if attempt == 20:
+                rpc(url, "evm_mine")  # automine did not include it
+            time.sleep(0.1)
+        if r is None:
+            return {"gas": gas, "sent": True, "error": "no receipt after mining a block", "filled": False}
         legs = swap_legs(r, hook, topic0) if int(r["status"], 16) == 1 else None
         status = legs[0]["status"] if legs else None
         return {"gas": gas, "sent": True, "status": int(r["status"], 16), "gasUsed": int(r["gasUsed"], 16),
