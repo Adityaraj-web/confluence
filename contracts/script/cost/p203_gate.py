@@ -231,6 +231,8 @@ def main(mode):
         for f in saved:
             if f.endswith(f"{fn}-latest.json") or f.endswith(f"/{fn}-latest.json"):
                 bad.append(f)
+            if f.startswith("cache/"):
+                continue  # forge's cache copies hold raw requests without hashes; broadcast/ holds the hashes
             for t in json.load(open(f)).get("transactions", []):
                 r = run("cast", "receipt", t["hash"], "--rpc-url", node, "--json", check=False)
                 if r.returncode != 0 or json.loads(r.stdout).get("status") not in ("0x1", 1, "1"):
