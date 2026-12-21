@@ -128,8 +128,12 @@ Send Claude Code the transaction hash.
 
 ## L4. Setup (the deployer's 17 transactions, the trader's 2 approvals)
 ```bash
-mkdir -p broadcast/p203-logs && [ "$(cast nonce "$DEPLOYER_ADDRESS" --rpc-url "$UNICHAIN_RPC_URL")" = 5 ]
+mkdir -p broadcast/p203-logs && [ "$(cast nonce "$DEPLOYER_ADDRESS" --rpc-url "$UNICHAIN_RPC_URL")" = 5 ] \
+  && [ -z "$(find broadcast/DemoV2.s.sol/130 cache/DemoV2.s.sol/130 -type f 2>/dev/null)" ]
 ```
+The last check says no saved sequence exists. **`--resume` sends whatever sequence forge finds, a dry-run one included, without
+simulating again** (it did at L4, D-56). The go gates now move their own dry runs away; `--resume` is for after this
+run's own `--broadcast` stopped, never for a first run.
 Then, in the same directory:
 <!-- p203:setup -->
 ```bash

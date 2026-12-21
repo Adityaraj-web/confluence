@@ -1,0 +1,14 @@
+{
+  "go": true,
+  "mode": "exactIn",
+  "block": 67135697,
+  "expected": 872854531995,
+  "atLimits": 1540209244251,
+  "perSigner": {
+    "0x49dd0d909d5a4172f501df9d3338776dc587e8ac": {
+      "expected": 872854531995,
+      "cost": 1540209244251,
+      "balance": null
+    }
+  }
+}
