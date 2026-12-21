@@ -198,3 +198,17 @@ cp -a broadcast/DemoV2.s.sol/130 ~/p2-03-broadcast-130 && cp -a broadcast/p203-l
 Claude Code: `P203_FUNDING_TX=0x... contracts/script/p203-record.sh`, then
 `forge test --match-path test/fork/P203Live.t.sol -vv`, then `contracts/script/p203-verify.sh` (Blockscout). Uniscan
 needs your free Etherscan API key in `ETHERSCAN_API_KEY`, in your own shell; the script prints the two commands.
+
+## As run, Dec 21, 2026 (P2-03)
+| Step | What happened |
+| --- | --- |
+| L0, L1 | The P2-01 `DemoV2` records were moved to `~/p2-01-demo-broadcast-130`; the `confluence-trader` keystore was imported (`TRADER_ADDRESS` `0x49Dd0D909d5a4172F501DF9D3338776Dc587E8AC`). |
+| L2 | Funding: `0x1daaeb669cbdc49f9ada4e7c85e473a6e0619e8081ff3e34f34fefb6786296ff`, block 67123055, deployer nonce 4, 0.00003 ETH (30,000,000,000,000 wei) to the trader. |
+| L3 | Setup gate: GO at block 67123722, rerun GO at 67128527 (fresh prices). |
+| L4 | **Not as planned.** Adityaraj ran only the `--resume` command, no step 1 and no `--broadcast`, nothing teed. Forge sent the sequence the L3 gate rerun had saved without `--broadcast` (`run-1797876887365.json`, simulated 21 minutes earlier): 19 transactions, blocks 67129777 to 67129816, all status 1, deployer nonces 5 to 21, trader 0 and 1. Checked on chain afterwards: tokens, pool id and strategy hash equal rehearsal 1's, nothing else left either account, the seed swap's deadline had 2,312 s to spare. The gate was fixed so no run leaves a dry-run sequence, and every gate checks for one (D-56). `broadcast/p203-logs/setup.log` does not exist; the record script does not use it. |
+| L5, L6 | Exact-in gate GO at block 67135697. Swap `0x0bdc5396778975814804c9ced1e18a966bc0b54ebce0cb6d3a11922cf4251eb4`, block 67137473, trader nonce 2, gas limit 2,560,328 (the D-55 formula), gas used 405,254, leg FILLED. |
+| L7, L8 | Exact-out gate GO at block 67140469. Swap `0xf2f1518a7eaccd6b2011e94ab949aa79b46781b4bb115ca3a0fe54353442c818`, block 67143046, trader nonce 3, gas limit 2,541,395, gas used 388,047, leg FILLED. |
+| L9 | Records and logs copied to `~/p2-03-broadcast-130`. |
+| L10 | `p203-record.sh`, then the P203 suite (5 of 5) and the P202 suite (3 of 3) against live; `p203-verify.sh`: both tokens verified on Blockscout (partial match). Uniscan answered "already verified. Skipping verification" for both, and Sourcify's two jobs ended `already_verified` (D-56). |
+
+Fees for all 22 transactions: 0.000001816 ETH (`docs/evidence/p2-03-cost.md`). Deployer after: nonce 22, 0.000338 ETH; trader: nonce 4, 0.0000295 ETH.

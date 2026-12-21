@@ -26,7 +26,25 @@ CONFLUENCE v2's contracts are on Unichain mainnet (chain id 130), deployed on De
 | BandGuardV2 | `0x417C6F66bAE642106d81926D22320F07CAd41FCc` | [Uniscan](https://uniscan.xyz/address/0x417C6F66bAE642106d81926D22320F07CAd41FCc#code) · [Blockscout](https://unichain.blockscout.com/address/0x417C6F66bAE642106d81926D22320F07CAd41FCc?tab=contract) |
 | ConfluenceLens | `0x8083b46Dd7F0ec0083A7464d5155A1f2582E3476` | [Uniscan](https://uniscan.xyz/address/0x8083b46Dd7F0ec0083A7464d5155A1f2582E3476#code) · [Blockscout](https://unichain.blockscout.com/address/0x8083b46Dd7F0ec0083A7464d5155A1f2582E3476?tab=contract) |
 
-These are the contracts only: no pool has been created on this hook and no maker is registered by this project yet. Transactions, constructor arguments and compiler settings are in [`deployments/unichain.json`](deployments/unichain.json); the runbook is [`docs/DEPLOY.md`](docs/DEPLOY.md). Blockscout shows a partial match: the code is identical, the metadata hash is not reproducible there (D-54).
+### Demo pool and two live swaps (Dec 21, 2026)
+
+One pool on the hook, **made only of two test tokens that have no value** (`mUSDC`, 6 decimals; `mMUMB`, 18 decimals), with one maker (the deployer) and one trader. The point is the proof: a legged swap, with empty `hookData`, through Unichain's Universal Router, each with a FILLED maker leg in the `ConfluenceSwap` event of its real receipt.
+
+| | |
+| --- | --- |
+| mUSDC | [`0xB9Ed1d6a8cE11823c212E1EED8Cc09A00E766A68`](https://uniscan.xyz/address/0xB9Ed1d6a8cE11823c212E1EED8Cc09A00E766A68) |
+| mMUMB | [`0xCF9DF1427DFf7E574e1454a4D2f0260030Ee81F4`](https://uniscan.xyz/address/0xCF9DF1427DFf7E574e1454a4D2f0260030Ee81F4) |
+| Pool id (fee 0.30%, spacing 60) | `0x5221a5866b6b4df5540522daf5b04607b3e5cc31808b8310e57757ad5823c263` |
+| Maker | [`0xe4B6175C1549A20c57919c0EC776f50907FC61DD`](https://uniscan.xyz/address/0xe4B6175C1549A20c57919c0EC776f50907FC61DD), strategy `0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18` (fee 0.30%, band 200 bps, drift 300 ticks, exclusive) |
+| Exact in: 1,000 mUSDC | [`0x0bdc5396…251eb4`](https://uniscan.xyz/tx/0x0bdc5396778975814804c9ced1e18a966bc0b54ebce0cb6d3a11922cf4251eb4) |
+| Exact out: 991.549… mMUMB | [`0xf2f1518a…42c818`](https://uniscan.xyz/tx/0xf2f1518a7eaccd6b2011e94ab949aa79b46781b4bb115ca3a0fe54353442c818) |
+
+- **Exact in:** 1,000 mUSDC bought **991549859869719173233** wei mMUMB; the pool alone, from the same state, gives 984934194542570551127: **67 bps more**. That is above what the v1 hackathon demo reached with an off-chain hint (991549823315669231761; D-21); this swap sent empty `hookData`.
+- **Exact out:** the same 991549859869719173233 wei mMUMB cost **1,011,063,097** raw mUSDC; the pool alone would take 1,017,967,056 (67 bps more).
+- Each result equals the on-chain `ConfluenceLens` quote and the Uniswap V4Quoter at the state the swap saw (tests `P203Live.t.sol`, run against the live chain). Both swaps set an explicit gas limit of about 2.5M, because the hook skips its makers when less than 1,290,000 gas is left (`docs/GAS.md` section 5, D-55). The whole demo, 22 transactions, cost 0.000001816 ETH.
+- Receipts decoded: [`docs/evidence/p2-03-live-run.txt`](docs/evidence/p2-03-live-run.txt); cost and balance identities: [`docs/evidence/p2-03-cost.md`](docs/evidence/p2-03-cost.md). Blockscout shows the tokens verified (partial match); Uniscan reports them already verified.
+
+Transactions, constructor arguments and compiler settings are in [`deployments/unichain.json`](deployments/unichain.json); the runbook is [`docs/DEPLOY.md`](docs/DEPLOY.md). Blockscout shows a partial match: the code is identical, the metadata hash is not reproducible there (D-54).
 
 ## v2 (Phase 1: the protocol)
 
