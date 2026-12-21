@@ -107,7 +107,9 @@ def main(mode):
     dry = f"{folder}/{fn}-latest.json"
     if not os.path.exists(dry):
         die(f"no dry-run file {dry}")
-    txs = [t["transaction"] for t in json.load(open(dry))["transactions"]]
+    entries = json.load(open(dry))["transactions"]
+    txs = [t["transaction"] for t in entries]
+    labels = [(e.get("function") or "").split("(")[0] or f"create {e.get('contractName') or ''}".strip() for e in entries]
     want_n = 19 if mode == "setup" else 1
     check("G0 simulation holds the expected transactions", len(txs) == want_n, f"{len(txs)} (expected {want_n})")
     senders = sorted({t["from"].lower() for t in txs})
@@ -118,11 +120,15 @@ def main(mode):
                 return int(line.split()[-1])
         return None
 
-    # ---- one live block for every price
+    # ---- one live block for every price. A rehearsal simulates on an anvil fork, whose own base fee decays to a few wei
+    #      after the empty blocks it mines, so prices and the oracle always come from the node in P203_PRICE_RPC (the live
+    #      one); `b` is the block of the node the simulation ran on.
+    pnode = os.environ.get("P203_PRICE_RPC") or node
     b = int(cast("block-number", "--rpc-url", node))
-    ts = int(cast("block", str(b), "-f", "timestamp", "--rpc-url", node))
-    base = int(cast("block", str(b), "-f", "baseFeePerGas", "--rpc-url", node))
-    hist = json.loads(cast("rpc", "eth_feeHistory", "0x1", hex(b), "[50]", "--rpc-url", node))
+    bp = int(cast("block-number", "--rpc-url", pnode))
+    ts = int(cast("block", str(bp), "-f", "timestamp", "--rpc-url", pnode))
+    base = int(cast("block", str(bp), "-f", "baseFeePerGas", "--rpc-url", pnode))
+    hist = json.loads(cast("rpc", "eth_feeHistory", "0x1", hex(bp), "[50]", "--rpc-url", pnode))
     tip = int(hist["reward"][0][0], 16)
     max_fee = 2 * base + tip
     price = base + tip
@@ -134,15 +140,17 @@ def main(mode):
         unsigned = "0x" + l1fee.encode_1559(130, int(t["nonce"], 16), tip, max_fee, gas,
                                               b"" if to == "-" else bytes.fromhex(to[2:]), int(t.get("value", "0x0"), 16),
                                               bytes.fromhex(data[2:])).hex()
-        l1 = int(first_word(cast("call", ORACLE, "getL1Fee(bytes)(uint256)", unsigned, "--rpc-url", node, "--block", str(b))))
-        op = int(first_word(cast("call", ORACLE, "getOperatorFee(uint256)(uint256)", str(gas), "--rpc-url", node,
-                                 "--block", str(b))))
+        l1 = int(first_word(cast("call", ORACLE, "getL1Fee(bytes)(uint256)", unsigned, "--rpc-url", pnode, "--block", str(bp))))
+        op = int(first_word(cast("call", ORACLE, "getOperatorFee(uint256)(uint256)", str(gas), "--rpc-url", pnode,
+                                 "--block", str(bp))))
         return gas, l1, op
 
     per = {s: {"cost": 0, "l1": 0, "gas": 0, "expected": 0, "max_fee": 0, "first_nonce": None} for s in senders}
     est_used = logged("estimate of this call")
-    for t in txs:
+    rows = []
+    for t, label in zip(txs, labels):
         gas, l1, op = priced(t)
+        rows.append((t["from"].lower(), int(t["nonce"], 16), label, gas, l1, op, gas * price + l1 + op, gas * max_fee + l1 + op))
         s = t["from"].lower()
         p = per[s]
         p["cost"] += gas * price + l1 + op
@@ -169,7 +177,7 @@ def main(mode):
         bal = int(cast("balance", who, "--rpc-url", node, "--block", str(b)))
         check(f"G3 balance of {who} >= 3 x priced cost (gas limits)", bal >= 3 * per[s]["cost"],
               f"{eth(bal)} >= 3 x {eth(per[s]['cost'])} ({bal / max(per[s]['cost'], 1):.1f} x)")
-        check(f"G4 balance of {who} >= its transactions at max fee + L1 fees + values", bal >= per[s]["max_fee"],
+        check(f"G4 balance of {who} >= its transactions at maxFeePerGas x gas limit + L1 fees + values (what the node requires)", bal >= per[s]["max_fee"],
               f"{eth(bal)} >= {eth(per[s]['max_fee'])}")
 
     zfo = usdc.lower() < mumb.lower()
@@ -247,8 +255,15 @@ def main(mode):
           "| check | result | numbers |", "| --- | --- | --- |"]
     for name, ok, detail in checks:
         md.append(f"| {name} | {'pass' if ok else 'FAIL'} | {detail} |")
-    md += ["", f"Prices: base fee {base} wei, priority fee {tip} wei.", "",
-           "| signer | transactions | gas limits | L1 fees (ETH) | at the limits (ETH) | expected (ETH) |", "| --- | ---: | ---: | ---: | ---: | ---: |"]
+    md += ["", f"Prices, read at block {bp} of {'the live node' if pnode != node else 'the node'} ({when}): base fee {base} wei, "
+           f"priority fee {tip} wei (median of that block), maxFeePerGas forge sends 2 x base + tip = {max_fee} wei. "
+           f"The simulation ran at block {b}.", "",
+           "| signer | nonce | call | gas limit | L1 fee (ETH) | operator (ETH) | at base + tip (ETH) | at maxFeePerGas (ETH) |",
+           "| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |"]
+    for s_, n_, label, gas, l1, op, at_price, at_max in rows:
+        md.append(f"| `{s_}` | {n_} | {label} | {gas:,} | {eth(l1)} | {eth(op)} | {eth(at_price)} | {eth(at_max)} |")
+    md += ["",
+           "| signer | transactions | gas limits | L1 fees (ETH) | at the limits, base + tip (ETH) | expected (ETH) |", "| --- | ---: | ---: | ---: | ---: | ---: |"]
     for s, p in per.items():
         n = sum(1 for t in txs if t["from"].lower() == s)
         md.append(f"| `{s}` | {n} | {p['gas']:,} | {eth(p['l1'])} | {eth(p['cost'])} | {eth(p['expected'])} |")

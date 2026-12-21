@@ -291,8 +291,9 @@ contract P203LiveTest is DeployChecks, SignedTxDecoder {
     /// @dev The same swap with the maker unregistered (a real pool-only swap from this state), then restored.
     function _poolOnly(bool exactIn, uint256 amount) internal returns (uint256 paid, uint256 got) {
         uint256 snap = vm.snapshotState();
+        PoolKey memory key = _key(); // an external call: it must come before the prank
         vm.prank(deployer);
-        e.hook.unregister(_key());
+        e.hook.unregister(key);
         uint256[2] memory b0 = _two(trader);
         demo.swapWithGas(e, exactIn, amount, 3_000_000);
         uint256[2] memory b1 = _two(trader);

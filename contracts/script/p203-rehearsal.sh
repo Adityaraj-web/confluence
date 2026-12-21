@@ -101,7 +101,7 @@ rpc() { cast rpc "$@" --rpc-url "$RPC"; }
 logged() { grep -F "  $2" "$OUT/logs/$1.log" | tail -1 | awk '{print $NF}'; }
 nonce() { cast nonce "$1" --rpc-url "$RPC"; }
 gate() { # $1: setup|exactIn|exactOut. The go gate, against the fork.
-    P203_GATE_RPC=$RPC P203_GATE_OUT=$OUT/gates script/p203-go-gate.sh "$1" >"$OUT/gates/$1.txt" 2>&1 || {
+    P203_GATE_RPC=$RPC P203_PRICE_RPC=$UNICHAIN_RPC_URL P203_GATE_OUT=$OUT/gates script/p203-go-gate.sh "$1" >"$OUT/gates/$1.txt" 2>&1 || {
         cat "$OUT/gates/$1.txt" >&2
         die "the $1 gate said NO GO"
     }
@@ -221,7 +221,8 @@ PY
         echo "== record: $OUT/live-run.txt =="
         cat "$OUT/live-run.txt"
         echo
-        echo "== cost: $OUT/cost.md =="
+        echo "== cost: $OUT/cost.md (fees at the fork's own gas prices, which are not the live ones: this only proves the"
+        echo "   script and the identities; the gates above price at the live node) =="
         cat "$OUT/cost.md"
     } >>"$EV"
     echo
@@ -257,6 +258,10 @@ else
         rpc anvil_setCode "$who" 0x >/dev/null # the dev accounts may carry a 7702 delegation
         rpc anvil_setBalance "$who" 0xde0b6b3a7640000 >/dev/null
     done
+    # The trader's funding transfer, signed by the deployer's keystore (the nonce before the tokens, as live).
+    FUND=${P203_FUND_WEI:-30000000000000}
+    FUND_TX=$(cast send "$T" --value "$FUND" --account "$K0" --password-file "$PWF" --rpc-url "$RPC" --json |
+        python3 -I -c 'import json,sys; print(json.load(sys.stdin)["transactionHash"])')
     D_START=$(nonce "$D")
     T_START=$(nonce "$T")
     read -r USDC MUMB < <(python3 -I -c '
@@ -359,7 +364,56 @@ print(f(n), f(n + 1))' "$D" "$D_START")
         echo "broadcast $fn: gas limit sent $(logged "$fn" "gas limit sent"), estimates $(logged "$fn" "estimate of this call") / $(logged "$fn" "estimate with no bound"), minHookGas $(logged "$fn" "Lens minHookGas")" | tee -a "$EV"
     done
 
-    echo "(the record script and the tests are run on rehearsal 1's record; here only the mechanics are checked)" >>"$EV"
+    # ---- the record, the P203 tests (all five must pass with real signatures) and the three mutations
+    P203_RPC_URL=$RPC P203_RUNS=broadcast/DemoV2.s.sol/130 P203_LOGS=$OUT/logs P203_OUT=$OUT/unichain.json \
+        P203_EVIDENCE=$OUT/live-run.txt P203_COST=$OUT/cost.md P203_GATE_DIR=$OUT/gates P203_FUNDING_TX=$FUND_TX \
+        script/p203-record.sh | tee -a "$EV"
+    {
+        echo
+        echo "== record: $OUT/live-run.txt =="
+        cat "$OUT/live-run.txt"
+        echo
+        echo "(The fees in $OUT/cost.md are priced at the fork's own gas prices, which are not the live ones; this record only"
+        echo " proves the script and the identities. The real cost is read from live receipts.)"
+    } >>"$EV"
+    p203_tests() { # $1: deployments file; prints the test lines
+        P203_RPC_URL=$RPC P203_DEPLOYMENTS=./$1 forge test --match-path test/fork/P203Live.t.sol --no-storage-caching -vv 2>&1 |
+            grep -E "^\[(PASS|FAIL)|Suite result|exact (in|out):" || true
+    }
+    {
+        echo
+        echo "== P203 tests against this record (local signers: the signed-bytes checks hold) =="
+        p203_tests "$OUT/unichain.json" | tee "$OUT/tests.txt"
+    } | tee -a "$EV" >/dev/null
+    grep -q "5 passed; 0 failed" "$OUT/tests.txt" || die "the P203 tests did not all pass on this record"
+    python3 -I - "$OUT/unichain.json" "$OUT" <<'PY'
+import json, sys
+src, out = sys.argv[1:3]
+def save(name, mutate):
+    d = json.load(open(src))
+    mutate(d["demo"])
+    json.dump(d, open(f"{out}/mutant-{name}.json", "w"), indent=2)
+def swap_hashes(m):
+    a, b = m["swaps"]["exactIn"]["tx"], m["swaps"]["exactOut"]["tx"]
+    m["swaps"]["exactIn"]["tx"], m["swaps"]["exactOut"]["tx"] = b, a
+def wrong_strategy(m):
+    h = m["maker"]["strategyHash"]
+    m["maker"]["strategyHash"] = h[:-2] + ("00" if h[-2:] != "00" else "01")
+def unbounded_plus_one(m):
+    m["swaps"]["exactIn"]["estUnbounded"] += 1
+save("swapped-hashes", swap_hashes)
+save("wrong-strategy-hash", wrong_strategy)
+save("estUnbounded-plus-1", unbounded_plus_one)
+PY
+    for m in swapped-hashes wrong-strategy-hash estUnbounded-plus-1; do
+        {
+            echo
+            echo "== mutation: $m (applied, run, restored: the original record is untouched) =="
+            p203_tests "$OUT/mutant-$m.json" | tee "$OUT/mutant-$m.txt"
+        } | tee -a "$EV" >/dev/null
+        grep -q "FAIL" "$OUT/mutant-$m.txt" || die "mutation $m did not make any test fail"
+    done
+    echo "mutations: all three fail the tests; the unmutated record passes 5 of 5" | tee -a "$EV"
 fi
 
 echo
