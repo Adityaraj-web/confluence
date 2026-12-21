@@ -193,7 +193,7 @@ def main(mode):
         check("G5 the registry holds exactly the deployer's strategy",
               slots.count("(0x") == 1 and slots.lower().count(deployer.lower()) == 1, slots[:160])
         spec = -1_000_000_000 if mode == "exactIn" else 991549859869719173233
-        q = cast("call", lens, f"quote({KEY},bool,int256){BREAKDOWN}", f"({c0},{c1},3000,60,{hook})",
+        q = cast("call", lens, f"quote({KEY},bool,int256)({BREAKDOWN})", f"({c0},{c1},3000,60,{hook})",
                  "true" if zfo else "false", str(spec), "--rpc-url", node, "--block", str(b), "--json")
         v = json.loads(q)
         v = v[0] if len(v) == 1 and isinstance(v[0], list) else v
