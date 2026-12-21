@@ -1,0 +1,191 @@
+P2-03 rehearsal 2: anvil fork of live Unichain (chain id 130), every transaction sent to http://127.0.0.1:8549
+Written by contracts/script/p203-rehearsal.sh 2 on 2026-12-21T11:29Z; commit 1f52d7b.
+Nothing here was sent to a live network.
+
+fork block   67104180
+gas prices   base fee 500000 wei, priority fee 100001 wei, max fee 1100001 wei (live, at the fork block)
+tools        forge Version: 1.8.7, anvil Version: 1.8.7
+hook / lens  0xb2921D8c278033538c5Bda5ED366e73C1de14088 / 0x8083b46Dd7F0ec0083A7464d5155A1f2582E3476
+keystores before:
+confluence-deployer
+confluence-trader
+gapguard-b1
+gapguard-b2
+gapguard-b3
+gapguard-b4
+gapguard-b5
+gapguard-b6
+gapguard-bid1
+gapguard-bid2
+gapguard-dev
+gapguard-lender
+gapguard-tb
+signers      anvil accounts 0 and 1 (public keys from .env.example), as temporary keystores p203-rehearsal-anvil0 and p203-rehearsal-anvil1 with an empty password file
+deployer     0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266, nonce 319;  trader 0x70997970C51812dc3A010C7d01b50e0d17dc79C8, nonce 82
+tokens       mUSDC 0xBEe6FFc1E8627F51CcDF0b4399a1e1abc5165f15, mMUMB 0xC32609C91d6B6b51D48f2611308FEf121B02041f (other nonces than live: only the mechanics are checked)
+
+== setup (L4): live text, then the command run ==
+forge script script/DemoV2.s.sol --sig "setup(address)" 0xb2921D8c278033538c5Bda5ED366e73C1de14088 \
+  --rpc-url "$UNICHAIN_RPC_URL" --account confluence-deployer --account confluence-trader \
+  --sender "$DEPLOYER_ADDRESS" --broadcast --slow 2>&1 | tee -a broadcast/p203-logs/setup.log
+-- run as: forge script script/DemoV2.s.sol --sig "setup(address)" 0xb2921D8c278033538c5Bda5ED366e73C1de14088 \
+  --rpc-url "$UNICHAIN_RPC_URL" --account p203-rehearsal-anvil0 --account p203-rehearsal-anvil1 \
+  --sender "$DEPLOYER_ADDRESS" --broadcast --slow --password-file out/p203-rehearsal/2/empty.pw --password-file out/p203-rehearsal/2/empty.pw   (substitutions: the two keystore names, the two token addresses, the tee redirect removed, two --password-file added)
+setup killed after 6 of the deployer's 17 transactions were mined (the next one pending, then dropped).
+
+== resume (the DEPLOY.md --resume text) ==
+forge script script/DemoV2.s.sol --sig "setup(address)" 0xb2921D8c278033538c5Bda5ED366e73C1de14088 \
+  --rpc-url "$UNICHAIN_RPC_URL" --account confluence-deployer --account confluence-trader \
+  --sender "$DEPLOYER_ADDRESS" --resume --slow
+-- run as: forge script script/DemoV2.s.sol --sig "setup(address)" 0xb2921D8c278033538c5Bda5ED366e73C1de14088 \
+  --rpc-url "$UNICHAIN_RPC_URL" --account p203-rehearsal-anvil0 --account p203-rehearsal-anvil1 \
+  --sender "$DEPLOYER_ADDRESS" --resume --slow --password-file out/p203-rehearsal/2/empty.pw --password-file out/p203-rehearsal/2/empty.pw
+after resume: deployer nonce 336 (= start + 17), trader nonce 84 (= start + 2)
+tokens have code: mUSDC yes, mMUMB yes
+
+== exactIn (L6/L8): live text, then the command run ==
+forge script script/DemoV2.s.sol --sig "swapExactIn(address,address,address,address)" \
+  0xb2921D8c278033538c5Bda5ED366e73C1de14088 0x8083b46Dd7F0ec0083A7464d5155A1f2582E3476 \
+  0xB9Ed1d6a8cE11823c212E1EED8Cc09A00E766A68 0xCF9DF1427DFf7E574e1454a4D2f0260030Ee81F4 \
+  --rpc-url "$UNICHAIN_RPC_URL" --account confluence-trader --sender "$TRADER_ADDRESS" --broadcast \
+  2>&1 | tee -a broadcast/p203-logs/swapExactIn.log
+-- run as: forge script script/DemoV2.s.sol --sig "swapExactIn(address,address,address,address)" \
+  0xb2921D8c278033538c5Bda5ED366e73C1de14088 0x8083b46Dd7F0ec0083A7464d5155A1f2582E3476 \
+  0xBEe6FFc1E8627F51CcDF0b4399a1e1abc5165f15 0xC32609C91d6B6b51D48f2611308FEf121B02041f \
+  --rpc-url "$UNICHAIN_RPC_URL" --account p203-rehearsal-anvil1 --sender "$TRADER_ADDRESS" --broadcast \
+  --password-file out/p203-rehearsal/2/empty.pw   (same substitutions, one password file)
+broadcast swapExactIn: gas limit sent 2322060, estimates 1436306 / 170201, minHookGas 2151859
+
+== exactOut (L6/L8): live text, then the command run ==
+forge script script/DemoV2.s.sol --sig "swapExactOut(address,address,address,address)" \
+  0xb2921D8c278033538c5Bda5ED366e73C1de14088 0x8083b46Dd7F0ec0083A7464d5155A1f2582E3476 \
+  0xB9Ed1d6a8cE11823c212E1EED8Cc09A00E766A68 0xCF9DF1427DFf7E574e1454a4D2f0260030Ee81F4 \
+  --rpc-url "$UNICHAIN_RPC_URL" --account confluence-trader --sender "$TRADER_ADDRESS" --broadcast \
+  2>&1 | tee -a broadcast/p203-logs/swapExactOut.log
+-- run as: forge script script/DemoV2.s.sol --sig "swapExactOut(address,address,address,address)" \
+  0xb2921D8c278033538c5Bda5ED366e73C1de14088 0x8083b46Dd7F0ec0083A7464d5155A1f2582E3476 \
+  0xBEe6FFc1E8627F51CcDF0b4399a1e1abc5165f15 0xC32609C91d6B6b51D48f2611308FEf121B02041f \
+  --rpc-url "$UNICHAIN_RPC_URL" --account p203-rehearsal-anvil1 --sender "$TRADER_ADDRESS" --broadcast \
+  --password-file out/p203-rehearsal/2/empty.pw   (same substitutions, one password file)
+broadcast swapExactOut: gas limit sent 2300458, estimates 1435718 / 150633, minHookGas 2149825
+wrote out/p203-rehearsal/2/unichain.json, out/p203-rehearsal/2/live-run.txt and out/p203-rehearsal/2/cost.md
+
+== record: out/p203-rehearsal/2/live-run.txt ==
+P2-03 demo run, from the chain's own receipts
+Written by contracts/script/p203-record.sh; commit 1f52d7b.
+
+trader   0x70997970C51812dc3A010C7d01b50e0d17dc79C8
+deployer 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
+formula  D-55: max(estBounded, minHookGas + max(estUnbounded, 0))
+
+    block sender   nonce  gas limit   gas used st  tx hash  /  call
+ 67104181 deployer   318      21000      21000  1  0xffda77c098ae1be330940166bd6e486f9e3b2602c8da99dcf23b607b77586cd0  funding transfer
+ 67104182 deployer   319     735945     566112  1  0x33bfc1393e52ee1ad667410e7b27951cf9b42b6e68a9d4a5ceb1bf6f5ae0afcc  create ConfluenceTestToken
+ 67104183 deployer   320     735945     566112  1  0xeb43f087f59db8fef4a693b2ff720c893a0bcc3bded5e75e03d8e710df8c06e1  create ConfluenceTestToken
+ 67104184 deployer   321      99639      68130  1  0x55f96598a44808f2e35d9a48937640dd9a3832dc4383519ba0fbe12a8ee5ba69  ConfluenceTestToken.mint
+ 67104185 deployer   322      94153      68166  1  0xf343931f464a2e6a1afc78b24a24c7592840cd8977edf843df6eb5ae38869ced  ConfluenceTestToken.mint
+ 67104186 deployer   323      74613      51018  1  0xb19cd3b0c2f31a77b2dca546505ecd89d02ab6177cc56acc9dadd61f391ce0f8  ConfluenceTestToken.mint
+ 67104187 deployer   324      76193      52098  1  0x695f2958db93518ca12f01cf0a3e07b1414884f5f82429579df43cd53411ea91  0x1f98400000000000000000000000000000000004.initialize
+ 67104188 deployer   325      67580      46209  1  0x3ebcf034f5579adf375fd889e5e86fce39b22569bd573aea0caeee13aa2b55cd  ConfluenceTestToken.approve
+ 67104189 deployer   326      69933      47818  1  0xaef3c4d55e88733535cf8a520e08dfbc818ce19bd891685c08211b350e0051d6  0x000000000022d473030f116ddee9f6b43ac78ba3.approve
+ 67104190 deployer   327      67580      46209  1  0x0a2494adb618d0a542be86e7666e3836987613ba846bfc09a3efceaaf9bdaf15  ConfluenceTestToken.approve
+ 67104191 deployer   328      69933      47818  1  0xf5b423a16df7ead9f34465b7556e7e1717e66e751f0f93990733416c83ec43ec  0x000000000022d473030f116ddee9f6b43ac78ba3.approve
+ 67104192 deployer   329     643688     440129  1  0x0bef06107f09a56cb45820a9229edba92ff9395b93c7223304e724d882fda4b0  0x4529a01c7a0410167c5740c487a8de60232617bf.modifyLiquidities
+ 67104193 deployer   330      69933      47818  1  0x9db301fcabcdb57c3a5d01736ed2243e3580d1d92309cba0ce8339f60cfa2011  0x000000000022d473030f116ddee9f6b43ac78ba3.approve
+ 67104194 deployer   331     211083     152821  1  0x0d6fb05b71d91f136bc9a2f3c5a20d2e54332dfd0c12802e07e459e3cf721adf  0xef740bf23acae26f6492b10de645d6b98dc8eaf3.execute
+ 67104195 deployer   332      67650      46257  1  0x3099ef7d4a6d2c26f3687df292a997d38dc955a372693bc197c2d13aac5b2705  ConfluenceTestToken.approve
+ 67104196 deployer   333      67650      46257  1  0x2960e01610949d12872f936fe11bd7d0258f582fb7d0f2e21485ca09e80e3d21  ConfluenceTestToken.approve
+ 67104197 deployer   334     113698      82316  1  0xd8294ef45c4b8ec7cc854e949ae2c47c6d8d76624060b6eb93d719603ddcbf26  0x1111113ccf1426a8e30e2bff5e005d929bf6a90a.ship
+ 67104198 deployer   335     231029     167262  1  0xd76194e951e2ec4f18ceefe4511025a94acd283e55325458429eb7fc67c06fcc  0xb2921d8c278033538c5bda5ed366e73c1de14088.register
+ 67104199 trader      82      67580      46209  1  0xc21684781ee1261fe64a5cbd1a9fea03f57b76362e68e6b12f93c3f8e786a46e  ConfluenceTestToken.approve
+ 67104200 trader      83      69933      47818  1  0xcf538050eae4b76593af29616ba8cc8e94940f34272cb02e2f14d9d6b2fcf715  0x000000000022d473030f116ddee9f6b43ac78ba3.approve
+ 67104202 trader      84    2322060     406808  1  0xffa6f82eb9e6ed2a5926e6c8094e1aed44a480c878bd93d42d288e557ee3e7a5  UniversalRouter.execute (exactIn)
+ 67104204 trader      85    2300458     389763  1  0x1e057abf8718560e18f98d09e6f5ec4c89b1caac0a920a85b54e261c44973f3a  UniversalRouter.execute (exactOut)
+
+== exactIn: 0xffa6f82eb9e6ed2a5926e6c8094e1aed44a480c878bd93d42d288e557ee3e7a5 ==
+explorer                              https://uniscan.xyz/tx/0xffa6f82eb9e6ed2a5926e6c8094e1aed44a480c878bd93d42d288e557ee3e7a5
+eth_estimateGas of the sent call       1436306
+eth_estimateGas with no bound          170201
+Lens minHookGas                        2151859
+gas limit on the transaction (G)       2322060  (= D-55 formula)
+gas used (receipt)                     406808
+G - gas used                           1915252
+Lens quote before the swap (in / out)  1000000000 / 991549859869719173233
+trader paid / received (Transfer logs) 1000000000 / 991549859869719173233
+ConfluenceSwap, decoded from the real receipt:
+  zeroForOne True  exactIn True  amountSpecified -1000000000
+  snapTick 276324  emaTick 276324  sqrtPriceX96 79228162514264337593543950336000000  liquidity 81385316166712666  swapFee 3000
+  leg 0: hash 0xad018829f5ddad0319886c43b23c12679b85df31f26c2f1097391fa7bee93d5c  in 551312543  out 546653874936843700285  status 0 (FILLED)
+
+== exactOut: 0x1e057abf8718560e18f98d09e6f5ec4c89b1caac0a920a85b54e261c44973f3a ==
+explorer                              https://uniscan.xyz/tx/0x1e057abf8718560e18f98d09e6f5ec4c89b1caac0a920a85b54e261c44973f3a
+eth_estimateGas of the sent call       1435718
+eth_estimateGas with no bound          150633
+Lens minHookGas                        2149825
+gas limit on the transaction (G)       2300458  (= D-55 formula)
+gas used (receipt)                     389763
+G - gas used                           1910695
+Lens quote before the swap (in / out)  1011063097 / 991549859869719173233
+trader paid / received (Transfer logs) 1011063097 / 991549859869719173233
+ConfluenceSwap, decoded from the real receipt:
+  zeroForOne True  exactIn False  amountSpecified 991549859869719173233
+  snapTick 276214  emaTick 276318  sqrtPriceX96 78795058693373580550214174551989261  liquidity 81385316166712666  swapFee 3000
+  leg 0: hash 0xad018829f5ddad0319886c43b23c12679b85df31f26c2f1097391fa7bee93d5c  in 557041657  out 546288890720655427375  status 0 (FILLED)
+
+(The fees in out/p203-rehearsal/2/cost.md are priced at the fork's own gas prices, which are not the live ones; this record only
+ proves the script and the identities. The real cost is read from live receipts.)
+
+== P203 tests against this record (local signers: the signed-bytes checks hold) ==
+[PASS] test_P203_demoFileMatchesChain() (gas: 67340054)
+[PASS] test_P203_gasLimitAsDecided() (gas: 7841162)
+[PASS] test_P203_liveBooks() (gas: 8610198)
+[PASS] test_P203_liveExactIn() (gas: 4212317)
+  exact in: live out         991549859869719173233
+  exact in: pool-only out    984934194542570551127
+  exact in: gain (bps)       67
+[PASS] test_P203_liveExactOut() (gas: 4186479)
+  exact out: live in         1011063097
+  exact out: pool-only in    1017967056
+  exact out: saved (bps)     67
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 1.08s (2.40s CPU time)
+
+== mutation: swapped-hashes (applied, run, restored: the original record is untouched) ==
+[FAIL: exactIn: nonce: 85 != 84] test_P203_demoFileMatchesChain() (block: 67104204) (gas: 62223621)
+[FAIL: exactIn: nonce: 85 != 84] test_P203_gasLimitAsDecided() (block: 67104204) (gas: 2927583)
+[FAIL: one ConfluenceSwap from the live hook in the swap's transaction: 0 != 1] test_P203_liveBooks() (block: 67104204) (gas: 1283263)
+[FAIL: one ConfluenceSwap from the live hook in the swap's transaction: 0 != 1] test_P203_liveExactIn() (block: 67104204) (gas: 1309276)
+[FAIL: one ConfluenceSwap from the live hook in the swap's transaction: 0 != 1] test_P203_liveExactOut() (block: 67104204) (gas: 1309248)
+Suite result: FAILED. 0 passed; 5 failed; 0 skipped; finished in 647.59ms (659.26ms CPU time)
+[FAIL: exactIn: nonce: 85 != 84] test_P203_demoFileMatchesChain() (block: 67104204) (gas: 62223621)
+[FAIL: exactIn: nonce: 85 != 84] test_P203_gasLimitAsDecided() (block: 67104204) (gas: 2927583)
+[FAIL: one ConfluenceSwap from the live hook in the swap's transaction: 0 != 1] test_P203_liveBooks() (block: 67104204) (gas: 1283263)
+[FAIL: one ConfluenceSwap from the live hook in the swap's transaction: 0 != 1] test_P203_liveExactIn() (block: 67104204) (gas: 1309276)
+[FAIL: one ConfluenceSwap from the live hook in the swap's transaction: 0 != 1] test_P203_liveExactOut() (block: 67104204) (gas: 1309248)
+
+== mutation: wrong-strategy-hash (applied, run, restored: the original record is untouched) ==
+[FAIL: strategy hash: 0xad018829f5ddad0319886c43b23c12679b85df31f26c2f1097391fa7bee93d5c != 0xad018829f5ddad0319886c43b23c12679b85df31f26c2f1097391fa7bee93d00] test_P203_demoFileMatchesChain() (block: 67104204) (gas: 19898287)
+[PASS] test_P203_gasLimitAsDecided() (gas: 7841162)
+[FAIL: exactIn: maker Aqua balance mUSDC: 0 != 551312543] test_P203_liveBooks() (block: 67104202) (gas: 3731180)
+[FAIL: our strategy: 0xad018829f5ddad0319886c43b23c12679b85df31f26c2f1097391fa7bee93d5c != 0xad018829f5ddad0319886c43b23c12679b85df31f26c2f1097391fa7bee93d00] test_P203_liveExactIn() (block: 67104204) (gas: 2559266)
+[FAIL: our strategy: 0xad018829f5ddad0319886c43b23c12679b85df31f26c2f1097391fa7bee93d5c != 0xad018829f5ddad0319886c43b23c12679b85df31f26c2f1097391fa7bee93d00] test_P203_liveExactOut() (block: 67104204) (gas: 2559416)
+Suite result: FAILED. 1 passed; 4 failed; 0 skipped; finished in 426.16ms (977.78ms CPU time)
+[FAIL: strategy hash: 0xad018829f5ddad0319886c43b23c12679b85df31f26c2f1097391fa7bee93d5c != 0xad018829f5ddad0319886c43b23c12679b85df31f26c2f1097391fa7bee93d00] test_P203_demoFileMatchesChain() (block: 67104204) (gas: 19898287)
+[FAIL: exactIn: maker Aqua balance mUSDC: 0 != 551312543] test_P203_liveBooks() (block: 67104202) (gas: 3731180)
+[FAIL: our strategy: 0xad018829f5ddad0319886c43b23c12679b85df31f26c2f1097391fa7bee93d5c != 0xad018829f5ddad0319886c43b23c12679b85df31f26c2f1097391fa7bee93d00] test_P203_liveExactIn() (block: 67104204) (gas: 2559266)
+[FAIL: our strategy: 0xad018829f5ddad0319886c43b23c12679b85df31f26c2f1097391fa7bee93d5c != 0xad018829f5ddad0319886c43b23c12679b85df31f26c2f1097391fa7bee93d00] test_P203_liveExactOut() (block: 67104204) (gas: 2559416)
+
+== mutation: estUnbounded-plus-1 (applied, run, restored: the original record is untouched) ==
+[PASS] test_P203_demoFileMatchesChain() (gas: 67340054)
+[FAIL: exactIn: gas limit is the D-55 formula: 2322060 != 2322061] test_P203_gasLimitAsDecided() (block: 67104204) (gas: 4221443)
+[PASS] test_P203_liveBooks() (gas: 8610198)
+[PASS] test_P203_liveExactIn() (gas: 4212317)
+  exact in: live out         991549859869719173233
+  exact in: pool-only out    984934194542570551127
+  exact in: gain (bps)       67
+[PASS] test_P203_liveExactOut() (gas: 4186479)
+  exact out: live in         1011063097
+  exact out: pool-only in    1017967056
+  exact out: saved (bps)     67
+Suite result: FAILED. 4 passed; 1 failed; 0 skipped; finished in 806.41ms (1.94s CPU time)
+[FAIL: exactIn: gas limit is the D-55 formula: 2322060 != 2322061] test_P203_gasLimitAsDecided() (block: 67104204) (gas: 4221443)
+mutations: all three fail the tests; the unmutated record passes 5 of 5

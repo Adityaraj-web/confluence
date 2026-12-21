@@ -114,8 +114,8 @@ cast wallet address --account confluence-trader
 Put that public address in `.env` as `TRADER_ADDRESS=0x...` (check that the file ends with a newline first).
 
 ## L2. Fund the trader (the deployer's nonce 4)
-Only after the rehearsal has fixed the amount (D-56) and Claude Code has confirmed the nonces. The amount below is the
-plan's; it is replaced here if the rehearsal says otherwise.
+Only after Claude Code has confirmed the nonces. The amount is 0.00003 ETH (D-56): about 7.9 times what the trader's
+four transactions cost at their gas limits, and above what forge requires at its `maxFeePerGas`.
 ```bash
 [ "$(cast nonce "$DEPLOYER_ADDRESS" --rpc-url "$UNICHAIN_RPC_URL")" = 4 ] \
   && [ "$(cast nonce "$DEPLOYER_ADDRESS" --rpc-url "$UNICHAIN_RPC_URL" --block pending)" = 4 ] \

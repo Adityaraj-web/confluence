@@ -620,3 +620,39 @@ One entry per decision. Status is Decided, Open or Superseded. Open items must b
 - **Blockscout says "partial" (cause found).** The five contracts are verified with `is_partially_verified`. The on-chain code equals the local build byte for byte, metadata trailer included, immutables masked. Compared through Sourcify for the Lens: the 48 sources and their hashes are identical and so are the compiler settings except `remappings`: the deployed build's metadata carries 13 remappings whose context is the absolute path of the build checkout, which forge leaves out of the verification input. So the metadata hash cannot be reproduced by an explorer; the executable code can. Sourcify says `match`, not `exact_match`, for all five. Not changed: the contracts are deployed. For a later deploy, make the remappings path-independent before building.
 - **Keyless Blockscout is rate limited.** It refused three submissions, then the Lens again; the Lens passed on a later retry. `p202-verify.sh` skips verified contracts and passes `--skip-is-verified-check`.
 - **Rehearsal guard (Adityaraj).** `p202-resume-rehearsal.sh` refuses to start (exit 1) if `broadcast/` or `cache/DeployV2.s.sol/130/` holds a saved `run-*.json`: it moves those folders into `out/`, which its next run deletes, and they now hold the live broadcast's record. Checked with `bash -n` and one run against the live record, which refused and changed nothing; the rehearsal itself was not rerun. A backup of the broadcast folder is at `~/p2-02-broadcast-130` on the owner's machine. To rehearse again, move both folders away first.
+
+## D-55 P2-03: the swap gas limit is `max(est_bounded, minHookGas + est_unbounded)` (Dec 21, 2026)
+
+- **Decision (Adityaraj confirmed, Dec 21): formula (B).** `G = max(est_bounded, Lens.minHookGas + est_unbounded)`. `est_bounded` is `eth_estimateGas` of the call as sent (with the 0.5% bound); `est_unbounded` is `eth_estimateGas` of the same call with no slippage bound, which a pool-only fill satisfies, so it is the pool's own share (D-40). `DemoV2.swap` takes both; P201's call passes its one stand-in figure as both and its assertion is unchanged in value.
+- **Why not D-53's `minHookGas + est_bounded` (A).** D-53 counted the pool's share twice: `est_bounded` already includes the legged run. A is about 1.27M above B and buys nothing.
+- **Why B holds.** The Lens documents `minHookGas` as sufficient, tested with +300,000 of margin. B must leave at least that over `G_min`, the lowest limit at which the bounded call lands with its leg FILLED. If a mode had fallen short, the rule was B300 (`minHookGas + max(est_unbounded, 300,000)`).
+- **Measured (rehearsal 1: anvil fork of live Unichain, the real deployer and trader, the state just before each swap, one empty block earlier; `G_min` to 1,000 gas by binary search):**
+
+| | exact in | exact out |
+| --- | ---: | ---: |
+| est_bounded | 1,436,441 | 1,436,972 |
+| est_unbounded | 170,908 | 151,341 |
+| Lens `minHookGas` | 2,151,859 | 2,149,825 |
+| A: `minHookGas + est_bounded` | 3,588,300 | 3,586,797 |
+| **B** | **2,322,767** | **2,301,166** |
+| B300 | 2,451,859 | 2,449,825 |
+| C: `est_bounded` x 130/100 | 1,867,373 | 1,868,063 |
+| `G_min` | 1,437,411 | 1,436,282 |
+| **room `G_B - G_min`** | **885,356** | **864,884** |
+| gas used | 406,784 | 388,856 |
+
+  Every candidate fills the leg; `est_unbounded` alone lands with status 1 and no leg. Both rooms are at least 300,000, so B stands.
+- **`est_bounded` alone sits within 1,000 gas of `G_min`** (C0 in the run: exact in 970 below the search's `G_min` reading, exact out 690 above). That is why C (a margin on the estimate) is **never a client rule**: the estimate is the edge itself, a state change between estimating and mining pushes the leg under the hook's `RESERVE_MAX + MIN_LEG_GAS` floor and the pool fills alone, with no revert and no signal. B adds the pool's share on top of the Lens's own sufficient figure.
+- **Cost.** B is about 2.3M gas against 0.4M used. At Unichain's 500,000 wei base fee the unused limit costs nothing: only gas used is paid.
+
+## D-56 P2-03: the other choices (Dec 21, 2026)
+
+- **Funding (Adityaraj confirmed): 0.00003 ETH (30,000,000,000,000 wei)** from the deployer at nonce 4, before the tokens. The trader's whole program (2 approvals + exact in + exact out) prices at 0.0000038 ETH at the gas limits and base fee + tip, at most 0.0000062 ETH at the `maxFeePerGas` forge sends (2 x base + tip); 0.00003 is 7.9 and 4.9 times those.
+- **The gate and cost tool priced at the fork's fees (found and fixed).** Rehearsal 1's first gates read base fee, tip and the L1 oracle from the anvil fork, whose base fee falls to a few wei after the empty blocks it mines, so the trader's swap priced at 0.000000085 ETH instead of about 0.0000014. Now prices come from the live node (`P203_PRICE_RPC`; the rehearsal sets it to `UNICHAIN_RPC_URL`), and the gate prints per transaction: gas limit, base fee, tip, `maxFeePerGas`, L1 fee, totals, and the live block they were read at. The record script's cost table in a rehearsal is still at fork prices and says so; real cost comes from live receipts.
+- **`--rpc-timeout 600` for the P203 tests in rehearsal 2.** A cold local fork forwards every read upstream, and forge's default 45 s timeout cut the first run. A harness setting; no assertion changed.
+- **Rehearsal 1's two signed-bytes tests fail by design.** `demoFileMatchesChain` and `gasLimitAsDecided` prove each transaction from its signed bytes; an impersonated sender signs nothing, so the hashes differ. The other three pass. Rehearsal 2 (local signers) passes 5 of 5, and its three mutations (exact-in/out hashes swapped, strategy hash with one wrong byte, `estUnbounded` + 1) each turn the suite red.
+- **State the swap saw:** a fork at N-1, then `vm.roll(N)` and `vm.warp(ts_N)`, after block N's logs prove that no other transaction touched the pool, hook or tokens. Not `rollFork(txHash)`: blocks hold 6 to 12 transactions, the first an OP deposit.
+- **Receipts and logs.** No cheatcode reads a receipt (D-54), so the record script reads status at record time, forge's stdout is kept with `tee -a` in `broadcast/p203-logs/` (gitignored), and the tests take amounts from the chain's own logs. The record refuses a log that contains the RPC URL.
+- **Verification.** New `p203-verify.sh`: compiler version, optimizer runs, via-ir and EVM version come from the `ConfluenceTestToken` artifact metadata and `forge config`, not from hand.
+- **Keystores in rehearsal 2.** Two temporary keystores (`p203-rehearsal-anvil0/1`, anvil's published keys, empty password file) in `~/.foundry/keystores`, deleted by exact name in a trap. One forge run signed for both accounts; it was killed after 6 of 17 deployer transactions and resumed with the DEPLOY.md text. Adityaraj backed the folder up first and moved the P2-01 `DemoV2` leftovers to `~/p2-01-demo-broadcast-130`.
+- **Remappings [VERIFY] answered.** They are not part of what P201's and P202's tests hash: `DeployChecks._assertStripped` drops the metadata trailer and zeroes immutables, and remappings live only in the metadata. They matter for byte-for-byte equality with the chain (D-54) and the explorers' exact match. Unchanged; this corrects the carry-over's stated reason.
