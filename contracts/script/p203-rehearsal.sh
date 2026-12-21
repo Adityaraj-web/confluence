@@ -190,6 +190,8 @@ if [ "$MODE" = 1 ]; then
         MINH=$(grep -F "  Lens minHookGas" "$OUT/logs/$fn.dry.log" | tail -1 | awk '{print $NF}')
         DATA=$(python3 -I -c 'import json,sys; t=json.load(open(sys.argv[1]))["transactions"][0]["transaction"]; print(t.get("input") or t["data"])' \
             "broadcast/DemoV2.s.sol/130/dry-run/$fn-latest.json")
+        # Its own dry-run sequence is not left where forge --resume (or the next gate) would find it.
+        python3 -I script/cost/p203_gate.py sweep >/dev/null
         python3 -I script/cost/p203_measure.py "$RPC" "$T" "$UR" "$DATA" "$hook" "$EST_B" "$EST_U" "$MINH" "$SWAP_TOPIC" "$MAX_FEE" "$TIP" \
             >"$OUT/measure-$mode.json"
         {

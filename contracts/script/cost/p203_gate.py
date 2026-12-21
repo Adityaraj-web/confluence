@@ -49,9 +49,55 @@ def first_word(s):
     return s.split()[0]
 
 
+DRY_DIRS = ("broadcast/DemoV2.s.sol/130/dry-run", "cache/DemoV2.s.sol/130/dry-run")
+SWEPT = "out/p203-gate-dry-runs"
+
+
+def dry_files():
+    """Every file a simulation without --broadcast left where forge looks for a sequence."""
+    found = []
+    for d in DRY_DIRS:
+        for root, _, names in os.walk(d):
+            found += [os.path.join(root, n) for n in names]
+    return sorted(found)
+
+
+def sweep(tag):
+    """Move those files out of forge's reach (kept under out/, git-ignored, as evidence of what the gate simulated).
+
+    A dry-run sequence is not harmless: `forge script --resume` finds it and sends it, without simulating again
+    (found at L4, D-56). So no run of this gate may leave one behind.
+    """
+    files = dry_files()
+    if not files:
+        return []
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    for f in files:
+        dest = os.path.join(SWEPT, f"{stamp}-{tag}", f)
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        os.replace(f, dest)
+    for d in DRY_DIRS:
+        for root, dirs, names in sorted(os.walk(d), reverse=True):
+            if not names and not dirs:
+                os.rmdir(root)
+    return files
+
+
 def main(mode):
+    if mode == "sweep":  # one-off: clear what an earlier version of this gate left behind
+        moved = sweep("manual")
+        print(f"moved {len(moved)} file(s) to {SWEPT}: " + (", ".join(moved) or "none"))
+        return
     if mode not in ("setup", "exactIn", "exactOut"):
         die("usage: p203_gate.py setup|exactIn|exactOut")
+    left_before = dry_files()  # before this run touches anything
+    try:
+        gate(mode, left_before)
+    finally:
+        sweep(mode)  # also on NO GO, on a failed simulation and on any error
+
+
+def gate(mode, left_before):
     node = os.environ.get("P203_GATE_RPC") or os.environ["UNICHAIN_RPC_URL"]
     deployer = os.environ["DEPLOYER_ADDRESS"]
     trader = os.environ.get("TRADER_ADDRESS", "")
@@ -108,6 +154,7 @@ def main(mode):
     if not os.path.exists(dry):
         die(f"no dry-run file {dry}")
     entries = json.load(open(dry))["transactions"]
+    swept_now = sweep(mode)  # the simulation is in memory; nothing --resume could pick up stays on disk
     txs = [t["transaction"] for t in entries]
     labels = [(e.get("function") or "").split("(")[0] or f"create {e.get('contractName') or ''}".strip() for e in entries]
     want_n = 19 if mode == "setup" else 1
@@ -228,6 +275,10 @@ def main(mode):
         checks.append(("INFO pool logs, last 20,000 blocks (not gating)", True, f"{logs.count('blockNumber')} entries"))
 
     # G6: saved sequences
+    check("G6 no dry-run sequence was left by an earlier run (forge --resume would send it)", not left_before,
+          ", ".join(left_before) or "none")
+    check("G6 this run left no dry-run sequence where forge --resume looks", not dry_files(),
+          f"moved {len(swept_now)} file(s) to {SWEPT}; left: " + (", ".join(dry_files()) or "none"))
     saved = []
     for root in ("broadcast/DemoV2.s.sol/130", "cache/DemoV2.s.sol/130"):
         if os.path.isdir(root):
