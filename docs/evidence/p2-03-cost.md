@@ -42,3 +42,8 @@ All 22 transactions: **0.000001816 ETH** in fees (the funding transfer's value i
 - **deployer** `0xe4B6175C1549A20c57919c0EC776f50907FC61DD`: balance at block 67123054: 369394728886881 wei; at block 67143046: 338038560553636 wei. Outgoing (fees + the funding value): 31356168333245 wei. Incoming: 0 wei. Balance change + incoming = outgoing, to the wei.
 - **trader** `0x49Dd0D909d5a4172F501DF9D3338776Dc587E8AC`: balance at block 67123054: 0 wei; at block 67143046: 29540425148076 wei. Outgoing (fees): 459574851924 wei. Incoming: 30000000000000 wei. Balance change + incoming = outgoing, to the wei.
   - incoming 30000000000000 wei from `0xe4b6175c1549a20c57919c0ec776f50907fc61dd` in block 67123055, tx `0x1daaeb669cbdc49f9ada4e7c85e473a6e0619e8081ff3e34f34fefb6786296ff`
+
+## Differences over 10%, as far as they are explained (added by hand after the record script ran)
+
+- **Against P2-01's predictions** (setup 0.000002017, swaps 0.000000602): the live figures are lower (-30.9% and -31.9%). P2-01 priced a fork run at its own gas and a fee read on Dec 14; no per-line analysis was made. Not explained further.
+- **Against the go gates' "expected"** (setup 0.000001876, exact in 0.000000873, exact out 0.000000869): the gate's `expected` is built from the gas figures of its own dry-run simulation, not from receipts, and the chain charged less (exact in 0.000000207). The size of the gap on the swaps (about 4x) was not investigated; the gate's other column, the cost at the gas limits, is an upper bound by construction and is not meant to match. Neither affects a result.

@@ -626,28 +626,28 @@ One entry per decision. Status is Decided, Open or Superseded. Open items must b
 - **Decision (Adityaraj confirmed, Dec 21): formula (B).** `G = max(est_bounded, Lens.minHookGas + est_unbounded)`. `est_bounded` is `eth_estimateGas` of the call as sent (with the 0.5% bound); `est_unbounded` is `eth_estimateGas` of the same call with no slippage bound, which a pool-only fill satisfies, so it is the pool's own share (D-40). `DemoV2.swap` takes both; P201's call passes its one stand-in figure as both and its assertion is unchanged in value.
 - **Why not D-53's `minHookGas + est_bounded` (A).** D-53 counted the pool's share twice: `est_bounded` already includes the legged run. A is about 1.27M above B and buys nothing.
 - **Why B holds.** The Lens documents `minHookGas` as sufficient, tested with +300,000 of margin. B must leave at least that over `G_min`, the lowest limit at which the bounded call lands with its leg FILLED. If a mode had fallen short, the rule was B300 (`minHookGas + max(est_unbounded, 300,000)`).
-- **Measured (rehearsal 1: anvil fork of live Unichain, the real deployer and trader, the state just before each swap, one empty block earlier; `G_min` to 1,000 gas by binary search):**
+- **Measured (rehearsal 1, the committed run `docs/evidence/p2-03-rehearsal-1.txt`; an earlier run of the same script gave numbers a few hundred gas different, same conclusion: anvil fork of live Unichain, the real deployer and trader, the state just before each swap, one empty block earlier; `G_min` to 1,000 gas by binary search):**
 
 | | exact in | exact out |
 | --- | ---: | ---: |
-| est_bounded | 1,436,441 | 1,436,972 |
+| est_bounded | 1,437,038 | 1,436,449 |
 | est_unbounded | 170,908 | 151,341 |
 | Lens `minHookGas` | 2,151,859 | 2,149,825 |
-| A: `minHookGas + est_bounded` | 3,588,300 | 3,586,797 |
+| A: `minHookGas + est_bounded` | 3,588,897 | 3,586,274 |
 | **B** | **2,322,767** | **2,301,166** |
 | B300 | 2,451,859 | 2,449,825 |
-| C: `est_bounded` x 130/100 | 1,867,373 | 1,868,063 |
-| `G_min` | 1,437,411 | 1,436,282 |
-| **room `G_B - G_min`** | **885,356** | **864,884** |
-| gas used | 406,784 | 388,856 |
+| C: `est_bounded` x 130/100 | 1,868,149 | 1,867,383 |
+| `G_min` | 1,436,797 | 1,436,085 |
+| **room `G_B - G_min`** | **885,970** | **865,081** |
+| gas used (at B) | 407,344 | 389,304 |
 
   Every candidate fills the leg; `est_unbounded` alone lands with status 1 and no leg. Both rooms are at least 300,000, so B stands.
-- **`est_bounded` alone sits within 1,000 gas of `G_min`** (C0 in the run: exact in 970 below the search's `G_min` reading, exact out 690 above). That is why C (a margin on the estimate) is **never a client rule**: the estimate is the edge itself, a state change between estimating and mining pushes the leg under the hook's `RESERVE_MAX + MIN_LEG_GAS` floor and the pool fills alone, with no revert and no signal. B adds the pool's share on top of the Lens's own sufficient figure.
+- **`est_bounded` alone sits within 1,000 gas of `G_min`** (C0 in the run: 241 and 364 above `G_min`). That is why C (a margin on the estimate) is **never a client rule**: the estimate is the edge itself, a state change between estimating and mining pushes the leg under the hook's `RESERVE_MAX + MIN_LEG_GAS` floor and the pool fills alone, with no revert and no signal. B adds the pool's share on top of the Lens's own sufficient figure.
 - **Cost.** B is about 2.3M gas against 0.4M used. At Unichain's 500,000 wei base fee the unused limit costs nothing: only gas used is paid.
 
 ## D-56 P2-03: the other choices (Dec 21, 2026)
 
-- **Funding (Adityaraj confirmed): 0.00003 ETH (30,000,000,000,000 wei)** from the deployer at nonce 4, before the tokens. The trader's whole program (2 approvals + exact in + exact out) prices at 0.0000038 ETH at the gas limits and base fee + tip, at most 0.0000062 ETH at the `maxFeePerGas` forge sends (2 x base + tip); 0.00003 is 7.9 and 4.9 times those.
+- **Funding (Adityaraj confirmed): 0.00003 ETH (30,000,000,000,000 wei)** from the deployer at nonce 4, before the tokens. The trader's whole program (2 approvals + exact in + exact out) prices at 0.0000038 ETH at the gas limits and base fee + tip, at most 0.0000062 ETH at the `maxFeePerGas` forge sends (2 x base + tip); 0.00003 is 7.9 and 4.8 times those.
 - **The gate and cost tool priced at the fork's fees (found and fixed).** Rehearsal 1's first gates read base fee, tip and the L1 oracle from the anvil fork, whose base fee falls to a few wei after the empty blocks it mines, so the trader's swap priced at 0.000000085 ETH instead of about 0.0000014. Now prices come from the live node (`P203_PRICE_RPC`; the rehearsal sets it to `UNICHAIN_RPC_URL`), and the gate prints per transaction: gas limit, base fee, tip, `maxFeePerGas`, L1 fee, totals, and the live block they were read at. The record script's cost table in a rehearsal is still at fork prices and says so; real cost comes from live receipts.
 - **`--rpc-timeout 600` for the P203 tests in rehearsal 2.** A cold local fork forwards every read upstream, and forge's default 45 s timeout cut the first run. A harness setting; no assertion changed.
 - **Rehearsal 1's two signed-bytes tests fail by design.** `demoFileMatchesChain` and `gasLimitAsDecided` prove each transaction from its signed bytes; an impersonated sender signs nothing, so the hashes differ. The other three pass. Rehearsal 2 (local signers) passes 5 of 5, and its three mutations (exact-in/out hashes swapped, strategy hash with one wrong byte, `estUnbounded` + 1) each turn the suite red.
@@ -668,14 +668,14 @@ One entry per decision. Status is Decided, Open or Superseded. Open items must b
   - *Uniscan (Adityaraj):* for both tokens, forge answered "already verified. Skipping verification", so there is no GUID. The match type each Uniscan page shows was **not reported** (the message left it as a placeholder); it is not recorded here and nothing in the repo claims one.
   - *Sourcify (Adityaraj's forge run; jobs `ddf704e8-a9f6-4909-b7a9-0e081ae65756` for mUSDC and `ed70a4fe-dbf8-4eb5-818c-22d1be7882c6` for mMUMB):* read from `sourcify.dev/server/v2/verify/<job>` on Dec 21: both jobs completed with `already_verified` ("The contract is already verified and the job didn't yield a better match"), match fields null. So Sourcify already held both contracts; this run did not add a verification there. Whether another explorer's submission caused that was not examined.
 - **Mutations on the live record (Dec 21; each is a copy of `deployments/unichain.json` with `demo` edited, run through `P203_DEPLOYMENTS`; the real file was never changed).** Exact-in and exact-out hashes swapped: 0 of 5 pass ("nonce: 3 != 2", no ConfluenceSwap in the swapped transaction). One byte of the strategy hash wrong: 4 of 5 fail (`gasLimitAsDecided` does not read the hash). `estUnbounded` + 1: `gasLimitAsDecided` fails (2560328 != 2560329). The unmutated record passes 5 of 5.
-- **Live numbers D-55's table does not show.** Exact in: est_bounded 1,448,072, est_unbounded 408,469, `minHookGas` 2,151,859, G 2,560,328, gas used 405,254. Exact out: 1,444,393 / 391,591 / 2,149,804 / 2,541,395 / 388,047. Both legs FILLED. G is about 11% above rehearsal 1's (2,322,767 / 2,301,166) because est_unbounded is higher live; both are far above `G_min` (about 1.44M) and the hook's 1,290,000.
+- **Live numbers D-55's table does not show.** Exact in: est_bounded 1,448,072, est_unbounded 408,469, `minHookGas` 2,151,859, G 2,560,328, gas used 405,254. Exact out: 1,444,393 / 391,591 / 2,149,804 / 2,541,395 / 388,047. Both legs FILLED. G is about 10% above rehearsal 1's (2,322,767 / 2,301,166) because est_unbounded is higher live; both are far above `G_min` (about 1.44M) and the hook's 1,290,000.
 
 ## D-57 P2-03: hook allowlist and registry (Dec 21, 2026)
 
 - **The rule (spec, from Uniswap's support page "Routing for hooked pools"; read from the spec, not re-fetched).** Labs' routing picks up hooks automatically unless the hook uses beforeSwap, afterSwap, beforeSwapReturnDelta, afterSwapReturnDelta or dynamic fees, or its address starts with 0x91; those need a manual review through the form at developers.uniswap.org/hook-allowlist. CONFLUENCE's address ends in `0x88` and its permissions are exactly beforeSwap and beforeSwapReturnDelta (`getHookPermissions()` on the live hook), so it needs the review.
 - **Criteria, each with evidence:**
   - *Deployed on a supported mainnet:* Unichain (130), blocks 66532624 to 66532632, `deployments/unichain.json`.
-  - *Verified on an explorer:* Uniscan full, Blockscout partial for the five contracts (D-54).
+  - *Verified on an explorer:* Blockscout partial (checked, D-54); Uniscan reported verified for all five by the owner, match type not recorded (`docs/evidence/p2-02-verify.md`). The spec's list said "Uniscan full"; nothing in the repo shows it.
   - *No proxy, owner or admin:* the source (CLAUDE.md: immutable, ownerless, no proxy, no fee switch, no pause) and the live code: 20,993 bytes whose linear disassembly (`cast code`, `cast disassemble`, Dec 21) has no DELEGATECALL, CALLCODE, SELFDESTRUCT, CREATE or CREATE2.
   - *Not extractive:* the suite asserts a swap is never worse than the pool alone, minus rounding. On chain (P203 tests, both swaps, same state): exact in 991,549,859,869,719,173,233 wei mMUMB against 984,934,194,542,570,551,127 pool-only (the Lens's `poolOnlyOut` equals a pool-only swap on a fork), +67 bps; exact out 1,011,063,097 raw mUSDC against 1,017,967,056, 67 bps less. The hook held no tokens and no allowances at the check block.
   - *No custom calldata:* `hookData` is ignored; both swaps sent it empty.

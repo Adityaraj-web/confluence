@@ -148,7 +148,7 @@ Deploy (a) + demo setup (b) + bridging (d) against 0.0005 ETH, three readings wi
 
 ### Live swaps and setup (P2-03)
 
-Receipts from Unichain mainnet (Dec 21, 2026), fees from the receipts: L2 gas used x effective gas price, plus `l1Fee` and the operator fee. Full table, balance identities to the wei and the rehearsal comparison: `docs/evidence/p2-03-cost.md`; transactions and ConfluenceSwap decoded from the receipts: `docs/evidence/p2-03-live-run.txt` (D-55 to D-57).
+Receipts from Unichain mainnet (Dec 21, 2026), fees from the receipts: L2 gas used x effective gas price, plus `l1Fee` and the operator fee. Full table and balance identities to the wei: `docs/evidence/p2-03-cost.md`; transactions and ConfluenceSwap decoded from the receipts: `docs/evidence/p2-03-live-run.txt` (D-55 to D-57).
 
 | Transaction | Gas limit | Gas used | Fee (ETH) |
 | --- | ---: | ---: | ---: |
@@ -157,4 +157,4 @@ Receipts from Unichain mainnet (Dec 21, 2026), fees from the receipts: L2 gas us
 | Setup: 17 deployer transactions and 2 trader approvals | | | 0.000001394 |
 | All 22 transactions (funding transfer included) | | | **0.000001816** |
 
-The swaps used about 16% of their limit; unused gas is not charged. Gas used is within 1% of the fork run's (407,333 / 389,744 in the first table above). P2-01 predicted 0.000002017 ETH for the setup and 0.000000602 for the two swaps; both live figures are lower (the per-line differences are in the cost evidence). The funding transfer (0.00003 ETH) is a transfer, not a cost; the trader was left with 0.0000295 ETH.
+The swaps used about 16% of their limit; unused gas is not charged. Gas used is within 1% of the fork run's (407,333 / 389,744 in the first table above). P2-01 predicted 0.000002017 ETH for the setup and 0.000000602 for the two swaps; both live figures are lower (the cost evidence says what is and is not explained). The funding transfer (0.00003 ETH) is a transfer, not a cost; the trader was left with 0.0000295 ETH.
