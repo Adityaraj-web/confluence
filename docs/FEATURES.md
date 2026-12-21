@@ -61,3 +61,4 @@ Solo build by Adityaraj from Nov 11, 2026. Design: `docs/ARCHITECTURE.md`. Build
 | --- | --- | --- | --- | --- |
 | P2-01 | Deploy script and Unichain fork dry run | V2-00 to V2-12 | Done (not merged) | D-51 to D-53; `DeployV2`, `DemoV2`, cost table; nothing sent to a live network. Mainnet go/no-go is Adityaraj's, on `docs/evidence/p2-01-cost.md` |
 | P2-02 | Unichain mainnet deploy and verification | P2-01 | Done (not merged) | D-54; five contracts live on chain 130 (`deployments/unichain.json`), verified on Uniscan and Blockscout (partial match); 0.000010322 ETH |
+| P2-03 | Live smoke test on Unichain mainnet | P2-02 | Done (not merged) | D-55 to D-57; two test tokens, one pool and one maker on the live hook; exact-in and exact-out swaps with FILLED legs from the real receipts, equal to the Lens and V4Quoter (`P203Live.t.sol` 5/5 on live); gas limit `max(est_bounded, minHookGas + est_unbounded)`; 22 transactions cost 0.000001816 ETH |

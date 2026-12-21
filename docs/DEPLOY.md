@@ -81,3 +81,134 @@ Uniscan needs a free Etherscan API key in `ETHERSCAN_API_KEY`, in your own shell
 
 Per transaction, and why each is more than 10% under: `docs/evidence/p2-02-cost.md`. In short, the gas matched to the
 unit; forge paid a far smaller priority fee than assumed, and the L1 data fee was higher.
+
+# Demo pool on Unichain (P2-03)
+
+The hook is live; this adds two test tokens, the M3 pool with seed liquidity, the seed swap, the deployer's T1 strategy
+(shipped and registered), and one exact-in and one exact-out swap through the Universal Router, by
+`contracts/script/DemoV2.s.sol`. The deployer is the liquidity provider and the maker; the trader is a second account
+(D-53). **The tokens are test tokens with no value.** The owner runs every transaction in their own terminal; Claude
+Code only reads, simulates, records and tests.
+
+Addresses used below: hook `0xb2921D8c278033538c5Bda5ED366e73C1de14088`, Lens
+`0x8083b46Dd7F0ec0083A7464d5155A1f2582E3476`, mUSDC `0xB9Ed1d6a8cE11823c212E1EED8Cc09A00E766A68` (nonce 5), mMUMB
+`0xCF9DF1427DFf7E574e1454a4D2f0260030Ee81F4` (nonce 6). They follow from the deployer's nonce 4 going to the funding
+transfer; **do not send anything else from the deployer first.** From the repo root, for every command below:
+```bash
+cd contracts && set -a && . ../.env && set +a
+```
+
+## L0. Move the P2-01 fork run's records away (once)
+The anvil run of P2-01 left `DemoV2` records in the folders the live runs use. None of those transactions exists on
+Unichain. From the repo root:
+```bash
+mkdir -p ~/p2-01-demo-broadcast-130 && mv contracts/broadcast/DemoV2.s.sol/130 ~/p2-01-demo-broadcast-130/broadcast \
+  && mv contracts/cache/DemoV2.s.sol/130 ~/p2-01-demo-broadcast-130/cache
+```
+
+## L1. The trader's keystore (once)
+```bash
+cast wallet import confluence-trader --interactive
+cast wallet address --account confluence-trader
+```
+Put that public address in `.env` as `TRADER_ADDRESS=0x...` (check that the file ends with a newline first).
+
+## L2. Fund the trader (the deployer's nonce 4)
+Only after Claude Code has confirmed the nonces. The amount is 0.00003 ETH (D-56): about 7.9 times what the trader's
+four transactions cost at their gas limits, and above what forge requires at its `maxFeePerGas`.
+```bash
+[ "$(cast nonce "$DEPLOYER_ADDRESS" --rpc-url "$UNICHAIN_RPC_URL")" = 4 ] \
+  && [ "$(cast nonce "$DEPLOYER_ADDRESS" --rpc-url "$UNICHAIN_RPC_URL" --block pending)" = 4 ] \
+  && cast send "$TRADER_ADDRESS" --value 0.00003ether --nonce 4 --account confluence-deployer --rpc-url "$UNICHAIN_RPC_URL"
+```
+Send Claude Code the transaction hash.
+
+## L3. Go gate: setup (Claude Code)
+`contracts/script/p203-go-gate.sh setup` writes `docs/evidence/p2-03-go-gate-setup.md`. Broadcast only on **GO**.
+
+## L4. Setup (the deployer's 17 transactions, the trader's 2 approvals)
+```bash
+mkdir -p broadcast/p203-logs && [ "$(cast nonce "$DEPLOYER_ADDRESS" --rpc-url "$UNICHAIN_RPC_URL")" = 5 ] \
+  && [ -z "$(find broadcast/DemoV2.s.sol/130 cache/DemoV2.s.sol/130 -type f 2>/dev/null)" ]
+```
+The last check says no saved sequence exists. **`--resume` sends whatever sequence forge finds, a dry-run one included, without
+simulating again** (it did at L4, D-56). The go gates now move their own dry runs away; `--resume` is for after this
+run's own `--broadcast` stopped, never for a first run.
+Then, in the same directory:
+<!-- p203:setup -->
+```bash
+forge script script/DemoV2.s.sol --sig "setup(address)" 0xb2921D8c278033538c5Bda5ED366e73C1de14088 \
+  --rpc-url "$UNICHAIN_RPC_URL" --account confluence-deployer --account confluence-trader \
+  --sender "$DEPLOYER_ADDRESS" --broadcast --slow 2>&1 | tee -a broadcast/p203-logs/setup.log
+```
+**Both keystores' passwords are asked, one after the other, before anything is sent**: forge decrypts both keystores
+first. The rehearsal used password files, so this interactive prompt through `2>&1 | tee` was **not** rehearsed. If the
+prompts misbehave (no prompt shows, or a password is not accepted), press Ctrl-C and rerun the same command without
+`2>&1 | tee -a broadcast/p203-logs/setup.log`. Nothing has been sent before the prompts are answered.
+
+### If setup stops midway
+Send nothing by hand. Do not run `forge clean`, delete `contracts/cache/` or `contracts/broadcast/`, and send nothing
+else from the deployer or the trader. In the same directory, no nonce check:
+<!-- p203:setup-resume -->
+```bash
+forge script script/DemoV2.s.sol --sig "setup(address)" 0xb2921D8c278033538c5Bda5ED366e73C1de14088 \
+  --rpc-url "$UNICHAIN_RPC_URL" --account confluence-deployer --account confluence-trader \
+  --sender "$DEPLOYER_ADDRESS" --resume --slow
+```
+Rehearsed on an anvil fork by `contracts/script/p203-rehearsal.sh 2` (`docs/evidence/p2-03-rehearsal-2.txt`), which runs
+this very text with only the substitutions listed in that file. **If `--resume` itself fails, stop and send
+nothing.** Send Claude Code the output; it reads all 19 receipts before the next step.
+
+## L5. Go gate: exact in (Claude Code)
+`contracts/script/p203-go-gate.sh exactIn`. Broadcast only on **GO**; the gate prints the trader's nonce.
+
+## L6. Exact-in swap (the trader)
+```bash
+[ "$(cast nonce "$TRADER_ADDRESS" --rpc-url "$UNICHAIN_RPC_URL")" = <the nonce the gate printed> ]
+```
+<!-- p203:swap-exactIn -->
+```bash
+forge script script/DemoV2.s.sol --sig "swapExactIn(address,address,address,address)" \
+  0xb2921D8c278033538c5Bda5ED366e73C1de14088 0x8083b46Dd7F0ec0083A7464d5155A1f2582E3476 \
+  0xB9Ed1d6a8cE11823c212E1EED8Cc09A00E766A68 0xCF9DF1427DFf7E574e1454a4D2f0260030Ee81F4 \
+  --rpc-url "$UNICHAIN_RPC_URL" --account confluence-trader --sender "$TRADER_ADDRESS" --broadcast \
+  2>&1 | tee -a broadcast/p203-logs/swapExactIn.log
+```
+If it stops midway, the same command with `--resume` in place of `--broadcast`; nothing is resent by hand.
+
+## L7. Go gate: exact out (Claude Code)
+`contracts/script/p203-go-gate.sh exactOut`, after Claude Code has read the exact-in receipt.
+
+## L8. Exact-out swap (the trader)
+<!-- p203:swap-exactOut -->
+```bash
+forge script script/DemoV2.s.sol --sig "swapExactOut(address,address,address,address)" \
+  0xb2921D8c278033538c5Bda5ED366e73C1de14088 0x8083b46Dd7F0ec0083A7464d5155A1f2582E3476 \
+  0xB9Ed1d6a8cE11823c212E1EED8Cc09A00E766A68 0xCF9DF1427DFf7E574e1454a4D2f0260030Ee81F4 \
+  --rpc-url "$UNICHAIN_RPC_URL" --account confluence-trader --sender "$TRADER_ADDRESS" --broadcast \
+  2>&1 | tee -a broadcast/p203-logs/swapExactOut.log
+```
+
+## L9. Back up the records
+```bash
+cp -a broadcast/DemoV2.s.sol/130 ~/p2-03-broadcast-130 && cp -a broadcast/p203-logs ~/p2-03-broadcast-130/logs
+```
+
+## L10. Record, test, verify
+Claude Code: `P203_FUNDING_TX=0x... contracts/script/p203-record.sh`, then
+`forge test --match-path test/fork/P203Live.t.sol -vv`, then `contracts/script/p203-verify.sh` (Blockscout). Uniscan
+needs your free Etherscan API key in `ETHERSCAN_API_KEY`, in your own shell; the script prints the two commands.
+
+## As run, Dec 21, 2026 (P2-03)
+| Step | What happened |
+| --- | --- |
+| L0, L1 | The P2-01 `DemoV2` records were moved to `~/p2-01-demo-broadcast-130`; the `confluence-trader` keystore was imported (`TRADER_ADDRESS` `0x49Dd0D909d5a4172F501DF9D3338776Dc587E8AC`). |
+| L2 | Funding: `0x1daaeb669cbdc49f9ada4e7c85e473a6e0619e8081ff3e34f34fefb6786296ff`, block 67123055, deployer nonce 4, 0.00003 ETH (30,000,000,000,000 wei) to the trader. |
+| L3 | Setup gate: GO at block 67123722, rerun GO at 67128527 (fresh prices). |
+| L4 | **Not as planned.** Adityaraj ran only the `--resume` command, no step 1 and no `--broadcast`, nothing teed. Forge sent the sequence the L3 gate rerun had saved without `--broadcast` (`run-1797876887365.json`, simulated 21 minutes earlier): 19 transactions, blocks 67129777 to 67129816, all status 1, deployer nonces 5 to 21, trader 0 and 1. Checked on chain afterwards: tokens, pool id and strategy hash equal rehearsal 1's, nothing else left either account, the seed swap's deadline had 2,312 s to spare. The gate was fixed so no run leaves a dry-run sequence, and every gate checks for one (D-56). `broadcast/p203-logs/setup.log` does not exist; the record script does not use it. |
+| L5, L6 | Exact-in gate GO at block 67135697. Swap `0x0bdc5396778975814804c9ced1e18a966bc0b54ebce0cb6d3a11922cf4251eb4`, block 67137473, trader nonce 2, gas limit 2,560,328 (the D-55 formula), gas used 405,254, leg FILLED. |
+| L7, L8 | Exact-out gate GO at block 67140469. Swap `0xf2f1518a7eaccd6b2011e94ab949aa79b46781b4bb115ca3a0fe54353442c818`, block 67143046, trader nonce 3, gas limit 2,541,395, gas used 388,047, leg FILLED. |
+| L9 | Records and logs copied to `~/p2-03-broadcast-130`. |
+| L10 | `p203-record.sh`, then the P203 suite (5 of 5) and the P202 suite (3 of 3) against live; `p203-verify.sh`: both tokens verified on Blockscout (partial match). Uniscan answered "already verified. Skipping verification" for both and shows an exact match; Sourcify's two jobs ended `already_verified` (D-56). |
+
+Fees for all 22 transactions: 0.000001816 ETH (`docs/evidence/p2-03-cost.md`). Deployer after: nonce 22, 0.000338 ETH; trader: nonce 4, 0.0000295 ETH.

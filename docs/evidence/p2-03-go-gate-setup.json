@@ -1,0 +1,19 @@
+{
+  "go": true,
+  "mode": "setup",
+  "block": 67128527,
+  "expected": 1876497692307,
+  "atLimits": 2415082182926,
+  "perSigner": {
+    "0x49dd0d909d5a4172f501df9d3338776dc587e8ac": {
+      "expected": 70884629240,
+      "cost": 91237141585,
+      "balance": null
+    },
+    "0xe4b6175c1549a20c57919c0ec776f50907fc61dd": {
+      "expected": 1805613063067,
+      "cost": 2323845041341,
+      "balance": null
+    }
+  }
+}

@@ -179,11 +179,11 @@ contract P201DeployTest is DeployChecks {
         bytes32 hash = e.hook.strategiesOf(_key().toId())[0].strategyHash;
         Book memory b0 = _book(hash);
         vm.recordLogs();
-        uint256 gasLimit = demo.swap(e, exactIn, amount, est);
+        uint256 gasLimit = demo.swap(e, exactIn, amount, est, est);
         (ConfluenceHook.Leg[] memory legs, bool emitted) = _legs(vm.getRecordedLogs());
         Book memory b1 = _book(hash);
 
-        assertEq(gasLimit, q.minHookGas + est, "gas limit is minHookGas + the estimate");
+        assertEq(gasLimit, q.minHookGas + est, "D-55: max(est, minHookGas + the pool's share); the stand-in is both");
         assertTrue(emitted, "no ConfluenceSwap");
         assertEq(legs.length, 1, "one slot");
         assertEq(legs[0].status, LegStatus.FILLED, "leg not filled");

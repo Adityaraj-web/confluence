@@ -64,5 +64,279 @@
       "blockscout": "https://unichain.blockscout.com/address/0x8083b46Dd7F0ec0083A7464d5155A1f2582E3476?tab=contract",
       "uniscan": "https://uniscan.xyz/address/0x8083b46Dd7F0ec0083A7464d5155A1f2582E3476#code"
     }
+  },
+  "demo": {
+    "trader": "0x49Dd0D909d5a4172F501DF9D3338776Dc587E8AC",
+    "runCommit": "3002341",
+    "formula": "D-55: max(estBounded, minHookGas + max(estUnbounded, 0))",
+    "funding": {
+      "tx": "0x1daaeb669cbdc49f9ada4e7c85e473a6e0619e8081ff3e34f34fefb6786296ff",
+      "block": 67123055,
+      "from": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+      "to": "0x49Dd0D909d5a4172F501DF9D3338776Dc587E8AC",
+      "nonce": 4,
+      "wei": 30000000000000
+    },
+    "tokens": {
+      "mUSDC": {
+        "address": "0xB9Ed1d6a8cE11823c212E1EED8Cc09A00E766A68",
+        "tx": "0x42b4eba98fa0728245c2dba83968dfa7614d178accc12d16c5dcdc76b8936ca9",
+        "block": 67129777,
+        "nonce": 5,
+        "name": "CONFLUENCE test token (no value) USDC",
+        "symbol": "mUSDC",
+        "decimals": 6,
+        "constructorArgs": "0x000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000025434f4e464c55454e4345207465737420746f6b656e20286e6f2076616c756529205553444300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000056d55534443000000000000000000000000000000000000000000000000000000",
+        "blockscout": "https://unichain.blockscout.com/address/0xB9Ed1d6a8cE11823c212E1EED8Cc09A00E766A68?tab=contract",
+        "uniscan": "https://uniscan.xyz/address/0xB9Ed1d6a8cE11823c212E1EED8Cc09A00E766A68#code"
+      },
+      "mMUMB": {
+        "address": "0xCF9DF1427DFf7E574e1454a4D2f0260030Ee81F4",
+        "tx": "0xbf84d2e652ea1adbd344d1974546afa7807d91b98a5c53e087cf01319dba50ba",
+        "block": 67129780,
+        "nonce": 6,
+        "name": "CONFLUENCE test token (no value) MUMB",
+        "symbol": "mMUMB",
+        "decimals": 18,
+        "constructorArgs": "0x000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000025434f4e464c55454e4345207465737420746f6b656e20286e6f2076616c756529204d554d4200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000056d4d554d42000000000000000000000000000000000000000000000000000000",
+        "blockscout": "https://unichain.blockscout.com/address/0xCF9DF1427DFf7E574e1454a4D2f0260030Ee81F4?tab=contract",
+        "uniscan": "https://uniscan.xyz/address/0xCF9DF1427DFf7E574e1454a4D2f0260030Ee81F4#code"
+      }
+    },
+    "pool": {
+      "id": "0x5221a5866b6b4df5540522daf5b04607b3e5cc31808b8310e57757ad5823c263",
+      "currency0": "0xB9Ed1d6a8cE11823c212E1EED8Cc09A00E766A68",
+      "currency1": "0xCF9DF1427DFf7E574e1454a4D2f0260030Ee81F4",
+      "fee": 3000,
+      "tickSpacing": 60,
+      "hooks": "0xb2921D8c278033538c5Bda5ED366e73C1de14088",
+      "sqrtPriceX96": 79228162514264337593543950336000000,
+      "initTx": "0xade73984254d4beb7615da8ddbfbf9f7686b4e25c2f2460277dbb7229fd53e24",
+      "initBlock": 67129788,
+      "protocolFee": 0
+    },
+    "liquidity": {
+      "tx": "0x156906a7f1320feeca52cf5f2cfa8dad89dec5e7e2fbd7d0443cc37222df593e",
+      "block": 67129799,
+      "positionId": 2502569
+    },
+    "seedSwap": {
+      "tx": "0x4847292f7624ea165eb059b4bb60f92e066e48677666005cf8a630b965b2cc4b",
+      "block": 67129803
+    },
+    "maker": {
+      "address": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+      "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+      "params": {
+        "feeE9": 3000000,
+        "bandBps": 200,
+        "driftTicks": 300,
+        "exclusive": true,
+        "salt": 0
+      },
+      "shipTx": "0xc9adf5886e8f1a14637326cd77471b8be248b39c301a0e872ea88cdb61f4f03e",
+      "shipBlock": 67129810,
+      "registerTx": "0x42c62f60d14e3a4a904c30ecf2e0481f49511aed64fc9e2b0d31a470ed40c139",
+      "registerBlock": 67129812
+    },
+    "setupTxs": [
+      {
+        "tx": "0x42b4eba98fa0728245c2dba83968dfa7614d178accc12d16c5dcdc76b8936ca9",
+        "block": 67129777,
+        "from": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+        "nonce": 5,
+        "to": "0x0000000000000000000000000000000000000000",
+        "call": "create ConfluenceTestToken"
+      },
+      {
+        "tx": "0xbf84d2e652ea1adbd344d1974546afa7807d91b98a5c53e087cf01319dba50ba",
+        "block": 67129780,
+        "from": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+        "nonce": 6,
+        "to": "0x0000000000000000000000000000000000000000",
+        "call": "create ConfluenceTestToken"
+      },
+      {
+        "tx": "0x5dc1643a73830509f1f2252b72e2cce6bf523bada20a7e46a753194aeaf7cb1f",
+        "block": 67129782,
+        "from": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+        "nonce": 7,
+        "to": "0xB9Ed1d6a8cE11823c212E1EED8Cc09A00E766A68",
+        "call": "ConfluenceTestToken.mint"
+      },
+      {
+        "tx": "0x4386caa17cffb6ce8a1cd0ddb6fd4549670295a7aad4826edf36c734fed47f45",
+        "block": 67129784,
+        "from": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+        "nonce": 8,
+        "to": "0xCF9DF1427DFf7E574e1454a4D2f0260030Ee81F4",
+        "call": "ConfluenceTestToken.mint"
+      },
+      {
+        "tx": "0xe87d7e87aabc11f51a7562de3f9b6fb809c7ba095931c17931cf36b7f9d9daf3",
+        "block": 67129786,
+        "from": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+        "nonce": 9,
+        "to": "0xB9Ed1d6a8cE11823c212E1EED8Cc09A00E766A68",
+        "call": "ConfluenceTestToken.mint"
+      },
+      {
+        "tx": "0xade73984254d4beb7615da8ddbfbf9f7686b4e25c2f2460277dbb7229fd53e24",
+        "block": 67129788,
+        "from": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+        "nonce": 10,
+        "to": "0x1F98400000000000000000000000000000000004",
+        "call": "0x1f98400000000000000000000000000000000004.initialize"
+      },
+      {
+        "tx": "0x66ad79d73ac3058bea29dd60797527a77642e09bd9fc389740b8d07fd4db6e80",
+        "block": 67129791,
+        "from": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+        "nonce": 11,
+        "to": "0xB9Ed1d6a8cE11823c212E1EED8Cc09A00E766A68",
+        "call": "ConfluenceTestToken.approve"
+      },
+      {
+        "tx": "0x01d253bdffbf1c4d0447917590e2b7eba84c6a656009b94ced97f5867bcdae5a",
+        "block": 67129793,
+        "from": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+        "nonce": 12,
+        "to": "0x000000000022D473030F116dDEE9F6B43aC78BA3",
+        "call": "0x000000000022d473030f116ddee9f6b43ac78ba3.approve"
+      },
+      {
+        "tx": "0x49a27187a42b7662812b6c5d9c3606a1814328dfe746eddc299d5abf343a91a2",
+        "block": 67129795,
+        "from": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+        "nonce": 13,
+        "to": "0xCF9DF1427DFf7E574e1454a4D2f0260030Ee81F4",
+        "call": "ConfluenceTestToken.approve"
+      },
+      {
+        "tx": "0xcdd172dcb9c66ba0165914a85b779c9e5a963f8ea6815e21e512e00e0c443981",
+        "block": 67129797,
+        "from": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+        "nonce": 14,
+        "to": "0x000000000022D473030F116dDEE9F6B43aC78BA3",
+        "call": "0x000000000022d473030f116ddee9f6b43ac78ba3.approve"
+      },
+      {
+        "tx": "0x156906a7f1320feeca52cf5f2cfa8dad89dec5e7e2fbd7d0443cc37222df593e",
+        "block": 67129799,
+        "from": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+        "nonce": 15,
+        "to": "0x4529A01c7A0410167c5740C487A8DE60232617bf",
+        "call": "0x4529a01c7a0410167c5740c487a8de60232617bf.modifyLiquidities"
+      },
+      {
+        "tx": "0xf3049cca03a01b3a05816b80ed609f2e537a13d8736aad2b9aa81143c02f0a09",
+        "block": 67129801,
+        "from": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+        "nonce": 16,
+        "to": "0x000000000022D473030F116dDEE9F6B43aC78BA3",
+        "call": "0x000000000022d473030f116ddee9f6b43ac78ba3.approve"
+      },
+      {
+        "tx": "0x4847292f7624ea165eb059b4bb60f92e066e48677666005cf8a630b965b2cc4b",
+        "block": 67129803,
+        "from": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+        "nonce": 17,
+        "to": "0xEf740bf23aCaE26f6492B10de645D6B98dC8Eaf3",
+        "call": "0xef740bf23acae26f6492b10de645d6b98dc8eaf3.execute"
+      },
+      {
+        "tx": "0x18d1cd97c20345bbc7b49127af8249b2da42642fe79f178a0347a7c11f7cb91f",
+        "block": 67129805,
+        "from": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+        "nonce": 18,
+        "to": "0xB9Ed1d6a8cE11823c212E1EED8Cc09A00E766A68",
+        "call": "ConfluenceTestToken.approve"
+      },
+      {
+        "tx": "0x49b66aaabefbfdb425749f1fb8f008a95c1d32125f8c10186adef2e689182b6a",
+        "block": 67129807,
+        "from": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+        "nonce": 19,
+        "to": "0xCF9DF1427DFf7E574e1454a4D2f0260030Ee81F4",
+        "call": "ConfluenceTestToken.approve"
+      },
+      {
+        "tx": "0xc9adf5886e8f1a14637326cd77471b8be248b39c301a0e872ea88cdb61f4f03e",
+        "block": 67129810,
+        "from": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+        "nonce": 20,
+        "to": "0x1111113CCf1426A8E30e2bfF5E005d929bF6a90a",
+        "call": "0x1111113ccf1426a8e30e2bff5e005d929bf6a90a.ship"
+      },
+      {
+        "tx": "0x42c62f60d14e3a4a904c30ecf2e0481f49511aed64fc9e2b0d31a470ed40c139",
+        "block": 67129812,
+        "from": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+        "nonce": 21,
+        "to": "0xb2921D8c278033538c5Bda5ED366e73C1de14088",
+        "call": "0xb2921d8c278033538c5bda5ed366e73c1de14088.register"
+      },
+      {
+        "tx": "0x2ec95be059c62fe5c4ea7997a3ef7f45b10db8a4fc1a8e6ec3889ff579b0544c",
+        "block": 67129814,
+        "from": "0x49Dd0D909d5a4172F501DF9D3338776Dc587E8AC",
+        "nonce": 0,
+        "to": "0xB9Ed1d6a8cE11823c212E1EED8Cc09A00E766A68",
+        "call": "ConfluenceTestToken.approve"
+      },
+      {
+        "tx": "0xfb1e8bdc455a845ab61aab533d784a2fa1ef4ad54a0bee303877c8a20d61e4ef",
+        "block": 67129816,
+        "from": "0x49Dd0D909d5a4172F501DF9D3338776Dc587E8AC",
+        "nonce": 1,
+        "to": "0x000000000022D473030F116dDEE9F6B43aC78BA3",
+        "call": "0x000000000022d473030f116ddee9f6b43ac78ba3.approve"
+      }
+    ],
+    "swaps": {
+      "exactIn": {
+        "tx": "0x0bdc5396778975814804c9ced1e18a966bc0b54ebce0cb6d3a11922cf4251eb4",
+        "block": 67137473,
+        "timestamp": 1797885832,
+        "nonce": 2,
+        "gasLimit": 2560328,
+        "gasUsed": 405254,
+        "estBounded": 1448072,
+        "estUnbounded": 408469,
+        "minHookGas": 2151859,
+        "poolShareFloor": 0,
+        "quotedIn": 1000000000,
+        "quotedOut": 991549859869719173233,
+        "paid": 1000000000,
+        "got": 991549859869719173233,
+        "legIn": 551312543,
+        "legOut": 546653874936843700285,
+        "legStatus": 0,
+        "uniscan": "https://uniscan.xyz/tx/0x0bdc5396778975814804c9ced1e18a966bc0b54ebce0cb6d3a11922cf4251eb4",
+        "blockscout": "https://unichain.blockscout.com/tx/0x0bdc5396778975814804c9ced1e18a966bc0b54ebce0cb6d3a11922cf4251eb4"
+      },
+      "exactOut": {
+        "tx": "0xf2f1518a7eaccd6b2011e94ab949aa79b46781b4bb115ca3a0fe54353442c818",
+        "block": 67143046,
+        "timestamp": 1797891405,
+        "nonce": 3,
+        "gasLimit": 2541395,
+        "gasUsed": 388047,
+        "estBounded": 1444393,
+        "estUnbounded": 391591,
+        "minHookGas": 2149804,
+        "poolShareFloor": 0,
+        "quotedIn": 1011063097,
+        "quotedOut": 991549859869719173233,
+        "paid": 1011063097,
+        "got": 991549859869719173233,
+        "legIn": 557041657,
+        "legOut": 546288890720655427375,
+        "legStatus": 0,
+        "uniscan": "https://uniscan.xyz/tx/0xf2f1518a7eaccd6b2011e94ab949aa79b46781b4bb115ca3a0fe54353442c818",
+        "blockscout": "https://unichain.blockscout.com/tx/0xf2f1518a7eaccd6b2011e94ab949aa79b46781b4bb115ca3a0fe54353442c818"
+      }
+    },
+    "checkBlock": 67143046
   }
 }

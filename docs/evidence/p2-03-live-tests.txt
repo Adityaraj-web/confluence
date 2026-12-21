@@ -1,0 +1,54 @@
+P2-03: the P203 and P202 suites against live Unichain, and the mutations on the live record
+Run on 2026-12-21T23:08Z at commit 8402097; forge 1.8.7. The RPC URL is not recorded.
+
+== forge test --match-path test/fork/P203Live.t.sol -vv (deployments/unichain.json, fork at demo.checkBlock)
+Ran 5 tests for test/fork/P203Live.t.sol:P203LiveTest
+[PASS] test_P203_demoFileMatchesChain() (gas: 67196538)
+[PASS] test_P203_gasLimitAsDecided() (gas: 7830194)
+[PASS] test_P203_liveBooks() (gas: 8594107)
+[PASS] test_P203_liveExactIn() (gas: 4201607)
+Logs:
+  exact in: live out         991549859869719173233
+  exact in: pool-only out    984934194542570551127
+  exact in: gain (bps)       67
+  exact in equals M3 (1=yes) 1
+[PASS] test_P203_liveExactOut() (gas: 4174059)
+Logs:
+  exact out: live in         1011063097
+  exact out: pool-only in    1017967056
+  exact out: saved (bps)     67
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 17.59s (38.26s CPU time)
+Ran 1 test suite in 17.62s (17.59s CPU time): 5 tests passed, 0 failed, 0 skipped (5 total tests)
+
+== forge test --match-path test/fork/P202Live.t.sol -vv (fork at .checkBlock 66532632)
+Ran 3 tests for test/fork/P202Live.t.sol:P202LiveTest
+[PASS] test_P202_deploymentsFileMatchesChain() (gas: 56156171)
+[PASS] test_P202_liveHashesMatchProgress() (gas: 10034822)
+[PASS] test_P202_liveWiring() (gas: 9276032)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 8.43s (7.96s CPU time)
+Ran 1 test suite in 8.46s (8.43s CPU time): 3 tests passed, 0 failed, 0 skipped (3 total tests)
+
+== Mutations on copies of the live record (run earlier the same day, from copies in contracts/out/p203-live-mutants/; the real file was never changed)
+== mutation: swapped-hashes
+Suite result: FAILED. 0 passed; 5 failed; 0 skipped; finished in 16.86s (17.25s CPU time)
+[FAIL: exactIn: nonce: 3 != 2] test_P203_demoFileMatchesChain() (block: 67143046) (gas: 62088686)
+[FAIL: exactIn: nonce: 3 != 2] test_P203_gasLimitAsDecided() (block: 67143046) (gas: 2924860)
+[FAIL: one ConfluenceSwap from the live hook in the swap's transaction: 0 != 1] test_P203_liveBooks() (block: 67143046) (gas: 1280691)
+[FAIL: one ConfluenceSwap from the live hook in the swap's transaction: 0 != 1] test_P203_liveExactIn() (block: 67143046) (gas: 1306703)
+[FAIL: one ConfluenceSwap from the live hook in the swap's transaction: 0 != 1] test_P203_liveExactOut() (block: 67143046) (gas: 1306675)
+== mutation: wrong-strategy-hash
+Suite result: FAILED. 1 passed; 4 failed; 0 skipped; finished in 5.95s (15.78s CPU time)
+[FAIL: exactIn: maker Aqua balance mUSDC: 0 != 551312543] test_P203_liveBooks() (block: 67137473) (gas: 3724226)
+[FAIL: our strategy: 0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18 != 0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a00] test_P203_liveExactIn() (block: 67143046) (gas: 2554315)
+[FAIL: our strategy: 0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18 != 0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a00] test_P203_liveExactOut() (block: 67143046) (gas: 2554465)
+[FAIL: strategy hash: 0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18 != 0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a00] test_P203_demoFileMatchesChain() (block: 67143046) (gas: 19862083)
+[PASS] test_P203_gasLimitAsDecided() (gas: 7830194)
+== mutation: estUnbounded-plus-1
+Suite result: FAILED. 4 passed; 1 failed; 0 skipped; finished in 18.12s (37.19s CPU time)
+[FAIL: exactIn: gas limit is the D-55 formula: 2560328 != 2560329] test_P203_gasLimitAsDecided() (block: 67143046) (gas: 4214507)
+[PASS] test_P203_demoFileMatchesChain() (gas: 67196538)
+[PASS] test_P203_liveBooks() (gas: 8594107)
+[PASS] test_P203_liveExactIn() (gas: 4201607)
+[PASS] test_P203_liveExactOut() (gas: 4174059)
+== the unmutated record, in the same run as the mutations
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 17.72s (37.58s CPU time)

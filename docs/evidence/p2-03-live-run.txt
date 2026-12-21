@@ -1,0 +1,60 @@
+P2-03 demo run, from the chain's own receipts
+Written by contracts/script/p203-record.sh; commit 3002341.
+
+trader   0x49Dd0D909d5a4172F501DF9D3338776Dc587E8AC
+deployer 0xe4B6175C1549A20c57919c0EC776f50907FC61DD
+formula  D-55: max(estBounded, minHookGas + max(estUnbounded, 0))
+
+    block sender   nonce  gas limit   gas used st  tx hash  /  call
+ 67123055 deployer     4      21000      21000  1  0x1daaeb669cbdc49f9ada4e7c85e473a6e0619e8081ff3e34f34fefb6786296ff  funding transfer
+ 67129777 deployer     5     735945     566112  1  0x42b4eba98fa0728245c2dba83968dfa7614d178accc12d16c5dcdc76b8936ca9  create ConfluenceTestToken
+ 67129780 deployer     6     735945     566112  1  0xbf84d2e652ea1adbd344d1974546afa7807d91b98a5c53e087cf01319dba50ba  create ConfluenceTestToken
+ 67129782 deployer     7      99639      68130  1  0x5dc1643a73830509f1f2252b72e2cce6bf523bada20a7e46a753194aeaf7cb1f  ConfluenceTestToken.mint
+ 67129784 deployer     8      94153      68166  1  0x4386caa17cffb6ce8a1cd0ddb6fd4549670295a7aad4826edf36c734fed47f45  ConfluenceTestToken.mint
+ 67129786 deployer     9      74613      51018  1  0xe87d7e87aabc11f51a7562de3f9b6fb809c7ba095931c17931cf36b7f9d9daf3  ConfluenceTestToken.mint
+ 67129788 deployer    10      71943      52086  1  0xade73984254d4beb7615da8ddbfbf9f7686b4e25c2f2460277dbb7229fd53e24  0x1f98400000000000000000000000000000000004.initialize
+ 67129791 deployer    11      67580      46209  1  0x66ad79d73ac3058bea29dd60797527a77642e09bd9fc389740b8d07fd4db6e80  ConfluenceTestToken.approve
+ 67129793 deployer    12      69933      47818  1  0x01d253bdffbf1c4d0447917590e2b7eba84c6a656009b94ced97f5867bcdae5a  0x000000000022d473030f116ddee9f6b43ac78ba3.approve
+ 67129795 deployer    13      67580      46209  1  0x49a27187a42b7662812b6c5d9c3606a1814328dfe746eddc299d5abf343a91a2  ConfluenceTestToken.approve
+ 67129797 deployer    14      66030      47806  1  0xcdd172dcb9c66ba0165914a85b779c9e5a963f8ea6815e21e512e00e0c443981  0x000000000022d473030f116ddee9f6b43ac78ba3.approve
+ 67129799 deployer    15     643653     440105  1  0x156906a7f1320feeca52cf5f2cfa8dad89dec5e7e2fbd7d0443cc37222df593e  0x4529a01c7a0410167c5740c487a8de60232617bf.modifyLiquidities
+ 67129801 deployer    16      69933      47818  1  0xf3049cca03a01b3a05816b80ed609f2e537a13d8736aad2b9aa81143c02f0a09  0x000000000022d473030f116ddee9f6b43ac78ba3.approve
+ 67129803 deployer    17     211049     152797  1  0x4847292f7624ea165eb059b4bb60f92e066e48677666005cf8a630b965b2cc4b  0xef740bf23acae26f6492b10de645d6b98dc8eaf3.execute
+ 67129805 deployer    18      67650      46257  1  0x18d1cd97c20345bbc7b49127af8249b2da42642fe79f178a0347a7c11f7cb91f  ConfluenceTestToken.approve
+ 67129807 deployer    19      67650      46257  1  0x49b66aaabefbfdb425749f1fb8f008a95c1d32125f8c10186adef2e689182b6a  ConfluenceTestToken.approve
+ 67129810 deployer    20     113665      82292  1  0xc9adf5886e8f1a14637326cd77471b8be248b39c301a0e872ea88cdb61f4f03e  0x1111113ccf1426a8e30e2bff5e005d929bf6a90a.ship
+ 67129812 deployer    21     244602     167250  1  0x42c62f60d14e3a4a904c30ecf2e0481f49511aed64fc9e2b0d31a470ed40c139  0xb2921d8c278033538c5bda5ed366e73c1de14088.register
+ 67129814 trader       0      67580      46209  1  0x2ec95be059c62fe5c4ea7997a3ef7f45b10db8a4fc1a8e6ec3889ff579b0544c  ConfluenceTestToken.approve
+ 67129816 trader       1      69933      47818  1  0xfb1e8bdc455a845ab61aab533d784a2fa1ef4ad54a0bee303877c8a20d61e4ef  0x000000000022d473030f116ddee9f6b43ac78ba3.approve
+ 67137473 trader       2    2560328     405254  1  0x0bdc5396778975814804c9ced1e18a966bc0b54ebce0cb6d3a11922cf4251eb4  UniversalRouter.execute (exactIn)
+ 67143046 trader       3    2541395     388047  1  0xf2f1518a7eaccd6b2011e94ab949aa79b46781b4bb115ca3a0fe54353442c818  UniversalRouter.execute (exactOut)
+
+== exactIn: 0x0bdc5396778975814804c9ced1e18a966bc0b54ebce0cb6d3a11922cf4251eb4 ==
+explorer                              https://uniscan.xyz/tx/0x0bdc5396778975814804c9ced1e18a966bc0b54ebce0cb6d3a11922cf4251eb4
+eth_estimateGas of the sent call       1448072
+eth_estimateGas with no bound          408469
+Lens minHookGas                        2151859
+gas limit on the transaction (G)       2560328  (= D-55 formula)
+gas used (receipt)                     405254
+G - gas used                           2155074
+Lens quote before the swap (in / out)  1000000000 / 991549859869719173233
+trader paid / received (Transfer logs) 1000000000 / 991549859869719173233
+ConfluenceSwap, decoded from the real receipt:
+  zeroForOne True  exactIn True  amountSpecified -1000000000
+  snapTick 276324  emaTick 276324  sqrtPriceX96 79228162514264337593543950336000000  liquidity 81385316166712666  swapFee 3000
+  leg 0: hash 0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18  in 551312543  out 546653874936843700285  status 0 (FILLED)
+
+== exactOut: 0xf2f1518a7eaccd6b2011e94ab949aa79b46781b4bb115ca3a0fe54353442c818 ==
+explorer                              https://uniscan.xyz/tx/0xf2f1518a7eaccd6b2011e94ab949aa79b46781b4bb115ca3a0fe54353442c818
+eth_estimateGas of the sent call       1444393
+eth_estimateGas with no bound          391591
+Lens minHookGas                        2149804
+gas limit on the transaction (G)       2541395  (= D-55 formula)
+gas used (receipt)                     388047
+G - gas used                           2153348
+Lens quote before the swap (in / out)  1011063097 / 991549859869719173233
+trader paid / received (Transfer logs) 1011063097 / 991549859869719173233
+ConfluenceSwap, decoded from the real receipt:
+  zeroForOne True  exactIn False  amountSpecified 991549859869719173233
+  snapTick 276214  emaTick 276214  sqrtPriceX96 78795058693373580550214174551989261  liquidity 81385316166712666  swapFee 3000
+  leg 0: hash 0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18  in 557041657  out 546288890720655427375  status 0 (FILLED)

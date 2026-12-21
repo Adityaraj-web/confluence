@@ -1,0 +1,177 @@
+P2-03 rehearsal 1: anvil fork of live Unichain (chain id 130), every transaction sent to http://127.0.0.1:8548
+Written by contracts/script/p203-rehearsal.sh 1 on 2026-12-21T11:22Z; commit d977a2c.
+Nothing here was sent to a live network.
+
+fork block   67103736
+gas prices   base fee 500000 wei, priority fee 100001 wei, max fee 1100001 wei (live, at the fork block)
+tools        forge Version: 1.8.7, anvil Version: 1.8.7
+hook / lens  0xb2921D8c278033538c5Bda5ED366e73C1de14088 / 0x8083b46Dd7F0ec0083A7464d5155A1f2582E3476
+deployer     0xe4B6175C1549A20c57919c0EC776f50907FC61DD (impersonated), nonce 4, balance 369394728886881 wei
+trader       0x49Dd0D909d5a4172F501DF9D3338776Dc587E8AC (impersonated), nonce 0, balance 0 wei
+funding      30000000000000 wei
+
+== go gate: setup (against the fork) ==
+**GO** at Unichain block 67103737 (2026-12-21T11:22:19Z), simulated as `0xe4B6175C1549A20c57919c0EC776f50907FC61DD`.
+
+== setup (19 transactions: the deployer's 17 from nonce 5, the trader's 2 approvals) ==
+predicted mUSDC 0xB9Ed1d6a8cE11823c212E1EED8Cc09A00E766A68
+predicted mMUMB 0xCF9DF1427DFf7E574e1454a4D2f0260030Ee81F4
+deployer nonce after: 22 (22); trader nonce after: 2
+mUSDC is currency0: yes
+
+== go gate: exactIn ==
+**GO** at Unichain block 67103757 (2026-12-21T11:23:01Z), simulated as `0x49Dd0D909d5a4172F501DF9D3338776Dc587E8AC`.
+
+== D-55 measurements: exactIn (state: the block after an empty block, before the swap) ==
+est_bounded 1,437,038   est_unbounded 170,908   Lens minHookGas 2,151,859   lowest limit with the leg FILLED 1,436,797
+candidate                                                               limit status  leg   gas used  room over lowest
+A  minHookGas + est_bounded                                         3,588,897      1    0     407344         2,152,100
+B  max(est_bounded, minHookGas + est_unbounded)                     2,322,767      1    0     407344           885,970
+B300 max(est_bounded, minHookGas + max(est_unbounded, 300000))      2,451,859      1    0     407344         1,015,062
+C  est_bounded x 130/100                                            1,868,149      1    0     406853           431,352
+C0 est_bounded                                                      1,437,038      1    0     406853               241
+U  est_unbounded (pool-only limit)                                    170,908      0    -      97841        -1,265,889
+broadcast swapExactIn: gas limit sent 2322767
+
+== go gate: exactOut ==
+**GO** at Unichain block 67103759 (2026-12-21T11:23:24Z), simulated as `0x49Dd0D909d5a4172F501DF9D3338776Dc587E8AC`.
+
+== D-55 measurements: exactOut (state: the block after an empty block, before the swap) ==
+est_bounded 1,436,449   est_unbounded 151,341   Lens minHookGas 2,149,825   lowest limit with the leg FILLED 1,436,085
+candidate                                                               limit status  leg   gas used  room over lowest
+A  minHookGas + est_bounded                                         3,586,274      1    0     388856         2,150,189
+B  max(est_bounded, minHookGas + est_unbounded)                     2,301,166      1    0     389304           865,081
+B300 max(est_bounded, minHookGas + max(est_unbounded, 300000))      2,449,825      1    0     389304         1,013,740
+C  est_bounded x 130/100                                            1,867,383      1    0     389304           431,298
+C0 est_bounded                                                      1,436,449      1    0     389304               364
+U  est_unbounded (pool-only limit)                                    151,341      0    -      96453        -1,284,744
+broadcast swapExactOut: gas limit sent 2301166
+wrote out/p203-rehearsal/1/unichain.json, out/p203-rehearsal/1/live-run.txt and out/p203-rehearsal/1/cost.md
+
+== record: out/p203-rehearsal/1/live-run.txt ==
+P2-03 demo run, from the chain's own receipts
+Written by contracts/script/p203-record.sh; commit d977a2c.
+
+trader   0x49Dd0D909d5a4172F501DF9D3338776Dc587E8AC
+deployer 0xe4B6175C1549A20c57919c0EC776f50907FC61DD
+formula  D-55: max(estBounded, minHookGas + max(estUnbounded, 0))
+
+    block sender   nonce  gas limit   gas used st  tx hash  /  call
+ 67103737 deployer     4      21000      21000  1  0x36405ae377c28aee90df6ef575b457e2893ffd094a9a31e42c668b0c4322ed1f  funding transfer
+ 67103738 deployer     5     735945     566112  1  0x5ac0226bad9c8f160957d838f1e90f08240cf69056fb07225ff25771369bfebc  create ConfluenceTestToken
+ 67103739 deployer     6     735945     566112  1  0x37dda65ec9b224a7c1cc86ac5a17ab5c14b8dbfdc8996bbb92d6b960b9bee2c4  create ConfluenceTestToken
+ 67103740 deployer     7      99639      68130  1  0xbd682825ea6dca4e107279f60b16e47dc42deb16cb2bbe961bdeb8346f544cef  ConfluenceTestToken.mint
+ 67103741 deployer     8      94153      68166  1  0x0824683aa545911c7a31a384560972bb34ea5c093ff7bae6fa362ad622e07f9f  ConfluenceTestToken.mint
+ 67103742 deployer     9      74613      51018  1  0x3665fcf081fcaf84a405f7b73b0f11f4a2c7a91ac88927d6c7fd25f52cd39f47  ConfluenceTestToken.mint
+ 67103743 deployer    10      71943      52086  1  0x56f6fb3e7cc79982fcfd6c04ce6ade960ad6699c9e94ae1940e870f7dd17de11  0x1f98400000000000000000000000000000000004.initialize
+ 67103744 deployer    11      67580      46209  1  0x305fe72c1d2dc0e7ca6437383b6b7db6db12ee4abf9a33d6d4577e7e70b9582f  ConfluenceTestToken.approve
+ 67103745 deployer    12      69933      47818  1  0xce82027c6a9c302978026175446981ed03df510251cd8d9eed47c9bf239f2486  0x000000000022d473030f116ddee9f6b43ac78ba3.approve
+ 67103746 deployer    13      67580      46209  1  0x4644dca42f19e2e05631060b78bf6df8d72c7149020d1ea8d34d6f0f42a94ba2  ConfluenceTestToken.approve
+ 67103747 deployer    14      66030      47806  1  0x9d9e126b0fd043312eb70a22983eedd2a3afb9b68e9cce0bb432c9cf3eabc349  0x000000000022d473030f116ddee9f6b43ac78ba3.approve
+ 67103748 deployer    15     643653     440105  1  0x9fbf039959f2565cb6369e5064c59bdf0f372ea7cc8596f9f5ffec0a23943956  0x4529a01c7a0410167c5740c487a8de60232617bf.modifyLiquidities
+ 67103749 deployer    16      69933      47818  1  0x5d11791a9326f5cf9755a8feb00903146d820d7af61f56c0e261a7d0867435c7  0x000000000022d473030f116ddee9f6b43ac78ba3.approve
+ 67103750 deployer    17     211049     152797  1  0x6d5aab899596506dd985228b71132da5dd243399946ebe434282b69d9cf4b34c  0xef740bf23acae26f6492b10de645d6b98dc8eaf3.execute
+ 67103751 deployer    18      67650      46257  1  0x1ed4a95c7884c0feeb0d9876f42e4fcc5b72d458b00180af94397aaf85ba2928  ConfluenceTestToken.approve
+ 67103752 deployer    19      67650      46257  1  0xc0f99c08a15fc90810dc4b0eb28b43ed1ace70511a33c63205b6262d269847d2  ConfluenceTestToken.approve
+ 67103753 deployer    20     113665      82292  1  0x5eeaa478913de632003b686049cecadcefaadd544cc43b3b9025e2bc3b37c165  0x1111113ccf1426a8e30e2bff5e005d929bf6a90a.ship
+ 67103754 deployer    21     244602     167250  1  0x9ddea6f08455836a8ed9107970e9a8cbb0f6d88d7d89ea459c77c89e195f48cf  0xb2921d8c278033538c5bda5ed366e73c1de14088.register
+ 67103755 trader       0      67580      46209  1  0xfa38458b90428d2c0cc6286132565da359b83418690fa22a82b26f5b3b9a97e7  ConfluenceTestToken.approve
+ 67103756 trader       1      69933      47818  1  0xbf1109c3a5da4da2b0cf4cba13ae23587da5d699527fef391f62ea0dd2c40cc3  0x000000000022d473030f116ddee9f6b43ac78ba3.approve
+ 67103758 trader       2    2322767     407984  1  0xf6370fa1f2129d457b61582f9e8487bfe275706e9921d2d7c9faa13780672d9c  UniversalRouter.execute (exactIn)
+ 67103760 trader       3    2301166     389368  1  0xa1022388bd87129fc75b89e82dde1d2f244124e2351a6e3fa56da214c4ab63a3  UniversalRouter.execute (exactOut)
+
+== exactIn: 0xf6370fa1f2129d457b61582f9e8487bfe275706e9921d2d7c9faa13780672d9c ==
+explorer                              https://uniscan.xyz/tx/0xf6370fa1f2129d457b61582f9e8487bfe275706e9921d2d7c9faa13780672d9c
+eth_estimateGas of the sent call       1437038
+eth_estimateGas with no bound          170908
+Lens minHookGas                        2151859
+gas limit on the transaction (G)       2322767  (= D-55 formula)
+gas used (receipt)                     407984
+G - gas used                           1914783
+Lens quote before the swap (in / out)  1000000000 / 991549859869719173233
+trader paid / received (Transfer logs) 1000000000 / 991549859869719173233
+ConfluenceSwap, decoded from the real receipt:
+  zeroForOne True  exactIn True  amountSpecified -1000000000
+  snapTick 276324  emaTick 276324  sqrtPriceX96 79228162514264337593543950336000000  liquidity 81385316166712666  swapFee 3000
+  leg 0: hash 0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18  in 551312543  out 546653874936843700285  status 0 (FILLED)
+
+== exactOut: 0xa1022388bd87129fc75b89e82dde1d2f244124e2351a6e3fa56da214c4ab63a3 ==
+explorer                              https://uniscan.xyz/tx/0xa1022388bd87129fc75b89e82dde1d2f244124e2351a6e3fa56da214c4ab63a3
+eth_estimateGas of the sent call       1436449
+eth_estimateGas with no bound          151341
+Lens minHookGas                        2149825
+gas limit on the transaction (G)       2301166  (= D-55 formula)
+gas used (receipt)                     389368
+G - gas used                           1911798
+Lens quote before the swap (in / out)  1011063097 / 991549859869719173233
+trader paid / received (Transfer logs) 1011063097 / 991549859869719173233
+ConfluenceSwap, decoded from the real receipt:
+  zeroForOne True  exactIn False  amountSpecified 991549859869719173233
+  snapTick 276214  emaTick 276298  sqrtPriceX96 78795058693373580550214174551989261  liquidity 81385316166712666  swapFee 3000
+  leg 0: hash 0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18  in 557041657  out 546288890720655427375  status 0 (FILLED)
+
+== cost: out/p203-rehearsal/1/cost.md (fees at the fork's own gas prices, which are not the live ones: this only proves the
+   script and the identities; the gates above price at the live node) ==
+# P2-03: real cost of the demo
+
+Written by `contracts/script/p203-record.sh`. Fees are from the receipts (L2 = gas used x effective gas price,
+L1 = `l1Fee`, operator = `getOperatorFee`). Nothing was sent by this script.
+
+| transaction | block | gas used | L2 fee | L1 fee | operator | total (ETH) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| funding transfer | 67103737 | 21,000 | 0.000000011 | 0.000000000 | 0.000000000 | 0.000000011 |
+| create ConfluenceTestToken | 67103738 | 566,112 | 0.000000256 | 0.000000000 | 0.000000000 | 0.000000256 |
+| create ConfluenceTestToken | 67103739 | 566,112 | 0.000000225 | 0.000000000 | 0.000000000 | 0.000000225 |
+| ConfluenceTestToken.mint | 67103740 | 68,130 | 0.000000024 | 0.000000000 | 0.000000000 | 0.000000024 |
+| ConfluenceTestToken.mint | 67103741 | 68,166 | 0.000000021 | 0.000000000 | 0.000000000 | 0.000000021 |
+| ConfluenceTestToken.mint | 67103742 | 51,018 | 0.000000014 | 0.000000000 | 0.000000000 | 0.000000014 |
+| 0x1f98400000000000000000000000000000000004.initialize | 67103743 | 52,086 | 0.000000013 | 0.000000000 | 0.000000000 | 0.000000013 |
+| ConfluenceTestToken.approve | 67103744 | 46,209 | 0.000000010 | 0.000000000 | 0.000000000 | 0.000000010 |
+| 0x000000000022d473030f116ddee9f6b43ac78ba3.approve | 67103745 | 47,818 | 0.000000009 | 0.000000000 | 0.000000000 | 0.000000009 |
+| ConfluenceTestToken.approve | 67103746 | 46,209 | 0.000000008 | 0.000000000 | 0.000000000 | 0.000000008 |
+| 0x000000000022d473030f116ddee9f6b43ac78ba3.approve | 67103747 | 47,806 | 0.000000007 | 0.000000000 | 0.000000000 | 0.000000007 |
+| 0x4529a01c7a0410167c5740c487a8de60232617bf.modifyLiquidities | 67103748 | 440,105 | 0.000000057 | 0.000000000 | 0.000000000 | 0.000000057 |
+| 0x000000000022d473030f116ddee9f6b43ac78ba3.approve | 67103749 | 47,818 | 0.000000006 | 0.000000000 | 0.000000000 | 0.000000006 |
+| 0xef740bf23acae26f6492b10de645d6b98dc8eaf3.execute | 67103750 | 152,797 | 0.000000016 | 0.000000000 | 0.000000000 | 0.000000016 |
+| ConfluenceTestToken.approve | 67103751 | 46,257 | 0.000000004 | 0.000000000 | 0.000000000 | 0.000000004 |
+| ConfluenceTestToken.approve | 67103752 | 46,257 | 0.000000004 | 0.000000000 | 0.000000000 | 0.000000004 |
+| 0x1111113ccf1426a8e30e2bff5e005d929bf6a90a.ship | 67103753 | 82,292 | 0.000000006 | 0.000000000 | 0.000000000 | 0.000000006 |
+| 0xb2921d8c278033538c5bda5ed366e73c1de14088.register | 67103754 | 167,250 | 0.000000011 | 0.000000000 | 0.000000000 | 0.000000011 |
+| ConfluenceTestToken.approve | 67103755 | 46,209 | 0.000000003 | 0.000000000 | 0.000000000 | 0.000000003 |
+| 0x000000000022d473030f116ddee9f6b43ac78ba3.approve | 67103756 | 47,818 | 0.000000003 | 0.000000000 | 0.000000000 | 0.000000003 |
+| UniversalRouter.execute (exactIn) | 67103758 | 407,984 | 0.000000018 | 0.000000000 | 0.000000000 | 0.000000018 |
+| UniversalRouter.execute (exactOut) | 67103760 | 389,368 | 0.000000015 | 0.000000000 | 0.000000000 | 0.000000015 |
+
+| group | paid (ETH) | P2-01 | diff | go gate (expected) | diff |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| setup (deployer 17 + trader 2) | 0.000000695 | 0.000002017 | -65.5% (over 10%) | 0.000001754 | -60.4% (over 10%) |
+| exact in | 0.000000018 | - | - | 0.000001439 | -98.7% (over 10%) |
+| exact out | 0.000000015 | - | - | 0.000000865 | -98.3% (over 10%) |
+| both swaps (P2-01 subtotal c) | 0.000000033 | 0.000000602 | -94.5% (over 10%) | - | - |
+
+All 22 transactions: **0.000000739 ETH** in fees (the funding transfer's value is a transfer, not a cost).
+
+## Balance identities
+
+- **deployer** `0xe4B6175C1549A20c57919c0EC776f50907FC61DD`: balance at block 67103736: 369394728886881 wei; at block 67103760: 338694090823689 wei. Outgoing (fees + the funding value): 30700638063192 wei. Incoming: 0 wei. Balance change + incoming = outgoing, to the wei.
+- **trader** `0x49Dd0D909d5a4172F501DF9D3338776Dc587E8AC`: balance at block 67103736: 0 wei; at block 67103760: 29961615876076 wei. Outgoing (fees): 38384123924 wei. Incoming: 30000000000000 wei. Balance change + incoming = outgoing, to the wei.
+  - incoming 30000000000000 wei from `0xe4b6175c1549a20c57919c0ec776f50907fc61dd` in block 67103737, tx `0x36405ae377c28aee90df6ef575b457e2893ffd094a9a31e42c668b0c4322ed1f`
+
+== P203 tests against this fork (impersonated senders carry no real signature) ==
+[FAIL: mUSDC: tx hash: 0x756af42d60a827c12904a12f8ffce9bca6f27f5cbcf4c4f9ef0736ee93d3e6d7 != 0x5ac0226bad9c8f160957d838f1e90f08240cf69056fb07225ff25771369bfebc] test_P203_demoFileMatchesChain() (block: 67103760) (gas: 6705463)
+[FAIL: exactIn: tx hash: 0x6aea8e64914d431efa1582892c0aa07f567ba6cdcc838db449c217a53d6ea901 != 0xf6370fa1f2129d457b61582f9e8487bfe275706e9921d2d7c9faa13780672d9c] test_P203_gasLimitAsDecided() (block: 67103760) (gas: 2229517)
+[PASS] test_P203_liveBooks() (gas: 8594107)
+[PASS] test_P203_liveExactIn() (gas: 4209797)
+Logs:
+  exact in: live out         991549859869719173233
+  exact in: pool-only out    984934194542570551127
+  exact in: gain (bps)       67
+  exact in equals M3 (1=yes) 1
+[PASS] test_P203_liveExactOut() (gas: 4178952)
+Logs:
+  exact out: live in         1011063097
+  exact out: pool-only in    1017967056
+  exact out: saved (bps)     67
+Suite result: FAILED. 3 passed; 2 failed; 0 skipped; finished in 676.85ms (1.28s CPU time)
+[FAIL: mUSDC: tx hash: 0x756af42d60a827c12904a12f8ffce9bca6f27f5cbcf4c4f9ef0736ee93d3e6d7 != 0x5ac0226bad9c8f160957d838f1e90f08240cf69056fb07225ff25771369bfebc] test_P203_demoFileMatchesChain() (block: 67103760) (gas: 6705463)
+[FAIL: exactIn: tx hash: 0x6aea8e64914d431efa1582892c0aa07f567ba6cdcc838db449c217a53d6ea901 != 0xf6370fa1f2129d457b61582f9e8487bfe275706e9921d2d7c9faa13780672d9c] test_P203_gasLimitAsDecided() (block: 67103760) (gas: 2229517)

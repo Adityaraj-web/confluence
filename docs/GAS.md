@@ -106,6 +106,8 @@ The hook skips every leg when the gas left at `beforeSwap` is below `RESERVE_MAX
 
 On `main`'s hook (gate 330,000) the estimator's limit already skipped part of the legs (the third); with V2-11's gate it skips all of them. Every swap in this table passed in every cell.
 
+**The pool's share, as decided in P2-03 (D-55).** It is `eth_estimateGas` of the same call with **no slippage bound**, which a pool-only fill satisfies: `G = max(est_bounded, minHookGas + est_unbounded)`, where `est_bounded` is the estimate of the call as sent. If the call's bound excludes a pool-only fill (the demo's 0.5% does), `est_bounded` is already a legged limit: on a fork it sat within 1,000 gas of the lowest limit that fills, which is why a margin on it is never a rule. Live (Dec 21, 2026): exact in `est_bounded` 1,448,072, `est_unbounded` 408,469, `minHookGas` 2,151,859, G 2,560,328; exact out 1,444,393 / 391,591 / 2,149,804 / 2,541,395; both legs FILLED. Live `est_unbounded` is higher than the fork's (170,908); a node whose estimator stops at the first passing limit would give a larger "pool's share" than the true one, which only raises G (hypothesis, D-56).
+
 ## 6. Known costs and the limit of "never reverts"
 
 - **Reading six makers to fill three costs 234,425 gas** (6 makers 1,272,232 against 3 makers 1,037,807 exact in): the three that are dropped are still read and priced. A known cost and a possible future lever (D-42); not taken.
@@ -143,3 +145,16 @@ Deploy (a) + demo setup (b) + bridging (d) against 0.0005 ETH, three readings wi
 | 3 (the one in the evidence file) | 0.000015687 | 0.000097691 | yes | **no** |
 
 **At measured prices it fits with a wide margin. The 5x line is not stable:** bridging is the largest item and follows Ethereum's gas price; at reading 3 the 5x line holds only under 0.127 gwei (0.731 gwei at measured prices), and the price was 0.147 gwei. Read it again on the day.
+
+### Live swaps and setup (P2-03)
+
+Receipts from Unichain mainnet (Dec 21, 2026), fees from the receipts: L2 gas used x effective gas price, plus `l1Fee` and the operator fee. Full table and balance identities to the wei: `docs/evidence/p2-03-cost.md`; transactions and ConfluenceSwap decoded from the receipts: `docs/evidence/p2-03-live-run.txt` (D-55 to D-57).
+
+| Transaction | Gas limit | Gas used | Fee (ETH) |
+| --- | ---: | ---: | ---: |
+| Legged swap, exact in, 1,000 mUSDC (1 maker, FILLED) | 2,560,328 | 405,254 | 0.000000207 |
+| Legged swap, exact out (1 maker, FILLED) | 2,541,395 | 388,047 | 0.000000202 |
+| Setup: 17 deployer transactions and 2 trader approvals | | | 0.000001394 |
+| All 22 transactions (funding transfer included) | | | **0.000001816** |
+
+The swaps used about 16% of their limit; unused gas is not charged. Gas used is within 1% of the fork run's (407,333 / 389,744 in the first table above). P2-01 predicted 0.000002017 ETH for the setup and 0.000000602 for the two swaps; both live figures are lower (the gas price explains it: 500,001 wei per gas against the 750,000 P2-01 priced at; `docs/evidence/p2-03-cost.md`). The funding transfer (0.00003 ETH) is a transfer, not a cost; the trader was left with 0.0000295 ETH.
