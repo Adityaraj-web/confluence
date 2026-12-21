@@ -81,3 +81,116 @@ Uniscan needs a free Etherscan API key in `ETHERSCAN_API_KEY`, in your own shell
 
 Per transaction, and why each is more than 10% under: `docs/evidence/p2-02-cost.md`. In short, the gas matched to the
 unit; forge paid a far smaller priority fee than assumed, and the L1 data fee was higher.
+
+# Demo pool on Unichain (P2-03)
+
+The hook is live; this adds two test tokens, the M3 pool with seed liquidity, the seed swap, the deployer's T1 strategy
+(shipped and registered), and one exact-in and one exact-out swap through the Universal Router, by
+`contracts/script/DemoV2.s.sol`. The deployer is the liquidity provider and the maker; the trader is a second account
+(D-53). **The tokens are test tokens with no value.** The owner runs every transaction in their own terminal; Claude
+Code only reads, simulates, records and tests.
+
+Addresses used below: hook `0xb2921D8c278033538c5Bda5ED366e73C1de14088`, Lens
+`0x8083b46Dd7F0ec0083A7464d5155A1f2582E3476`, mUSDC `0xB9Ed1d6a8cE11823c212E1EED8Cc09A00E766A68` (nonce 5), mMUMB
+`0xCF9DF1427DFf7E574e1454a4D2f0260030Ee81F4` (nonce 6). They follow from the deployer's nonce 4 going to the funding
+transfer; **do not send anything else from the deployer first.** From the repo root, for every command below:
+```bash
+cd contracts && set -a && . ../.env && set +a
+```
+
+## L0. Move the P2-01 fork run's records away (once)
+The anvil run of P2-01 left `DemoV2` records in the folders the live runs use. None of those transactions exists on
+Unichain. From the repo root:
+```bash
+mkdir -p ~/p2-01-demo-broadcast-130 && mv contracts/broadcast/DemoV2.s.sol/130 ~/p2-01-demo-broadcast-130/broadcast \
+  && mv contracts/cache/DemoV2.s.sol/130 ~/p2-01-demo-broadcast-130/cache
+```
+
+## L1. The trader's keystore (once)
+```bash
+cast wallet import confluence-trader --interactive
+cast wallet address --account confluence-trader
+```
+Put that public address in `.env` as `TRADER_ADDRESS=0x...` (check that the file ends with a newline first).
+
+## L2. Fund the trader (the deployer's nonce 4)
+Only after the rehearsal has fixed the amount (D-56) and Claude Code has confirmed the nonces. The amount below is the
+plan's; it is replaced here if the rehearsal says otherwise.
+```bash
+[ "$(cast nonce "$DEPLOYER_ADDRESS" --rpc-url "$UNICHAIN_RPC_URL")" = 4 ] \
+  && [ "$(cast nonce "$DEPLOYER_ADDRESS" --rpc-url "$UNICHAIN_RPC_URL" --block pending)" = 4 ] \
+  && cast send "$TRADER_ADDRESS" --value 0.00003ether --nonce 4 --account confluence-deployer --rpc-url "$UNICHAIN_RPC_URL"
+```
+Send Claude Code the transaction hash.
+
+## L3. Go gate: setup (Claude Code)
+`contracts/script/p203-go-gate.sh setup` writes `docs/evidence/p2-03-go-gate-setup.md`. Broadcast only on **GO**.
+
+## L4. Setup (the deployer's 17 transactions, the trader's 2 approvals)
+```bash
+mkdir -p broadcast/p203-logs && [ "$(cast nonce "$DEPLOYER_ADDRESS" --rpc-url "$UNICHAIN_RPC_URL")" = 5 ]
+```
+Then, in the same directory:
+<!-- p203:setup -->
+```bash
+forge script script/DemoV2.s.sol --sig "setup(address)" 0xb2921D8c278033538c5Bda5ED366e73C1de14088 \
+  --rpc-url "$UNICHAIN_RPC_URL" --account confluence-deployer --account confluence-trader \
+  --sender "$DEPLOYER_ADDRESS" --broadcast --slow 2>&1 | tee -a broadcast/p203-logs/setup.log
+```
+**Both keystores' passwords are asked, one after the other, before anything is sent**: forge decrypts both keystores
+first. The rehearsal used password files, so this interactive prompt through `2>&1 | tee` was **not** rehearsed. If the
+prompts misbehave (no prompt shows, or a password is not accepted), press Ctrl-C and rerun the same command without
+`2>&1 | tee -a broadcast/p203-logs/setup.log`. Nothing has been sent before the prompts are answered.
+
+### If setup stops midway
+Send nothing by hand. Do not run `forge clean`, delete `contracts/cache/` or `contracts/broadcast/`, and send nothing
+else from the deployer or the trader. In the same directory, no nonce check:
+<!-- p203:setup-resume -->
+```bash
+forge script script/DemoV2.s.sol --sig "setup(address)" 0xb2921D8c278033538c5Bda5ED366e73C1de14088 \
+  --rpc-url "$UNICHAIN_RPC_URL" --account confluence-deployer --account confluence-trader \
+  --sender "$DEPLOYER_ADDRESS" --resume --slow
+```
+Rehearsed on an anvil fork by `contracts/script/p203-rehearsal.sh 2` (`docs/evidence/p2-03-rehearsal-2.txt`), which runs
+this very text with only the substitutions listed in that file. **If `--resume` itself fails, stop and send
+nothing.** Send Claude Code the output; it reads all 19 receipts before the next step.
+
+## L5. Go gate: exact in (Claude Code)
+`contracts/script/p203-go-gate.sh exactIn`. Broadcast only on **GO**; the gate prints the trader's nonce.
+
+## L6. Exact-in swap (the trader)
+```bash
+[ "$(cast nonce "$TRADER_ADDRESS" --rpc-url "$UNICHAIN_RPC_URL")" = <the nonce the gate printed> ]
+```
+<!-- p203:swap-exactIn -->
+```bash
+forge script script/DemoV2.s.sol --sig "swapExactIn(address,address,address,address)" \
+  0xb2921D8c278033538c5Bda5ED366e73C1de14088 0x8083b46Dd7F0ec0083A7464d5155A1f2582E3476 \
+  0xB9Ed1d6a8cE11823c212E1EED8Cc09A00E766A68 0xCF9DF1427DFf7E574e1454a4D2f0260030Ee81F4 \
+  --rpc-url "$UNICHAIN_RPC_URL" --account confluence-trader --sender "$TRADER_ADDRESS" --broadcast \
+  2>&1 | tee -a broadcast/p203-logs/swapExactIn.log
+```
+If it stops midway, the same command with `--resume` in place of `--broadcast`; nothing is resent by hand.
+
+## L7. Go gate: exact out (Claude Code)
+`contracts/script/p203-go-gate.sh exactOut`, after Claude Code has read the exact-in receipt.
+
+## L8. Exact-out swap (the trader)
+<!-- p203:swap-exactOut -->
+```bash
+forge script script/DemoV2.s.sol --sig "swapExactOut(address,address,address,address)" \
+  0xb2921D8c278033538c5Bda5ED366e73C1de14088 0x8083b46Dd7F0ec0083A7464d5155A1f2582E3476 \
+  0xB9Ed1d6a8cE11823c212E1EED8Cc09A00E766A68 0xCF9DF1427DFf7E574e1454a4D2f0260030Ee81F4 \
+  --rpc-url "$UNICHAIN_RPC_URL" --account confluence-trader --sender "$TRADER_ADDRESS" --broadcast \
+  2>&1 | tee -a broadcast/p203-logs/swapExactOut.log
+```
+
+## L9. Back up the records
+```bash
+cp -a broadcast/DemoV2.s.sol/130 ~/p2-03-broadcast-130 && cp -a broadcast/p203-logs ~/p2-03-broadcast-130/logs
+```
+
+## L10. Record, test, verify
+Claude Code: `P203_FUNDING_TX=0x... contracts/script/p203-record.sh`, then
+`forge test --match-path test/fork/P203Live.t.sol -vv`, then `contracts/script/p203-verify.sh` (Blockscout). Uniscan
+needs your free Etherscan API key in `ETHERSCAN_API_KEY`, in your own shell; the script prints the two commands.
