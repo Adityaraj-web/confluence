@@ -1,7 +1,7 @@
 // The page without a mouse, without motion, without WebGL, and at every width.
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { Chain } from './chain.ts'
+import { Chain, setHidden } from './chain.ts'
 import { wet } from './pixels.ts'
 
 const DESKTOP = { width: 1440, height: 900 }
@@ -190,4 +190,31 @@ test('test_P301_pausePersists: "Pause the water" stops the loop and is remembere
   await page.getByRole('button', { name: 'Let the water run' }).click()
   const again = await drawn(page)
   await expect.poll(() => drawn(page)).toBeGreaterThan(again)
+})
+
+test('test_P301_contextLoss: the flat river stands in while the WebGL context is lost', async ({ page }) => {
+  await open(page)
+  await page.evaluate(() => {
+    const gl = document.querySelector<HTMLCanvasElement>('#water')!.getContext('webgl')!
+    Object.assign(window, { lose: gl.getExtension('WEBGL_lose_context') })
+  })
+  await page.evaluate('window.lose.loseContext()')
+  await expect(page.locator('#flat')).toBeVisible()
+  await expect(page.locator('#water')).toBeHidden()
+  await page.evaluate('window.lose.restoreContext()')
+  await expect(page.locator('#flat')).toBeHidden()
+  await expect(page.locator('#water')).toBeVisible()
+})
+
+test('test_P301_hiddenTabDoesNotDraw: the loop rests while the tab is hidden', async ({ page }) => {
+  await open(page, DESKTOP, false)
+  const first = await drawn(page)
+  await expect.poll(() => drawn(page)).toBeGreaterThan(first)
+  await setHidden(page, true)
+  await page.waitForTimeout(1500) // as in pausePersists: a frame already under way lands first
+  const rest = await drawn(page)
+  await page.waitForTimeout(1500)
+  expect(await drawn(page)).toBe(rest)
+  await setHidden(page, false)
+  await expect.poll(() => drawn(page)).toBeGreaterThan(rest)
 })

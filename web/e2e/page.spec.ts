@@ -145,6 +145,21 @@ test('test_P301_guardTrial: with the maker out there is no marker until one is d
   await expect(staff(page)).toHaveText(['0.9978', '0.9782', '0.9587'])
 })
 
+// Out for drift or funds, a price inside the limit fills nothing; out for the price itself, it would.
+for (const [status, inside] of [[3, 'The maker is out. The pool fills the swap.'], [4, 'The maker is out. The pool fills the swap.'],
+  [2, '1.00% away: the maker fills it.']] as const) {
+  test(`test_P301_guardTrial: maker out with status ${status}, a price inside the limit`, async ({ page }) => {
+    await open(page, { width: 1440, height: 900 }, new Chain((t) => (t === 1000 ? out(status, 1_000_000_000n) : {})))
+    await expect(page.locator('#tj')).toContainText('is dry')
+    await page.locator('#try').scrollIntoViewIfNeeded()
+    await page.locator('#try').fill('1')
+    await expect(verdict(page)).toHaveText(inside)
+    await expect(page.locator('#try')).toHaveAttribute('aria-valuetext', new RegExp(inside.replace(/\./g, '\\.')))
+    await page.locator('#try').fill('2.1')
+    await expect(verdict(page)).toHaveText('2.10% away: refused. The pool fills it alone.')
+  })
+}
+
 test('test_P301_checks: what has been checked and what hasn’t, and the three contracts', async ({ page }) => {
   await open(page)
   const checks = page.locator('#checks')

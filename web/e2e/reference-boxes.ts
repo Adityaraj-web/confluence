@@ -1,6 +1,6 @@
 // Runs the approved reference page at each checked width and records (1) the boxes its layout() measures, (2) the
 // geometry it computes from them, and (3) where its text and controls sit. test/geometry.test.ts feeds (1) to
-// geometry.ts and requires (2), then checks the river keeps clear of (3).
+// geometry.ts and requires (2). (3) is kept as a record; clearance is measured on our own page (geometry.spec.ts).
 // Run: pnpm --dir web exec tsx e2e/reference-boxes.ts
 import { writeFileSync } from 'node:fs'
 import { chromium } from '@playwright/test'

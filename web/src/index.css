@@ -179,5 +179,3 @@ footer :focus-visible{outline-color:var(--foam)}
   background: var(--foam); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 3px;
 }
 .debug dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
-
-/* Until C3: the heights of the reference's sections below the hero, so the river's path is already the page's. */

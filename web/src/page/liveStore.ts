@@ -172,9 +172,10 @@ export function createLiveStore(reader: ChainReader, record: Recorded, start: { 
         } else if (again) {
           // Off the ladder there is nothing to compare with, so the closest step is read as well.
           const near = nearest(ladder.rungs, amount)
-          const check = await reader.quote(near.amount, zeroForOne)
+          // A look that fails says nothing about the quote on screen, which just arrived; the next one looks again.
+          const check = await reader.quote(near.amount, zeroForOne).catch(() => null)
           if (mine !== request) return
-          if (!same(near.lens, check.lens)) void loadLadders()
+          if (check && !same(near.lens, check.lens)) void loadLadders()
         }
       }
     } catch {

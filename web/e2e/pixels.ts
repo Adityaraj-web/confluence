@@ -59,6 +59,11 @@ export async function water(page: Page, selectors: string[]): Promise<Water[]> {
  * footer are drawn to sit on water.
  */
 export async function wet(page: Page): Promise<string[]> {
+  // The canvas has been drawn where the window now is; a stale one would leave bare land that reads as clear.
+  await page.waitForFunction(() => {
+    const canvas = document.querySelector('#water')!.getBoundingClientRect()
+    return canvas.top <= 0 && canvas.bottom >= innerHeight
+  })
   const rects = await page.evaluate(() => {
     const found: { what: string; x: number; y: number; w: number; h: number; control: boolean }[] = []
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
@@ -113,11 +118,31 @@ export async function wet(page: Page): Promise<string[]> {
       for (let dy = -4; dy <= 4; dy += 2) for (let dx = -4; dx <= 4; dx += 2) if (isWater(x + dx, y + dy)) return true
       return false
     }
-    return rects.filter((r) => {
-      for (let y = Math.max(0, Math.floor(r.y)); y < Math.min(height, r.y + r.h); y++)
-        for (let x = Math.max(0, Math.floor(r.x)); x < Math.min(width, r.x + r.w); x++)
-          if (r.control ? isWater(x, y) : isInk(x, y) && near(x, y)) return true
-      return false
-    }).map((r) => r.what)
+    // A check that sees nothing passes everything: the river crosses every window of the page, and whole lines of
+    // text have ink.
+    let seen = false
+    for (let y = 0; y < height && !seen; y += 4) for (let x = 0; x < width && !seen; x += 4) seen = isWater(x, y)
+    if (!seen) throw new Error('no water in the window: the river was not drawn')
+    let lines = 0
+    let inked = 0
+    const found = rects.filter((r) => {
+      let ink = false
+      let wet = false
+      for (let y = Math.max(0, Math.floor(r.y)); y < Math.min(height, r.y + r.h) && !wet; y++)
+        for (let x = Math.max(0, Math.floor(r.x)); x < Math.min(width, r.x + r.w) && !wet; x++) {
+          if (r.control) wet = isWater(x, y)
+          else if (isInk(x, y)) {
+            ink = true
+            wet = near(x, y)
+          }
+        }
+      if (!r.control && r.y >= 0 && r.y + r.h <= height) {
+        lines++
+        if (ink) inked++
+      }
+      return wet
+    })
+    if (lines > 0 && inked === 0) throw new Error(`none of ${lines} lines of text has ink: the letters are not found`)
+    return found.map((r) => r.what)
   }, { ink, river, rects })
 }

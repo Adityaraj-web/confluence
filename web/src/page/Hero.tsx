@@ -1,5 +1,5 @@
 import { day } from '../chain/day.ts'
-import { cut, trimmed } from '../chain/format.ts'
+import { cut, parseAmount, trimmed } from '../chain/format.ts'
 import { LADDER_STEP, TOKENS } from '../chain/constants.ts'
 import { gainLine } from '../chain/status.ts'
 import { DRY } from '../river/geometry.ts'
@@ -27,9 +27,12 @@ export default function Hero({ quote }: { quote: Quote }) {
   const dry = share < DRY
 
   const unit = 10n ** BigInt(pay.decimals)
-  const typed = Number(quote.text.replace(/[,\s]/g, ''))
+  // The slider shows the typed amount, held within its ends. In token units: the amount may have a fraction.
+  const typed = parseAmount(quote.text, pay.decimals) ?? 0n
   const max = Number(quote.sliderEnd / unit)
-  const value = Math.min(max, Math.max(LADDER_STEP, Number.isFinite(typed) ? typed : LADDER_STEP))
+  const floor = BigInt(LADDER_STEP) * unit
+  const held = typed < floor ? floor : typed > quote.sliderEnd ? quote.sliderEnd : typed
+  const value = Number(held) / Number(unit)
 
   return (
     <section className="hero" data-river="">
@@ -51,7 +54,7 @@ export default function Hero({ quote }: { quote: Quote }) {
           </div>
           {!quote.valid && <p className="hint" id="amt-hint">Enter an amount</p>}
           <input type="range" id="rng" aria-label="Amount to swap" min={LADDER_STEP} max={max} step={LADDER_STEP}
-            value={value} aria-valuetext={`${trimmed(BigInt(value) * unit, pay.decimals, 0)} ${pay.symbol}`}
+            value={value} aria-valuetext={`${trimmed(held, pay.decimals, pay.decimals)} ${pay.symbol}`}
             style={{
               '--v': `${((value - LADDER_STEP) / Math.max(LADDER_STEP, max - LADDER_STEP)) * 100}%`,
               '--s': `${(share * 100).toFixed(1)}%`,

@@ -250,3 +250,20 @@ test('test_P301_fallback: once a live read has landed, a failure names the block
   await amount(page).fill('1111')
   await expect(source(page)).toHaveText(`Unichain didn’t answer. Showing block ${READ_AT}. Test tokens, no value.`)
 })
+
+test('test_P301_decimalAmount: a fraction, a tiny amount and a huge one leave the page standing', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  const chain = new Chain()
+  await open(page, chain)
+  await expect(source(page)).toHaveText(LIVE)
+  for (const text of ['1000.5', '1,234.56', '0.5', '50.000001', '999999999999999']) {
+    await amount(page).fill(text)
+    await expect(page.locator('h1')).toBeVisible()
+    await expect(amount(page)).toHaveValue(text)
+  }
+  await amount(page).fill('1000.5')
+  await expect(page.locator('#rng')).toHaveAttribute('aria-valuetext', '1,000.5 mUSDC')
+  await expect(total(page)).toHaveText('975.4875')
+  expect(errors).toEqual([])
+})

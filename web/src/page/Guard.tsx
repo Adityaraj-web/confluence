@@ -18,6 +18,8 @@ const ROUTE = '#B93A22'
 const MIDDLE = 220
 const BAND_HEIGHT = 104
 
+const MAKER_OUT = 'The maker is out. The pool fills the swap.'
+
 interface Props {
   quote: Quote
   geo: Geometry | null
@@ -63,12 +65,17 @@ export default function Guard({ quote, geo, trial, onTrial }: Props) {
   /** The marker's price: the one tried, or the quote's own fill. */
   const marked = trial !== null ? priceAt(band, trial) : fill !== null && shownPrice(band, fill)
 
+  // Out for drift, funds or a fill that would fail: no price inside the limit changes that.
+  const { view } = quote
+  const out = view.kind === 'pastWalk' || (view.kind === 'makerOut' && view.reason !== 'band')
+  const said = refused
+    ? `${percent}% away: refused. The pool fills it alone.`
+    : out ? MAKER_OUT : `${percent}% away: the maker fills it.`
+
   let verdict = ''
-  if (trial !== null)
-    verdict = refused ? `${percent}% away: refused. The pool fills it alone.` : `${percent}% away: the maker fills it.`
-  else if (filled !== null) verdict = `Your quote is ${percent}% away: the maker fills it.`
-  else if (quote.view.kind === 'makerOut' || quote.view.kind === 'pastWalk')
-    verdict = 'The maker is out. The pool fills the swap.'
+  if (trial !== null) verdict = said
+  else if (filled !== null) verdict = `Your quote is ${said}`
+  else if (view.kind === 'makerOut' || view.kind === 'pastWalk') verdict = MAKER_OUT
 
   const scale = (bandBps * 18) / 10
   const y = (away: number) => MIDDLE - (away / bandBps) * BAND_HEIGHT
@@ -86,8 +93,7 @@ export default function Guard({ quote, geo, trial, onTrial }: Props) {
         <input type="range" id="try" min={-scale / 100} max={scale / 100} step={0.1}
           value={bps === null ? 0 : bps / 100}
           aria-label="Fill price, percent away from the block’s opening price"
-          aria-valuetext={marked === false ? verdict : `${price(marked)} ${TOKENS[1].symbol} per ${TOKENS[0].symbol}, ${
-            percent}% away: ${refused ? 'refused. The pool fills it alone.' : 'the maker fills it.'}`}
+          aria-valuetext={marked === false ? verdict : `${price(marked)} ${TOKENS[1].symbol} per ${TOKENS[0].symbol}, ${said}`}
           onChange={(e) => onTrial(Math.round(Number(e.target.value) * 100))} />
         <div id="staff">
           <svg viewBox="0 0 250 440" width="250" height="440" aria-hidden="true">

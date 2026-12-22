@@ -3,8 +3,6 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
-import { bytesToHex } from 'viem'
-import { mnemonicToAccount } from 'viem/accounts'
 
 const JS_GZIP = 170_000
 const FONTS = 90_000
@@ -14,10 +12,9 @@ const files = readdirSync(dist, { recursive: true, encoding: 'utf8' })
   .map((name) => ({ name, path: `${dist}/${name}` }))
   .filter((f) => statSync(f.path).isFile())
 
-// Anvil's ten public test keys, derived rather than written here.
-const keys = Array.from({ length: 10 }, (_, addressIndex) =>
-  bytesToHex(mnemonicToAccount('test test test test test test test test test test test junk', { addressIndex })
-    .getHdKey().privateKey!).slice(2))
+// The repo's test keys (anvil's public ones), read from the one committed file that may hold them.
+const keys = readFileSync(new URL('../../.env.example', import.meta.url), 'utf8')
+  .match(/(?<==0x)[0-9a-fA-F]{64}/g) ?? []
 const banned = ['alchemy', '__TRADER_KEY__', 'PRIVATE_KEY', ...keys]
 
 const problems: string[] = []
@@ -31,6 +28,7 @@ for (const file of files) {
   for (const word of banned)
     if (text.includes(word.toLowerCase())) problems.push(`${file.name} contains ${word.length > 20 ? 'an anvil key' : word}`)
 }
+if (keys.length === 0) problems.push('.env.example has no key to look for')
 if (js === 0 || fonts === 0) problems.push(`nothing to measure in ${dist}`)
 if (js > JS_GZIP) problems.push(`JavaScript is ${js} B gzip, over ${JS_GZIP}`)
 if (fonts > FONTS) problems.push(`fonts are ${fonts} B, over ${FONTS}`)
