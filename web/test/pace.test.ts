@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { capFrame, lockedRatio, Pace, ratioSteps } from '../src/river/pace.ts'
+import { capFrame, easeFactor, lockedRatio, Pace, ratioSteps } from '../src/river/pace.ts'
 
 /** Frames drawn in `seconds` on a screen refreshing at `hz`. */
 function drawn(hz: number, seconds: number): number {
@@ -80,4 +80,20 @@ describe('test_P301_pace', () => {
     assert.equal(lockedRatio('?debug&dpr=9'), undefined)
     assert.equal(lockedRatio('?debug'), undefined)
   })
+})
+
+describe('test_P301_easing: the streams reach a new quote in about 400 ms', () => {
+  /** What is left of a change after `ms`, at `hz` frames a second. */
+  const left = (hz: number, ms: number) => {
+    let share = 0
+    for (let i = 0; i < Math.round((hz * ms) / 1000); i++) share += (1 - share) * easeFactor(1 / hz)
+    return 1 - share
+  }
+
+  for (const hz of [60, 30]) {
+    it(`at ${hz} frames a second: still moving at 100 ms, there by 400 ms`, () => {
+      assert.ok(left(hz, 100) > 0.4, `${left(hz, 100)}`)
+      assert.ok(left(hz, 400) < 0.07, `${left(hz, 400)}`)
+    })
+  }
 })

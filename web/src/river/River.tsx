@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import FlatRiver from './FlatRiver.tsx'
 import { controlPoints, labels, layout, MAX_POINTS, type Geometry } from './geometry.ts'
 import { measure } from './measure.ts'
-import { capFrame, lockedRatio, Pace } from './pace.ts'
+import { capFrame, easeFactor, lockedRatio, Pace } from './pace.ts'
 import { WATER_FRAG } from './water.frag.ts'
 
 const PAD = 160
@@ -177,7 +177,7 @@ export default function River({ share, flow, still, onStats, onLayout }: Props) 
         if (loop.last && pace.sample(now - loop.last)) report()
         loop.last = now
         loop.clock += dt
-        const k = 1 - Math.exp(-dt * 7)
+        const k = easeFactor(dt)
         view.share += (target.current.share - view.share) * k
         view.flow += (target.current.flow - view.flow) * k
         for (let i = 0; i < 3; i++) pointer[i]! += (aim[i]! - pointer[i]!) * (i < 2 ? k : k * 0.5)

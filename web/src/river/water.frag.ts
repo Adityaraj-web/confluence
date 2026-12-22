@@ -24,7 +24,7 @@ vec3 path(float y){vec3 r=vec3(uP[0].y,uP[0].z,0.);
   return r;}
 void main(){
   vec2 P=vec2(gl_FragCoord.x/uDpr, uRes.y-gl_FragCoord.y/uDpr+uTop);
-  float d=P.y-uY0, hw, dist, across, maker=0., seam=0., g=0., inner=0., dry=1e4; vec3 c=path(max(P.y,uY0)); hw=c.y;
+  float d=P.y-uY0, hw, dist, across, maker=0., seam=0., g=0., quiet=0., inner=0., dry=1e4; vec3 c=path(max(P.y,uY0)); hw=c.y;
   float us=2.*uShare-1., calm=0.;
   for(int i=0;i<2;i++){vec2 k=(P-uCalm[i].xy)/max(uCalm[i].z,1.);calm=max(calm,exp(-dot(k,k)*1.4));}
   vec2 e=P-uPtr.xy; float er=exp(-dot(e,e)/7000.)*uPtr.z, ca=cos(er*2.6), sa=sin(er*2.6);
@@ -45,15 +45,16 @@ void main(){
     /* slope-corrected distance: cheap, and it never jumps between two bends */
     float q=sqrt(1.+c.z*c.z); dist=abs(P.x-c.x)/q-hw; across=(W.x-c.x)/q;
     float open=smoothstep(uIsle.x,uIsle.x+260.,P.y)*(1.-smoothstep(uIsle.y-260.,uIsle.y,P.y)), gp=uIsle.z*open, mid=us*hw;
-    float quiet=smoothstep(uIsle.x-320.,uIsle.x,P.y)*(1.-smoothstep(uIsle.y,uIsle.y+320.,P.y));
-    if(gp>0.){float a=(P.x-c.x)/q; dist=max(abs(a)-hw-gp, gp-abs(a-mid)-(1.-smoothstep(0.,16.,gp))*60.); across+=a<mid?gp:-gp;}
+    quiet=smoothstep(uIsle.x-320.,uIsle.x,P.y)*(1.-smoothstep(uIsle.y,uIsle.y+320.,P.y));
+    float wob=quiet>0.?quiet*((fbm(vec2(3.7,P.y*.021))-.5)*34.+(vn(vec2(9.1,P.y*.11))-.5)*5.):0.;
+    if(gp>0.){float a=(P.x-c.x)/q; dist=max(abs(a)-hw-gp, gp-abs(a-mid+wob)-(1.-smoothstep(0.,16.,gp))*60.); across+=a+wob<mid?gp:-gp;}
     g=smoothstep(0.,1000.,d); vec2 s=vec2(across-us*hw,W.y-uTime*30.); float x0=s.x;
     float amp=smoothstep(0.,60.,d)*mix(5.,min(hw,150.)*.74,g)*(1.-quiet);
     for(int i=1;i<6;i++){float f=float(i),w=.0125*f*(1.-.30*g);
       s.x+=amp*.50/f*sin(s.y*w+uTime*.11*f+f*1.9); s.y+=amp*.78/f*cos(s.x*w*1.4+f*4.1);}
     s.x+=(fbm(s*.021)-.5)*amp;
-    seam=s.x; maker=uShare<.004?0.:uShare>.996?1.:1.-smoothstep(-1.2,1.2,seam);
-    if(gp>.5){float k=(P.x-c.x)/q<mid?-1.:1.; seam=k*60.; maker=k<0.&&uShare>.004?1.:0.;}
+    seam=s.x+wob; maker=uShare<.004?0.:uShare>.996?1.:1.-smoothstep(-1.2,1.2,seam);
+    if(gp>.5){float k=(P.x-c.x)/q+wob<mid?-1.:1.; seam=k*60.; maker=k<0.&&uShare>.004?1.:0.;}
     flow=vec2(across+(s.x-x0)*.55,W.y-uTime*30.+(s.y-W.y+uTime*30.)*.35);
   }
   float bank=(fbm(P*.0105)-.5)*30.*(1.-inner)+(fbm(P*.055)-.5)*6.; dist+=bank;
@@ -74,7 +75,7 @@ void main(){
     if(d>=0.){
       float mx=smoothstep(uSea-uY0-1100.,uSea-uY0-100.,d); col=mix(col,mix(mix(MIX_D,MIX,m1),MIX_L,m2*.8)+m3*.6,mx);
       float wisp=exp(-abs(seam)/mix(2.5,7.,g))*smoothstep(.40,.74,vn(vec2(P.y*.045-uTime*.8,seam*.12)));
-      if(uShare>.004&&uShare<.996) col=mix(col,FOAM,wisp*.82*(1.-mx));
+      if(uShare>.004&&uShare<.996) col=mix(col,FOAM,wisp*.82*(1.-mx)*smoothstep(0.,170.,d)*(1.-smoothstep(0.,.85,quiet)));
     }
     col=mix(land,col,smoothstep(.9,-.9,dist));
   }

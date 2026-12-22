@@ -10,6 +10,9 @@ export const WINDOW = 60
 const GAP_MS = 250
 const RATIOS = [1.5, 1, 0.75]
 
+/** The part of the way to a new quote's streams to move in a frame of `dt` seconds: 94% of it in 400 ms. */
+export const easeFactor = (dt: number) => 1 - Math.exp(-dt * 7)
+
 /** Whether to draw on this screen refresh. The due time advances by one 60th per draw, so a 144 Hz screen
  *  averages 60 instead of settling on every third refresh (48). */
 export function capFrame(now: number, next: number): { draw: boolean; next: number } {
