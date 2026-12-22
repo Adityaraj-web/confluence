@@ -750,7 +750,7 @@ Both are Adityaraj's, at C2.
 - 821 to 1599 px: 64 px more space above "It has already run on mainnet". The reference's silt bank crosses its first letter there.
 - 821 to 1365 px: 80 px more above "What has been checked". The reference's water meets it up to about 1180 px.
 - 821 to 1180 px: the contract table stacks, as the reference's does on phones. The reference's last "Read the code" sits on the water at 821 to 900 px and breaks into three lines.
-- 820 px and narrower: the quote stands on its own ground (`--land`, soft edge), as the scene's captions do. The streams there lie nearly flat and widen with the maker's share; at 820 px and a 100% share they covered the whole form, and no spacing clears it. This adds one item to the spec's list of text that may sit over water.
+- 820 px and narrower: the quote stands on its own ground (`--land`, soft edge), as the scene's captions do. The streams there lie nearly flat and widen with the maker's share; at 820 px and a 100% share they covered the whole form, and no spacing clears it. This adds one item to the spec's list of text that may sit over water. Approved by Adityaraj (Dec 22, 2026).
 
 ## D-68 P3-01: the other choices made at C3 (Dec 22, 2026)
 
@@ -763,3 +763,9 @@ Both are Adityaraj's, at C2.
 - **Footer contrast:** the sea's colour lies under the canvas at the foot of the page, so a contrast checker, which cannot read a canvas, measures the footer's text against it. The canvas paints over it.
 - **Sizes and contents** are checked inside `pnpm build` (`scripts/budget.ts`), so Vercel enforces them too. The keys it looks for are read from `.env.example`.
 - **Drawing is capped at 60 frames a second** (the reference draws on every refresh), and `?debug&dpr=1.5`, `1` or `0.75` locks the pixel ratio. Both approved with the plan.
+
+## D-69 P3-01: a new fragment shader for the seam, the foam and the island (Dec 22, 2026)
+
+**Decision.** Adityaraj changed the shader in the reference file (commit 97fdd31), and `web/src/river/water.frag.ts` copies it byte for byte. The foam line fades in over 170 px below the meeting point and is gone around the island; the seam and the island's inner edge take a noise wobble in place of the straight cut. The outer banks and the river's geometry are unchanged.
+
+**Why.** The straight seam and the island's edge looked drawn with a ruler.

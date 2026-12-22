@@ -49,25 +49,25 @@ Solo build by Adityaraj from Nov 11, 2026. Design: `docs/ARCHITECTURE.md`. Build
 | V2-05 | StrategyTemplate and registry | M3 Maker market | V2-04 | Done | D-33; supersedes D-09, D-18 |
 | V2-06 | MakerVenue | M3 | V2-03, V2-05 | Done | D-34; safe band cap |
 | V2-07 | Hint-free split in beforeSwap | M3 | V2-01, V2-02, V2-03, V2-06 | Done | D-35; **M3 met: 991549859869719173233 wei with empty hookData (v1 hinted 991549823315669231761)** |
-| V2-08 | Exact output | M4 Completeness | V2-07 | Done (not merged) | D-36; second splitter `ConfluenceSplitterOut` (exact-input `ConfluenceSplitter` byte-identical to V2-07) |
-| V2-09 | Quoting parity and Lens | M4 | V2-07, V2-08 | Done (not merged) | D-37; `ConfluenceLens` (13,434 B), `PlanCheck` shared with the hook; Lens = V4Quoter = swap, both modes; `poolExact` false only past the walk (V4Quoter exact there) |
-| V2-10 | Attack suite | M5 Proof | V2-04 to V2-08 | Done (not merged) | D-38, D-39; `test/attack/` A00-A15 and v1 A01/A06; hook: no-return-safe settle, `take` in try/catch, transient lock (+186 B); `docs/THREATS.md` |
-| V2-11 | Gas budget | M5 | V2-07 to V2-09 | Done (not merged) | D-40 to D-47; amount-bounded walk, `readOut` fold, reserve that follows the pool's work (hook +174 B); 3 makers exact in 1,037,807 gas (was 1,109,900); `contracts/.gas-snapshot` (25), `docs/GAS.md`, CI `gas.yml`; gate 1,290,000 gas |
-| V2-12 | Invariants v2 and Phase 1 exit | M5 | all | Done (not merged) | D-48 to D-50; 13 invariants x 17 actions on the fork; exit run 128x60 green; flash eviction accepted; F08 retired; Phase 1 exit = the PR merge commit (no tag) |
+| V2-08 | Exact output | M4 Completeness | V2-07 | Done | D-36; second splitter `ConfluenceSplitterOut` (exact-input `ConfluenceSplitter` byte-identical to V2-07) |
+| V2-09 | Quoting parity and Lens | M4 | V2-07, V2-08 | Done | D-37; `ConfluenceLens` (13,434 B), `PlanCheck` shared with the hook; Lens = V4Quoter = swap, both modes; `poolExact` false only past the walk (V4Quoter exact there) |
+| V2-10 | Attack suite | M5 Proof | V2-04 to V2-08 | Done | D-38, D-39; `test/attack/` A00-A15 and v1 A01/A06; hook: no-return-safe settle, `take` in try/catch, transient lock (+186 B); `docs/THREATS.md` |
+| V2-11 | Gas budget | M5 | V2-07 to V2-09 | Done | D-40 to D-47; amount-bounded walk, `readOut` fold, reserve that follows the pool's work (hook +174 B); 3 makers exact in 1,037,807 gas (was 1,109,900); `contracts/.gas-snapshot` (25), `docs/GAS.md`, CI `gas.yml`; gate 1,290,000 gas |
+| V2-12 | Invariants v2 and Phase 1 exit | M5 | all | Done | D-48 to D-50; 13 invariants x 17 actions on the fork; exit run 128x60 green; flash eviction accepted; F08 retired; Phase 1 exit = the PR merge commit (no tag) |
 
 # v2 Phase 2 (deployment)
 
 | ID | Spec | Depends on | Status | Notes |
 | --- | --- | --- | --- | --- |
-| P2-01 | Deploy script and Unichain fork dry run | V2-00 to V2-12 | Done (not merged) | D-51 to D-53; `DeployV2`, `DemoV2`, cost table; nothing sent to a live network. Mainnet go/no-go is Adityaraj's, on `docs/evidence/p2-01-cost.md` |
-| P2-02 | Unichain mainnet deploy and verification | P2-01 | Done (not merged) | D-54; five contracts live on chain 130 (`deployments/unichain.json`), verified on Uniscan and Blockscout (partial match); 0.000010322 ETH |
-| P2-03 | Live smoke test on Unichain mainnet | P2-02 | Done (not merged) | D-55 to D-57; two test tokens, one pool and one maker on the live hook; exact-in and exact-out swaps with FILLED legs from the real receipts, equal to the Lens and V4Quoter (`P203Live.t.sol` 5/5 on live); gas limit `max(est_bounded, minHookGas + est_unbounded)`; 22 transactions cost 0.000001816 ETH |
+| P2-01 | Deploy script and Unichain fork dry run | V2-00 to V2-12 | Done | D-51 to D-53; `DeployV2`, `DemoV2`, cost table; nothing sent to a live network. Mainnet go/no-go is Adityaraj's, on `docs/evidence/p2-01-cost.md` |
+| P2-02 | Unichain mainnet deploy and verification | P2-01 | Done | D-54; five contracts live on chain 130 (`deployments/unichain.json`), verified on Uniscan and Blockscout (partial match); 0.000010322 ETH |
+| P2-03 | Live smoke test on Unichain mainnet | P2-02 | Done | D-55 to D-57; two test tokens, one pool and one maker on the live hook; exact-in and exact-out swaps with FILLED legs from the real receipts, equal to the Lens and V4Quoter (`P203Live.t.sol` 5/5 on live); gas limit `max(est_bounded, minHookGas + est_unbounded)`; 22 transactions cost 0.000001816 ETH |
 
 # v2 Phase 3 (front end)
 
 | ID | Spec | Depends on | Status | Notes |
 | --- | --- | --- | --- | --- |
-| P3-01 | Home page and live data, read-only | P2-03 | Built, awaiting review (not merged) | D-58 to D-68; replaces the v1 web app |
+| P3-01 | Home page and live data, read-only | P2-03 | Done, C3 reviewed (not merged) | D-58 to D-69; replaces the v1 web app |
 | P3-02 | Wallets and swapping | P3-01 | Not started | Map in the P3-01 spec |
 | P3-03 | Indexer, activity and maker pages | P3-02 | Not started | |
 | P3-04 | Traces and simulation | P3-03 | Not started | |
