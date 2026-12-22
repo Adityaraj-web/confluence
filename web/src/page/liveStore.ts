@@ -113,7 +113,8 @@ export function createLiveStore(reader: ChainReader, record: Recorded, start: { 
   }
 
   async function loadLadders() {
-    if (loading) return
+    // Not in a hidden tab, even for an answer that arrives there; the next visible read finds the difference again.
+    if (loading || document.hidden) return
     loading = true
     try {
       const [forth, back] = await Promise.all([reader.ladder(true), reader.ladder(false)])

@@ -710,3 +710,9 @@ One entry per decision. Status is Decided, Open or Superseded. Open items must b
 
 - **Rule (Adityaraj).** Each read uses one endpoint for all its calls, at that endpoint's own head minus 2, and moves to the next endpoint if any of them fails. This replaces the spec's viem `fallback` transport.
 - **Why.** The endpoints' heads differ by a block. `fallback` picks an endpoint per call, so it could ask one for a block number another gave before it has that block.
+
+## D-65 P3-01: what the 30 s re-read compares (Dec 22, 2026)
+
+- **The spec:** "If the result differs from the ladder, the ladder reloads." It does not say what to compare when the amount is not one of the ladder's steps.
+- **Rule.** On a step, the read is compared with that step (total in and out, pool alone, each leg's status and output). Off a step, the re-read also reads the closest step and compares that. Either way one difference reloads both ladders. A ladder that failed to load is tried again with the next re-read, and does not change the source line: the numbers on screen came from their own read.
+- **Cost.** An amount off the steps costs one more quote every 30 s.

@@ -220,3 +220,21 @@ test('test_P301_hiddenTabDoesNotPoll: nothing is read while the tab is hidden', 
   await page.clock.runFor(31_000)
   await expect.poll(() => chain.count('quote')).toBe(3)
 })
+
+test('test_P301_hiddenTabDoesNotPoll: an answer that lands after the tab is hidden starts nothing', async ({ page }) => {
+  await page.clock.install()
+  const chain = new Chain()
+  await open(page, chain)
+  await expect.poll(() => chain.count('chunk')).toBe(4)
+  await expect(source(page)).toHaveText(LIVE)
+  // The pool has changed, so this re-read would reload the ladders; it is held until the tab is hidden.
+  chain.change(() => ({ maker: 40 }))
+  const release = chain.hold((r) => r.amounts.length === 1)
+  await page.clock.runFor(31_000)
+  await expect.poll(() => chain.count('quote')).toBe(2)
+  await setHidden(page, true)
+  release()
+  await expect(page.locator('#tj b')).toHaveText('390.00')
+  await page.waitForTimeout(300)
+  expect(chain.count('chunk')).toBe(4)
+})
