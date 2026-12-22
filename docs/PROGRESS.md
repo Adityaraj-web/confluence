@@ -471,5 +471,11 @@ Entry format:
   - **Hooklist submission** (Adityaraj), and revisiting routing once a pool with real tokens exists.
 - **Open issues:** none. Not recorded anywhere: Uniscan's match type for the other four contracts (the hook and both tokens are exact on Uniscan; P2-02 has only "verified" for the four).
 
-## 2026-12-22 · P3-01 · Adityaraj · In progress (C1 approved; not merged)
-- **C1 frame rate, the hero reading only** (Adityaraj's laptop, AMD Radeon integrated graphics, power state as it was, not noted): pixel ratio 1.25 (settled), median frame 16.7 ms, 56.2 frames a second drawn. The gate is 55. **The scroll reading comes at C3.**
+## 2026-12-22 · P3-01 · Adityaraj · Built to C3, awaiting review (C1 and C2 approved; not merged)
+- **What shipped:** `web/` is a new read-only page on the live Unichain contracts: the quote and the two waters, the 21 December swap, "Follow the 1,000", the guard gauge, the two lists, and no wallet. The v1 app left the branch (tag `v1-hackathon`). `web.yml` runs unit, types, lint, build and mocked e2e with no secret. D-58 to D-68.
+- **C1 frame rate, the hero reading** (Adityaraj's laptop, AMD Radeon integrated graphics, power state as it was, not noted): pixel ratio 1.25 (settled), median frame 16.7 ms, 56.2 frames a second drawn. The gate is 55.
+- **C2 reading** (same laptop): live at block 67191101 from publicnode, 58.1 frames a second drawn, pixel ratio 1.25 settled.
+- **Not yet taken:** the frame-rate reading while scrolling, and Lighthouse on the preview. Both are Adityaraj's.
+- **Found at C3:** the geometry test's model of the water was narrower than the shader draws it, so it passed while letters were in the water, in the reference too; the C1 clearance "up to 100%" was wrong below 1024 px. Clearance is now measured on screen (D-67).
+- **Open for Adityaraj:** (1) D-67's four layout changes, above all the quote's own ground at 820 px and narrower, which the spec's list of text over water (line 108) does not name; (2) whether the reference file should follow.
+- **For P3-02:** `web/src/chain/reader.ts` reads at one block per call; a swap needs the gas limit of D-55, which the page does not compute. `history.json` is a committed file: run `pnpm --dir web history` after any new hook event.

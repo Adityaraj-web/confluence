@@ -238,7 +238,7 @@ The v1 app, which drove a local fork or replayed recorded runs, is at tag `v1-ha
 # contracts (from contracts/; needs MAINNET_RPC_URL and FORK_BLOCK in the root .env)
 forge test --no-match-path "test/invariant/*"            # fork tests
 forge test --match-contract V2InvariantsTest --fuzz-seed 0x212 -vv   # V2-12 invariant campaign, about 2 minutes
-forge test                                               # everything: 388 passed at the last full run (P2-02)
+forge test                                               # everything: 393 passed at the last full run (P2-03)
 
 # scripts (from the repo root)
 pnpm --dir scripts test                                  # 28 unit tests, no chain
@@ -246,8 +246,10 @@ pnpm --dir scripts run test:int                          # 12 live tests; needs 
 pnpm --dir scripts run typecheck
 
 # web
-pnpm --dir web test                                      # 22 unit tests
-pnpm --dir web run test:int                              # 10 live tests; needs a fresh fork + `deploy`
+pnpm --dir web test                                      # 58 unit tests, no chain
+pnpm --dir web e2e                                       # 52 browser tests, every RPC answer mocked
+pnpm --dir web run test:live                             # 2 read-only checks against Unichain
+python3 -m unittest reference/test_live_quote.py         # the recorded state against the reference model
 ```
 
 Tests are named `test_F0X_<behaviour>` after the feature that added them. The acceptance tests and invariants:
@@ -263,7 +265,7 @@ Tests are named `test_F0X_<behaviour>` after the feature that added them. The ac
 | F07 quoter | 17 unit + 6 live (`realSwapMatchesQuote`, `splitBeatsPoolOnly`, `hintZeroEqualsPoolOnlyPath`, `gasLimitChangesTheSplit`, ...) |
 | **F08 invariants** | `invariant_F08_hookHoldsNothing`, `invariant_F08_makerValueConserved`, `invariant_F08_noAquaFillOutsideBand`, `testFuzz_F08_splitNeverWorseThanPoolOnly`, `testFuzz_F08_fullAquaFillAnchorRecovers`, `test_F08_handlerReachesFillAndSkip`, `test_F08_saltChangesHashNotOutput` |
 | F09 scripts | 11 unit + 6 live (`tsOrderEqualsRegisteredOrder`, `bandArgsEqualContractBuild`, `twoDemoRunsAreByteIdentical`, ...) |
-| F10 web app | 22 unit + 10 live |
+| F10 web app | retired with the v1 app (tag `v1-hackathon`) |
 
 The three invariants are mutation-checked: each one goes red when we inject the matching bug (the hook keeping 1 wei, 1 wei leaving Priya outside Aqua, a strategy shipped with the wrong band). Details are in [PROGRESS.md](docs/PROGRESS.md) and [D-22](docs/DECISIONS.md).
 
