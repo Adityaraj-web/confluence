@@ -3,6 +3,7 @@
 // Run: pnpm --dir web record
 import { writeFileSync } from 'node:fs'
 import { encodePacked, keccak256, numberToHex } from 'viem'
+import { getBlock, getChainId, multicall, readContract } from 'viem/actions'
 import { aquaAbi } from '../src/abi/aqua.ts'
 import { erc20Abi } from '../src/abi/erc20.ts'
 import { hookReadAbi } from '../src/abi/hook.ts'
@@ -23,7 +24,7 @@ const mapping = (key: bigint, base: bigint): bigint =>
 const POOL_SLOT = BigInt(keccak256(encodePacked(['bytes32', 'bytes32'], [POOL_ID, slot(6n)])))
 
 const load = (client: Client, blockNumber: bigint, slots: bigint[]) =>
-  client.multicall({
+  multicall(client, {
     contracts: slots.map((s) =>
       ({ address: POOL_MANAGER, abi: poolManagerAbi, functionName: 'extsload', args: [slot(s)] }) as const),
     allowFailure: false,
@@ -58,19 +59,19 @@ async function readPool(client: Client, blockNumber: bigint) {
 }
 
 const { value, block } = await atOneBlock()(async (client, blockNumber) => {
-  const chainId = await client.getChainId()
+  const chainId = await getChainId(client)
   if (chainId !== CHAIN_ID) throw new Error(`chain ${chainId}, expected ${CHAIN_ID}`)
-  const { timestamp } = await client.getBlock({ blockNumber })
-  const [snapTick, emaTickX, fresh] = await client.readContract({
+  const { timestamp } = await getBlock(client, { blockNumber })
+  const [snapTick, emaTickX, fresh] = await readContract(client, {
     address: HOOK, abi: hookReadAbi, functionName: 'anchorOfX', args: [POOL_ID], blockNumber,
   })
-  const makerLimits = await client.readContract({
+  const makerLimits = await readContract(client, {
     address: LENS, abi: lensAbi, functionName: 'makerLimits', args: [POOL_KEY], blockNumber,
   })
   const tokens = TOKENS.map((t) => t.address)
   const balances = (owner: Hex) =>
     Promise.all(tokens.map((address) =>
-      client.readContract({ address, abi: erc20Abi, functionName: 'balanceOf', args: [owner], blockNumber })))
+      readContract(client, { address, abi: erc20Abi, functionName: 'balanceOf', args: [owner], blockNumber })))
 
   const quotes: Record<string, unknown> = {}
   const ladders: Record<string, unknown> = {}
@@ -88,12 +89,12 @@ const { value, block } = await atOneBlock()(async (client, blockNumber) => {
     maker,
     strategyHash,
     aqua: await Promise.all(tokens.map((token) =>
-      client.readContract({
+      readContract(client, {
         address: AQUA, abi: aquaAbi, functionName: 'rawBalances', args: [maker, ROUTER, strategyHash, token], blockNumber,
       }).then(([balance]) => balance))),
     wallet: await balances(maker),
     allowance: await Promise.all(tokens.map((address) =>
-      client.readContract({ address, abi: erc20Abi, functionName: 'allowance', args: [maker, AQUA], blockNumber }))),
+      readContract(client, { address, abi: erc20Abi, functionName: 'allowance', args: [maker, AQUA], blockNumber }))),
   })))
 
   return {

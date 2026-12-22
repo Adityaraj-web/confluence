@@ -3,6 +3,7 @@ import {
   BaseError, decodeErrorResult, decodeFunctionResult, encodeFunctionData, toFunctionSelector,
   type ContractFunctionReturnType,
 } from 'viem'
+import { call, multicall, readContract } from 'viem/actions'
 import { hookReadAbi } from '../abi/hook.ts'
 import { lensAbi } from '../abi/lens.ts'
 import { quoterAbi } from '../abi/quoter.ts'
@@ -87,7 +88,7 @@ async function readQuoter(client: Client, amount: bigint, zeroForOne: boolean, b
     args: [{ poolKey: POOL_KEY, zeroForOne, exactAmount: amount, hookData: '0x' }],
   })
   try {
-    const answer = await client.call({ to: QUOTER, data, blockNumber })
+    const answer = await call(client, { to: QUOTER, data, blockNumber })
     const [amountOut] = decodeFunctionResult({ abi: quoterAbi, functionName: 'quoteExactInputSingle', data: answer.data! })
     return { ok: true, amountOut } as const
   } catch (error) {
@@ -106,9 +107,9 @@ function revertData(error: unknown): Hex | undefined {
 /** One quote's three reads at a block: the Lens, the quoter and the registered strategies. */
 export async function readQuoteAt(client: Client, blockNumber: bigint, amount: bigint, zeroForOne: boolean) {
   const [breakdown, quoter, registered] = await Promise.all([
-    client.readContract({ ...lensCall(amount, zeroForOne), blockNumber }),
+    readContract(client, { ...lensCall(amount, zeroForOne), blockNumber }),
     readQuoter(client, amount, zeroForOne, blockNumber),
-    client.readContract({ address: HOOK, abi: hookReadAbi, functionName: 'strategiesOf', args: [POOL_ID], blockNumber }),
+    readContract(client, { address: HOOK, abi: hookReadAbi, functionName: 'strategiesOf', args: [POOL_ID], blockNumber }),
   ])
   const strategies: Strategy[] = registered.map(({ maker, strategyHash, params }) => ({
     maker, strategyHash, feeE9: params.feeE9, bandBps: params.bandBps, driftTicks: params.driftTicks,
@@ -123,7 +124,7 @@ export async function readLadderAt(client: Client, blockNumber: bigint, zeroForO
   const chunks = Array.from({ length: Math.ceil(amounts.length / LADDER_CHUNK) }, (_, i) =>
     amounts.slice(i * LADDER_CHUNK, (i + 1) * LADDER_CHUNK))
   const answers = await Promise.all(chunks.map((chunk) =>
-    client.multicall({
+    multicall(client, {
       contracts: chunk.map((amount) => lensCall(amount, zeroForOne)),
       allowFailure: false,
       batchSize: 0,
