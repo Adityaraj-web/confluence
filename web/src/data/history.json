@@ -1,0 +1,174 @@
+{
+ "schema": "confluence-web-history/1",
+ "chainId": 130,
+ "hook": "0xb2921D8c278033538c5Bda5ED366e73C1de14088",
+ "readAt": {
+  "block": 67191653,
+  "timestamp": 1797940012
+ },
+ "events": [
+  {
+   "name": "AnchorUpdated",
+   "block": 67129803,
+   "logIndex": 0,
+   "tx": "0x4847292f7624ea165eb059b4bb60f92e066e48677666005cf8a630b965b2cc4b",
+   "args": {
+    "poolId": "0x5221a5866b6b4df5540522daf5b04607b3e5cc31808b8310e57757ad5823c263",
+    "snapTick": 276324,
+    "emaTickX": "18109169664",
+    "timestamp": 1797878162
+   }
+  },
+  {
+   "name": "ConfluenceSwap",
+   "block": 67129803,
+   "logIndex": 1,
+   "tx": "0x4847292f7624ea165eb059b4bb60f92e066e48677666005cf8a630b965b2cc4b",
+   "args": {
+    "poolId": "0x5221a5866b6b4df5540522daf5b04607b3e5cc31808b8310e57757ad5823c263",
+    "zeroForOne": true,
+    "exactIn": true,
+    "amountSpecified": "-1",
+    "snapTick": 276324,
+    "emaTick": 276324,
+    "sqrtPriceX96": "79228162514264337593543950336000000",
+    "liquidity": "81385316166712666",
+    "swapFee": 3000,
+    "legs": []
+   }
+  },
+  {
+   "name": "MakerRegistered",
+   "block": 67129812,
+   "logIndex": 0,
+   "tx": "0x42c62f60d14e3a4a904c30ecf2e0481f49511aed64fc9e2b0d31a470ed40c139",
+   "args": {
+    "poolId": "0x5221a5866b6b4df5540522daf5b04607b3e5cc31808b8310e57757ad5823c263",
+    "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+    "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+    "params": {
+     "feeE9": 3000000,
+     "bandBps": 200,
+     "driftTicks": 300,
+     "exclusive": true,
+     "salt": "0"
+    },
+    "depth": "199999735617603914335398"
+   }
+  },
+  {
+   "name": "AnchorUpdated",
+   "block": 67137473,
+   "logIndex": 7,
+   "tx": "0x0bdc5396778975814804c9ced1e18a966bc0b54ebce0cb6d3a11922cf4251eb4",
+   "args": {
+    "poolId": "0x5221a5866b6b4df5540522daf5b04607b3e5cc31808b8310e57757ad5823c263",
+    "snapTick": 276324,
+    "emaTickX": "18109169664",
+    "timestamp": 1797885832
+   }
+  },
+  {
+   "name": "ConfluenceSwap",
+   "block": 67137473,
+   "logIndex": 19,
+   "tx": "0x0bdc5396778975814804c9ced1e18a966bc0b54ebce0cb6d3a11922cf4251eb4",
+   "args": {
+    "poolId": "0x5221a5866b6b4df5540522daf5b04607b3e5cc31808b8310e57757ad5823c263",
+    "zeroForOne": true,
+    "exactIn": true,
+    "amountSpecified": "-1000000000",
+    "snapTick": 276324,
+    "emaTick": 276324,
+    "sqrtPriceX96": "79228162514264337593543950336000000",
+    "liquidity": "81385316166712666",
+    "swapFee": 3000,
+    "legs": [
+     {
+      "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+      "amountIn": "551312543",
+      "amountOut": "546653874936843700285",
+      "status": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "AnchorUpdated",
+   "block": 67143046,
+   "logIndex": 0,
+   "tx": "0xf2f1518a7eaccd6b2011e94ab949aa79b46781b4bb115ca3a0fe54353442c818",
+   "args": {
+    "poolId": "0x5221a5866b6b4df5540522daf5b04607b3e5cc31808b8310e57757ad5823c263",
+    "snapTick": 276214,
+    "emaTickX": "18101960704",
+    "timestamp": 1797891405
+   }
+  },
+  {
+   "name": "ConfluenceSwap",
+   "block": 67143046,
+   "logIndex": 12,
+   "tx": "0xf2f1518a7eaccd6b2011e94ab949aa79b46781b4bb115ca3a0fe54353442c818",
+   "args": {
+    "poolId": "0x5221a5866b6b4df5540522daf5b04607b3e5cc31808b8310e57757ad5823c263",
+    "zeroForOne": true,
+    "exactIn": false,
+    "amountSpecified": "991549859869719173233",
+    "snapTick": 276214,
+    "emaTick": 276214,
+    "sqrtPriceX96": "78795058693373580550214174551989261",
+    "liquidity": "81385316166712666",
+    "swapFee": 3000,
+    "legs": [
+     {
+      "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+      "amountIn": "557041657",
+      "amountOut": "546288890720655427375",
+      "status": 0
+     }
+    ]
+   }
+  }
+ ],
+ "demo": {
+  "exactIn": {
+   "tx": "0x0bdc5396778975814804c9ced1e18a966bc0b54ebce0cb6d3a11922cf4251eb4",
+   "block": 67137473,
+   "timestamp": 1797885832,
+   "zeroForOne": true,
+   "amountIn": "1000000000",
+   "amountOut": "991549859869719173233",
+   "legIn": "551312543",
+   "legOut": "546653874936843700285",
+   "gasLimit": 2560328,
+   "gasUsed": 405254,
+   "before": {
+    "block": 67137472,
+    "totalIn": "1000000000",
+    "totalOut": "991549859869719173233",
+    "poolOnlyIn": "1000000000",
+    "poolOnlyOut": "984934194542570551127"
+   }
+  },
+  "exactOut": {
+   "tx": "0xf2f1518a7eaccd6b2011e94ab949aa79b46781b4bb115ca3a0fe54353442c818",
+   "block": 67143046,
+   "timestamp": 1797891405,
+   "zeroForOne": true,
+   "amountIn": "1011063097",
+   "amountOut": "991549859869719173233",
+   "legIn": "557041657",
+   "legOut": "546288890720655427375",
+   "gasLimit": 2541395,
+   "gasUsed": 388047,
+   "before": {
+    "block": 67143045,
+    "totalIn": "1011063097",
+    "totalOut": "991549859869719173233",
+    "poolOnlyIn": "1017967056",
+    "poolOnlyOut": "991549859869719173233"
+   }
+  }
+ }
+}
