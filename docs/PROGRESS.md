@@ -470,3 +470,6 @@ Entry format:
   - **For any later deploy:** make remappings independent of the checkout path, or verification is partial again (remappings are not part of what P201/P202 hash, D-56).
   - **Hooklist submission** (Adityaraj), and revisiting routing once a pool with real tokens exists.
 - **Open issues:** none. Not recorded anywhere: Uniscan's match type for the other four contracts (the hook and both tokens are exact on Uniscan; P2-02 has only "verified" for the four).
+
+## 2026-12-22 · P3-01 · Adityaraj · In progress (C1 approved; not merged)
+- **C1 frame rate, the hero reading only** (Adityaraj's laptop, AMD Radeon integrated graphics, power state as it was, not noted): pixel ratio 1.25 (settled), median frame 16.7 ms, 56.2 frames a second drawn. The gate is 55. **The scroll reading comes at C3.**
