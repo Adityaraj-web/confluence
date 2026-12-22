@@ -10,6 +10,14 @@ const sentence = (parts: ReturnType<typeof gainLine>) =>
 const day = (timestamp: number) =>
   new Date(timestamp * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
+/** Where the numbers on screen come from. */
+function sourceLine({ kind, block, timestamp }: Quote['source']): string {
+  const at = block.toLocaleString('en-US')
+  if (kind === 'failed') return `Unichain didn’t answer. Showing block ${at}.`
+  if (kind === 'live') return `Read from the contract on Unichain at block ${at}.`
+  return `Recorded at block ${at} on ${day(timestamp)}.`
+}
+
 export default function Hero({ quote }: { quote: Quote }) {
   const { view, share } = quote
   const pay = TOKENS[quote.zeroForOne ? 0 : 1]
@@ -61,10 +69,7 @@ export default function Hero({ quote }: { quote: Quote }) {
               <p className="gain">{sentence(line)}</p>
             </>
           )}
-          <p className="src">
-            Recorded at block {quote.source.block.toLocaleString('en-US')} on {day(quote.source.timestamp)}.
-            Test tokens, no value.
-          </p>
+          <p className="src">{sourceLine(quote.source)} Test tokens, no value.</p>
         </form>
       </div>
       <div className="run" />

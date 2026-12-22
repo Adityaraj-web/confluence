@@ -31,7 +31,7 @@ export default function App() {
         <section id="checks" data-river="right"><div className="left hold-checks" /></section>
       </main>
       <Sea paused={paused} onPause={toggle} />
-      {debug && <Debug stats={stats} block={quote.source.block} endpoint="none (recorded data)" />}
+      {debug && <Debug stats={stats} block={quote.source.block} endpoint={quote.source.endpoint ?? 'none (recorded data)'} />}
     </>
   )
 }

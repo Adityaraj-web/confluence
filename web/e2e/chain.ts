@@ -26,9 +26,11 @@ function fill(amount: bigint, zeroForOne: boolean, { maker = 55, quoter, ...over
   const u = unit(zeroForOne)
   const even = (amount * u.out) / u.in
   const totalOut = (even * 975n) / 1000n
+  const totalIn = over.totalIn ?? amount
   const out: Fill = {
-    amount, totalIn: amount, totalOut, legIn: (amount * BigInt(maker)) / 100n, legOut: (totalOut * BigInt(maker)) / 100n,
-    status: 0, poolOnlyIn: amount, poolOnlyOut: (even * 965n) / 1000n, poolExact: true, planCode: 0, ...over,
+    status: 0, poolOnlyIn: amount, poolOnlyOut: (even * 965n) / 1000n, poolExact: true, planCode: 0, totalOut,
+    legIn: (totalIn * BigInt(maker)) / 100n, legOut: (totalOut * BigInt(maker)) / 100n,
+    ...over, amount, totalIn,
   }
   return { ...out, quoter: quoter ?? out.totalOut }
 }
