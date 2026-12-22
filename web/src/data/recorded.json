@@ -1,0 +1,3029 @@
+{
+ "schema": "confluence-web-recorded/1",
+ "chainId": 130,
+ "block": "67187234",
+ "timestamp": "1797935593",
+ "pool": {
+  "id": "0x5221a5866b6b4df5540522daf5b04607b3e5cc31808b8310e57757ad5823c263",
+  "key": {
+   "currency0": "0xB9Ed1d6a8cE11823c212E1EED8Cc09A00E766A68",
+   "currency1": "0xCF9DF1427DFf7E574e1454a4D2f0260030Ee81F4",
+   "fee": 3000,
+   "tickSpacing": 60,
+   "hooks": "0xb2921D8c278033538c5Bda5ED366e73C1de14088"
+  }
+ },
+ "slot0": {
+  "sqrtPriceX96": "78361599562334048374370274547203943",
+  "tick": 276104,
+  "protocolFee": 0,
+  "lpFee": 3000
+ },
+ "liquidity": "81385316166712666",
+ "ticks": [
+  {
+   "tick": 275700,
+   "liquidityNet": "81385316166712666"
+  },
+  {
+   "tick": 276900,
+   "liquidityNet": "-81385316166712666"
+  }
+ ],
+ "anchor": {
+  "snapTick": 276104,
+  "emaTickX": "18094751744",
+  "fresh": false
+ },
+ "strategies": [
+  {
+   "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+   "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+   "feeE9": 3000000,
+   "bandBps": 200,
+   "driftTicks": 300
+  }
+ ],
+ "makerLimits": [
+  {
+   "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+   "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+   "zeroForOne": {
+    "statusIn": 0,
+    "minIn": "7",
+    "maxIn": "2068545919",
+    "statusOut": 0,
+    "minOut": "191834602355850",
+    "maxOut": "1977111718157940280136"
+   },
+   "oneForZero": {
+    "statusIn": 0,
+    "minIn": "200052846750759",
+    "maxIn": "1609843045918060772178",
+    "statusOut": 0,
+    "minOut": "6",
+    "maxOut": "1614535189"
+   }
+  }
+ ],
+ "makers": [
+  {
+   "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+   "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+   "aqua": [
+    "101108354200",
+    "98907057234342500872340"
+   ],
+   "wallet": [
+    "101298105902",
+    "98907057234342500881356"
+   ],
+   "allowance": [
+    "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+    "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+   ]
+  }
+ ],
+ "poolManagerBalance": [
+  "3212957196",
+  "1609843045918060772178"
+ ],
+ "quotes": {
+  "zeroForOne": {
+   "amount": "1000000000",
+   "lens": {
+    "totalIn": "1000000000",
+    "totalOut": "970027437255456339666",
+    "poolIn": "449059411",
+    "poolOut": "435601932614799519489",
+    "poolOnlyIn": "1000000000",
+    "poolOnlyOut": "963634018461508878964",
+    "poolExact": true,
+    "poolOnlyExact": true,
+    "snapTick": 276104,
+    "planCode": 0,
+    "legs": [
+     {
+      "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+      "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+      "amountIn": "550940589",
+      "amountOut": "534425504640656820177",
+      "status": 0
+     }
+    ]
+   },
+   "quoterOut": "970027437255456339666"
+  },
+  "oneForZero": {
+   "amount": "1000000000000000000000",
+   "lens": {
+    "totalIn": "1000000000000000000000",
+    "totalOut": "1013549250",
+    "poolIn": "448315529149275152035",
+    "poolOut": "454387797",
+    "poolOnlyIn": "1000000000000000000000",
+    "poolOnlyOut": "1006703734",
+    "poolExact": true,
+    "poolOnlyExact": true,
+    "snapTick": 276104,
+    "planCode": 0,
+    "legs": [
+     {
+      "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+      "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+      "amountIn": "551684470850724847965",
+      "amountOut": "559161453",
+      "status": 0
+     }
+    ]
+   },
+   "quoterOut": "1013549250"
+  }
+ },
+ "ladders": {
+  "zeroForOne": [
+   {
+    "amount": "50000000",
+    "lens": {
+     "totalIn": "50000000",
+     "totalOut": "48751794617876777161",
+     "poolIn": "22810202",
+     "poolOut": "22240865672192736533",
+     "poolOnlyIn": "50000000",
+     "poolOnlyOut": "48735963454239569793",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "27189798",
+       "amountOut": "26510928945684040628",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "100000000",
+    "lens": {
+     "totalIn": "100000000",
+     "totalOut": "97477098195104956843",
+     "poolIn": "45244371",
+     "poolOut": "44103099090605549473",
+     "poolOnlyIn": "100000000",
+     "poolOnlyOut": "97412948034198964078",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "54755629",
+       "amountOut": "53373999104499407370",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "150000000",
+    "lens": {
+     "totalIn": "150000000",
+     "totalOut": "146175934367344644215",
+     "poolIn": "67678540",
+     "poolOut": "65953458001396905149",
+     "poolOnlyIn": "150000000",
+     "poolOnlyOut": "146031060736965417072",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "82321460",
+       "amountOut": "80222476365947739066",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "200000000",
+    "lens": {
+     "totalIn": "200000000",
+     "totalOut": "194848324694235272221",
+     "poolIn": "90112709",
+     "poolOut": "87791950124203617933",
+     "poolOnlyIn": "200000000",
+     "poolOnlyOut": "194590408300969529532",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "109887291",
+       "amountOut": "107056374570031654288",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "250000000",
+    "lens": {
+     "totalIn": "250000000",
+     "totalOut": "243494290712006756614",
+     "poolIn": "112546877",
+     "poolOut": "109618586099146416709",
+     "poolOnlyIn": "250000000",
+     "poolOnlyOut": "243091097206766398021",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "137453123",
+       "amountOut": "133875704612860339905",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "300000000",
+    "lens": {
+     "totalIn": "300000000",
+     "totalOut": "292113853933511260107",
+     "poolIn": "134981046",
+     "poolOut": "131433375578683977764",
+     "poolOnlyIn": "300000000",
+     "poolOnlyOut": "291533233677813915123",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "165018954",
+       "amountOut": "160680478354827282343",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "350000000",
+    "lens": {
+     "totalIn": "350000000",
+     "totalOut": "340707035848254904667",
+     "poolIn": "157415215",
+     "poolOut": "153236329179323536679",
+     "poolOnlyIn": "350000000",
+     "poolOnlyOut": "339916923681248252551",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "192584785",
+       "amountOut": "187470706668931367988",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "400000000",
+    "lens": {
+     "totalIn": "400000000",
+     "totalOut": "389273857922429432217",
+     "poolIn": "179849384",
+     "poolOut": "175027454583012369982",
+     "poolOnlyIn": "400000000",
+     "poolOnlyOut": "388242272928656539034",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "220150616",
+       "amountOut": "214246403339417062235",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "450000000",
+    "lens": {
+     "totalIn": "450000000",
+     "totalOut": "437814341598943813822",
+     "poolIn": "202283553",
+     "poolOut": "196806763359346178440",
+     "poolOnlyIn": "450000000",
+     "poolOnlyOut": "436509386876846744823",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "247716447",
+       "amountOut": "241007578239597635382",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "500000000",
+    "lens": {
+     "totalIn": "500000000",
+     "totalOut": "486328508297455807540",
+     "poolIn": "224717722",
+     "poolOut": "218574263171507486059",
+     "poolOnlyIn": "500000000",
+     "poolOnlyOut": "484718370728614784577",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "275282278",
+       "amountOut": "267754245125948321481",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "550000000",
+    "lens": {
+     "totalIn": "550000000",
+     "totalOut": "534816379414403464796",
+     "poolIn": "247151891",
+     "poolOut": "240329965566128710675",
+     "poolOnlyIn": "550000000",
+     "poolOnlyOut": "532869329433508850362",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "302848109",
+       "amountOut": "294486413848274754121",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "600000000",
+    "lens": {
+     "totalIn": "600000000",
+     "totalOut": "583277976323036585784",
+     "poolIn": "269586060",
+     "poolOut": "262073878187680732085",
+     "poolOnlyIn": "600000000",
+     "poolOnlyOut": "580962367688590986415",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "330413940",
+       "amountOut": "321204098135355853699",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "650000000",
+    "lens": {
+     "totalIn": "650000000",
+     "totalOut": "631713320373448123422",
+     "poolIn": "292020229",
+     "poolOut": "283806012559892572781",
+     "poolOnlyIn": "650000000",
+     "poolOnlyOut": "628997589939195917282",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "357979771",
+       "amountOut": "347907307813555550641",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "700000000",
+    "lens": {
+     "totalIn": "700000000",
+     "totalOut": "680122432892605536692",
+     "poolIn": "314454397",
+     "poolOut": "305526375337743825584",
+     "poolOnlyIn": "700000000",
+     "poolOnlyOut": "676975100379687140875",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "385545603",
+       "amountOut": "374596057554861711108",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "750000000",
+    "lens": {
+     "totalIn": "750000000",
+     "totalOut": "728505335184382092572",
+     "poolIn": "336888566",
+     "poolOut": "327234979964310532562",
+     "poolOnlyIn": "750000000",
+     "poolOnlyOut": "724895002954210297953",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "413111434",
+       "amountOut": "401270355220071560010",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "800000000",
+    "lens": {
+     "totalIn": "800000000",
+     "totalOut": "776862048529588117611",
+     "poolIn": "359322735",
+     "poolOut": "348931833075440335893",
+     "poolOnlyIn": "800000000",
+     "poolOnlyOut": "772757401357443829454",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "440677265",
+       "amountOut": "427930215454147781718",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "850000000",
+    "lens": {
+     "totalIn": "850000000",
+     "totalOut": "825192594186002198433",
+     "poolIn": "381756904",
+     "poolOut": "370616946149234368324",
+     "poolOnlyIn": "850000000",
+     "poolOnlyOut": "820562399035346933068",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "468243096",
+       "amountOut": "454575648036767830109",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "900000000",
+    "lens": {
+     "totalIn": "900000000",
+     "totalOut": "873496993388402331789",
+     "poolIn": "404191073",
+     "poolOut": "392290326774345468472",
+     "poolOnlyIn": "900000000",
+     "poolOnlyOut": "868310099185904830383",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "495808927",
+       "amountOut": "481206666614056863317",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "950000000",
+    "lens": {
+     "totalIn": "950000000",
+     "totalOut": "921775267348597023918",
+     "poolIn": "426625242",
+     "poolOut": "413951986406149894800",
+     "poolOnlyIn": "950000000",
+     "poolOnlyOut": "916000604759871355875",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "523374758",
+       "amountOut": "507823280942447129118",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "1000000000",
+    "lens": {
+     "totalIn": "1000000000",
+     "totalOut": "970027437255456339666",
+     "poolIn": "449059411",
+     "poolOut": "435601932614799519489",
+     "poolOnlyIn": "1000000000",
+     "poolOnlyOut": "963634018461508878964",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "550940589",
+       "amountOut": "534425504640656820177",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "1050000000",
+    "lens": {
+     "totalIn": "1050000000",
+     "totalOut": "1018253524274942900975",
+     "poolIn": "471493580",
+     "poolOut": "457240176833004855542",
+     "poolOnlyIn": "1050000000",
+     "poolOnlyOut": "1011210442749325570304",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "578506420",
+       "amountOut": "561013347441938045433",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "1100000000",
+    "lens": {
+     "totalIn": "1100000000",
+     "totalOut": "1066453549550142835468",
+     "poolIn": "493927749",
+     "poolOut": "478866726612469042635",
+     "poolOnlyIn": "1100000000",
+     "poolOnlyOut": "1058729979836810023426",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "606072251",
+       "amountOut": "587586822937673792833",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "1150000000",
+    "lens": {
+     "totalIn": "1150000000",
+     "totalOut": "1114627534201296674445",
+     "poolIn": "516361918",
+     "poolOut": "500481593363295789217",
+     "poolOnlyIn": "1150000000",
+     "poolOnlyOut": "1106192731693163242786",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "633638082",
+       "amountOut": "614145940838000885228",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "1200000000",
+    "lens": {
+     "totalIn": "1200000000",
+     "totalOut": "1162775499325830201336",
+     "poolIn": "538796086",
+     "poolOut": "522084783653195527655",
+     "poolOnlyIn": "1200000000",
+     "poolOnlyOut": "1153598800044028009235",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "661203914",
+       "amountOut": "640690715672634673681",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "1250000000",
+    "lens": {
+     "totalIn": "1250000000",
+     "totalOut": "1210897465998385249551",
+     "poolIn": "561230255",
+     "poolOut": "543676310801437309678",
+     "poolOnlyIn": "1250000000",
+     "poolOnlyOut": "1200948286372215633860",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "688769745",
+       "amountOut": "667221155196947939873",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "1300000000",
+    "lens": {
+     "totalIn": "1300000000",
+     "totalOut": "1258993455270850451113",
+     "poolIn": "583664424",
+     "poolOut": "565256181356865040525",
+     "poolOnlyIn": "1300000000",
+     "poolOnlyOut": "1248241291918430111104",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "716335576",
+       "amountOut": "693737273913985410588",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "1350000000",
+    "lens": {
+     "totalIn": "1350000000",
+     "totalOut": "1307063488172391934989",
+     "poolIn": "606098593",
+     "poolOut": "586824406684544894583",
+     "poolOnlyIn": "1350000000",
+     "poolOnlyOut": "1295477917681989682016",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "743901407",
+       "amountOut": "720239081487847040406",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "1400000000",
+    "lens": {
+     "totalIn": "1400000000",
+     "totalOut": "1355107585709483976059",
+     "poolIn": "628532762",
+     "poolOut": "608380994281145492572",
+     "poolOnlyIn": "1400000000",
+     "poolOnlyOut": "1342658264421545818428",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "771467238",
+       "amountOut": "746726591428338483487",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "1450000000",
+    "lens": {
+     "totalIn": "1450000000",
+     "totalOut": "1403125768865939594236",
+     "poolIn": "650966931",
+     "poolOut": "629925955489301906527",
+     "poolOnlyIn": "1450000000",
+     "poolOnlyOut": "1389782432655799638808",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "799033069",
+       "amountOut": "773199813376637687709",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "1500000000",
+    "lens": {
+     "totalIn": "1500000000",
+     "totalOut": "1451118058602941104382",
+     "poolIn": "673401100",
+     "poolOut": "651459297787441238245",
+     "poolOnlyIn": "1500000000",
+     "poolOnlyOut": "1436850522664215766492",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "826598900",
+       "amountOut": "799658760815499866137",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "1550000000",
+    "lens": {
+     "totalIn": "1550000000",
+     "totalOut": "1499084475859070616446",
+     "poolIn": "695835269",
+     "poolOut": "672981032495825653627",
+     "poolOnlyIn": "1550000000",
+     "poolOnlyOut": "1483862634487733640929",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "854164731",
+       "amountOut": "826103443363244962819",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "1600000000",
+    "lens": {
+     "totalIn": "1600000000",
+     "totalOut": "1547025041550340486733",
+     "poolIn": "718269438",
+     "poolOut": "694491167074692111692",
+     "poolOnlyIn": "1600000000",
+     "poolOnlyOut": "1530818867929476292551",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "881730562",
+       "amountOut": "852533874475648375041",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "1650000000",
+    "lens": {
+     "totalIn": "1650000000",
+     "totalOut": "1594939776570223719460",
+     "poolIn": "740703606",
+     "poolOut": "715989711861068593270",
+     "poolOnlyIn": "1650000000",
+     "poolOnlyOut": "1577719322555456591795",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "909296394",
+       "amountOut": "878950064709155126190",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "1700000000",
+    "lens": {
+     "totalIn": "1700000000",
+     "totalOut": "1642828701789684319596",
+     "poolIn": "763137775",
+     "poolOut": "737476676219409242633",
+     "poolOnlyIn": "1684281016",
+     "poolOnlyOut": "1609843045918060772176",
+     "poolExact": true,
+     "poolOnlyExact": false,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "936862225",
+       "amountOut": "905352025570275076963",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "1750000000",
+    "lens": {
+     "totalIn": "1750000000",
+     "totalOut": "1690691838057207596453",
+     "poolIn": "785571944",
+     "poolOut": "758952070463967016246",
+     "poolOnlyIn": "1684281016",
+     "poolOnlyOut": "1609843045918060772176",
+     "poolExact": true,
+     "poolOnlyExact": false,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "964428056",
+       "amountOut": "931739767593240580207",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "1800000000",
+    "lens": {
+     "totalIn": "1800000000",
+     "totalOut": "1738529206198830418409",
+     "poolIn": "808006113",
+     "poolOut": "780415902018752038661",
+     "poolOnlyIn": "1684281016",
+     "poolOnlyOut": "1609843045918060772176",
+     "poolExact": true,
+     "poolOnlyExact": false,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "991993887",
+       "amountOut": "958113304180078379748",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "1850000000",
+    "lens": {
+     "totalIn": "1850000000",
+     "totalOut": "1786340827018171418673",
+     "poolIn": "830440282",
+     "poolOut": "801868182137255094214",
+     "poolOnlyIn": "1684281016",
+     "poolOnlyOut": "1609843045918060772176",
+     "poolExact": true,
+     "poolOnlyExact": false,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1019559718",
+       "amountOut": "984472644880916324459",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "1900000000",
+    "lens": {
+     "totalIn": "1900000000",
+     "totalOut": "1834126721296461152504",
+     "poolIn": "852874451",
+     "poolOut": "823308918225449278110",
+     "poolOnlyIn": "1684281016",
+     "poolOnlyOut": "1609843045918060772176",
+     "poolExact": true,
+     "poolOnlyExact": false,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1047125549",
+       "amountOut": "1010817803071011874394",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "1950000000",
+    "lens": {
+     "totalIn": "1950000000",
+     "totalOut": "1881886909792572205453",
+     "poolIn": "875308620",
+     "poolOut": "844738121514683415882",
+     "poolOnlyIn": "1684281016",
+     "poolOnlyOut": "1609843045918060772176",
+     "poolExact": true,
+     "poolOnlyExact": false,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1074691380",
+       "amountOut": "1037148788277888789571",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "2000000000",
+    "lens": {
+     "totalIn": "2000000000",
+     "totalOut": "1929621413243049253413",
+     "poolIn": "897742789",
+     "poolOut": "866155799392944275008",
+     "poolOnlyIn": "1684281016",
+     "poolOnlyOut": "1609843045918060772176",
+     "poolExact": true,
+     "poolOnlyExact": false,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1102257211",
+       "amountOut": "1063465613850104978405",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "2050000000",
+    "lens": {
+     "totalIn": "2050000000",
+     "totalOut": "1977330252362139073732",
+     "poolIn": "920176958",
+     "poolOut": "887561963069496003081",
+     "poolOnlyIn": "1684281016",
+     "poolOnlyOut": "1609843045918060772176",
+     "poolExact": true,
+     "poolOnlyExact": false,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1129823042",
+       "amountOut": "1089768289292643070651",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "2100000000",
+    "lens": {
+     "totalIn": "2100000000",
+     "totalOut": "2025013447841820508478",
+     "poolIn": "942611126",
+     "poolOut": "908956618958113134104",
+     "poolOnlyIn": "1684281016",
+     "poolOnlyOut": "1609843045918060772176",
+     "poolExact": true,
+     "poolOnlyExact": false,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1157388874",
+       "amountOut": "1116056828883707374374",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "2150000000",
+    "lens": {
+     "totalIn": "2150000000",
+     "totalOut": "2072671020351834378727",
+     "poolIn": "965045295",
+     "poolOut": "930339780159098912494",
+     "poolOnlyIn": "1684281016",
+     "poolOnlyOut": "1609843045918060772176",
+     "poolExact": true,
+     "poolOnlyExact": false,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1184954705",
+       "amountOut": "1142331240192735466233",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "2200000000",
+    "lens": {
+     "totalIn": "2200000000",
+     "totalOut": "2120302990539713351365",
+     "poolIn": "987479464",
+     "poolOut": "951711453067828239094",
+     "poolOnlyIn": "1684281016",
+     "poolOnlyOut": "1609843045918060772176",
+     "poolExact": true,
+     "poolOnlyExact": false,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1212520536",
+       "amountOut": "1168591537471885112271",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "2250000000",
+    "lens": {
+     "totalIn": "2250000000",
+     "totalOut": "2167909379030811757184",
+     "poolIn": "1009913633",
+     "poolOut": "973071648849567025238",
+     "poolOnlyIn": "1684281016",
+     "poolOnlyOut": "1609843045918060772176",
+     "poolExact": true,
+     "poolOnlyExact": false,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1240086367",
+       "amountOut": "1194837730181244731946",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "2300000000",
+    "lens": {
+     "totalIn": "2300000000",
+     "totalOut": "2215490206428335361321",
+     "poolIn": "1032347802",
+     "poolOut": "994420374838645598266",
+     "poolOnlyIn": "1684281016",
+     "poolOnlyOut": "1609843045918060772176",
+     "poolExact": true,
+     "poolOnlyExact": false,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1267652198",
+       "amountOut": "1221069831589689763055",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "2350000000",
+    "lens": {
+     "totalIn": "2350000000",
+     "totalOut": "2263045493313371085467",
+     "poolIn": "1054781971",
+     "poolOut": "1015757642178415950653",
+     "poolOnlyIn": "1684281016",
+     "poolOnlyOut": "1609843045918060772176",
+     "poolExact": true,
+     "poolOnlyExact": false,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1295218029",
+       "amountOut": "1247287851134955134814",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "2400000000",
+    "lens": {
+     "totalIn": "2400000000",
+     "totalOut": "2310575260244916682558",
+     "poolIn": "1077216140",
+     "poolOut": "1037083458185423224570",
+     "poolOnlyIn": "1684281016",
+     "poolOnlyOut": "1609843045918060772176",
+     "poolExact": true,
+     "poolOnlyExact": false,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1322783860",
+       "amountOut": "1273491802059493457988",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "2450000000",
+    "lens": {
+     "totalIn": "2450000000",
+     "totalOut": "2358079527759910363301",
+     "poolIn": "1099650309",
+     "poolOut": "1058397833981162054391",
+     "poolOnlyIn": "1684281016",
+     "poolOnlyOut": "1609843045918060772176",
+     "poolExact": true,
+     "poolOnlyExact": false,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1350349691",
+       "amountOut": "1299681693778748308910",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "2500000000",
+    "lens": {
+     "totalIn": "2500000000",
+     "totalOut": "2405558316373260375500",
+     "poolIn": "1122084478",
+     "poolOut": "1079700776864442269933",
+     "poolOnlyIn": "1684281016",
+     "poolOnlyOut": "1609843045918060772176",
+     "poolExact": true,
+     "poolOnlyExact": false,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1377915522",
+       "amountOut": "1325857539508818105567",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "2550000000",
+    "lens": {
+     "totalIn": "2550000000",
+     "totalOut": "2453011646577874535299",
+     "poolIn": "1144518646",
+     "poolOut": "1100992296983290371896",
+     "poolOnlyIn": "1684281016",
+     "poolOnlyOut": "1609843045918060772176",
+     "poolExact": true,
+     "poolOnlyExact": false,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1405481354",
+       "amountOut": "1352019349594584163403",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "2600000000",
+    "lens": {
+     "totalIn": "2600000000",
+     "totalOut": "2500439538844689711341",
+     "poolIn": "1166952815",
+     "poolOut": "1122272403522674987053",
+     "poolOnlyIn": "1684281016",
+     "poolOnlyOut": "1609843045918060772176",
+     "poolExact": true,
+     "poolOnlyExact": false,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1433047185",
+       "amountOut": "1378167135322014724288",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "2650000000",
+    "lens": {
+     "totalIn": "2650000000",
+     "totalOut": "2547842013622701261318",
+     "poolIn": "1189386984",
+     "poolOut": "1143541106608367350693",
+     "poolOnlyIn": "1684281016",
+     "poolOnlyOut": "1609843045918060772176",
+     "poolExact": true,
+     "poolOnlyExact": false,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1460613016",
+       "amountOut": "1404300907014333910625",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "2700000000",
+    "lens": {
+     "totalIn": "2700000000",
+     "totalOut": "2595219091338992421294",
+     "poolIn": "1211821153",
+     "poolOut": "1164798413503855631874",
+     "poolOnlyIn": "1684281016",
+     "poolOnlyOut": "1609843045918060772176",
+     "poolExact": true,
+     "poolOnlyExact": false,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1488178847",
+       "amountOut": "1430420677835136789420",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "2750000000",
+    "lens": {
+     "totalIn": "2750000000",
+     "totalOut": "2642570792398763647663",
+     "poolIn": "1234255322",
+     "poolOut": "1186044335265399975396",
+     "poolOnlyIn": "1684281016",
+     "poolOnlyOut": "1609843045918060772176",
+     "poolExact": true,
+     "poolOnlyExact": false,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1515744678",
+       "amountOut": "1456526457133363672267",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "2800000000",
+    "lens": {
+     "totalIn": "2800000000",
+     "totalOut": "2689897137185361912219",
+     "poolIn": "1256689491",
+     "poolOut": "1207278879138901875627",
+     "poolOnlyIn": "1684281016",
+     "poolOnlyOut": "1609843045918060772176",
+     "poolExact": true,
+     "poolOnlyExact": false,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1543310509",
+       "amountOut": "1482618258046460036592",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "2850000000",
+    "lens": {
+     "totalIn": "2850000000",
+     "totalOut": "2737198146060309949843",
+     "poolIn": "1279123660",
+     "poolOut": "1228502056158988585296",
+     "poolOnlyIn": "1684281016",
+     "poolOnlyOut": "1609843045918060772176",
+     "poolExact": true,
+     "poolOnlyExact": false,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1570876340",
+       "amountOut": "1508696089901321364547",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "2900000000",
+    "lens": {
+     "totalIn": "2900000000",
+     "totalOut": "2784473839363335459638",
+     "poolIn": "1301557829",
+     "poolOut": "1249713873554024145104",
+     "poolOnlyIn": "1684281016",
+     "poolOnlyOut": "1609843045918060772176",
+     "poolExact": true,
+     "poolOnlyExact": false,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1598442171",
+       "amountOut": "1534759965809311314534",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "2950000000",
+    "lens": {
+     "totalIn": "2950000000",
+     "totalOut": "2831724237412400258706",
+     "poolIn": "1323991998",
+     "poolOut": "1270914342337058591255",
+     "poolOnlyIn": "1684281016",
+     "poolOnlyOut": "1609843045918060772176",
+     "poolExact": true,
+     "poolOnlyExact": false,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1626008002",
+       "amountOut": "1560809895075341667451",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "3000000000",
+    "lens": {
+     "totalIn": "3000000000",
+     "totalOut": "2878949360503729389704",
+     "poolIn": "1346426167",
+     "poolOut": "1292103469718967570405",
+     "poolOnlyIn": "1684281016",
+     "poolOnlyOut": "1609843045918060772176",
+     "poolExact": true,
+     "poolOnlyExact": false,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1653573833",
+       "amountOut": "1586845890784761819299",
+       "status": 0
+      }
+     ]
+    }
+   }
+  ],
+  "oneForZero": [
+   {
+    "amount": "50000000000000000000",
+    "lens": {
+     "totalIn": "50000000000000000000",
+     "totalOut": "50944941",
+     "poolIn": "22066320200878493294",
+     "poolOut": "22483244",
+     "poolOnlyIn": "50000000000000000000",
+     "poolOnlyOut": "50927091",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "27933679799121506706",
+       "amountOut": "28461697",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "100000000000000000000",
+    "lens": {
+     "totalIn": "100000000000000000000",
+     "totalOut": "101861583",
+     "poolIn": "44500489092899370070",
+     "poolOut": "45328695",
+     "poolOnlyIn": "100000000000000000000",
+     "poolOnlyOut": "101791183",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "55499510907100629930",
+       "amountOut": "56532888",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "150000000000000000000",
+    "lens": {
+     "totalIn": "150000000000000000000",
+     "totalOut": "152749953",
+     "poolIn": "66934657984920246846",
+     "poolOut": "68161460",
+     "poolOnlyIn": "150000000000000000000",
+     "poolOnlyOut": "152592392",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "83065342015079753154",
+       "amountOut": "84588493",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "200000000000000000000",
+    "lens": {
+     "totalIn": "200000000000000000000",
+     "totalOut": "203610074",
+     "poolIn": "89368826876941123622",
+     "poolOut": "90981551",
+     "poolOnlyIn": "200000000000000000000",
+     "poolOnlyOut": "203330836",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "110631173123058876378",
+       "amountOut": "112628523",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "250000000000000000000",
+    "lens": {
+     "totalIn": "250000000000000000000",
+     "totalOut": "254441969",
+     "poolIn": "111802995768962000398",
+     "poolOut": "113788978",
+     "poolOnlyIn": "250000000000000000000",
+     "poolOnlyOut": "254006629",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "138197004231037999602",
+       "amountOut": "140652991",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "300000000000000000000",
+    "lens": {
+     "totalIn": "300000000000000000000",
+     "totalOut": "305245663",
+     "poolIn": "134237164660982877173",
+     "poolOut": "136583751",
+     "poolOnlyIn": "300000000000000000000",
+     "poolOnlyOut": "304619889",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "165762835339017122827",
+       "amountOut": "168661912",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "350000000000000000000",
+    "lens": {
+     "totalIn": "350000000000000000000",
+     "totalOut": "356021177",
+     "poolIn": "156671333553003753949",
+     "poolOut": "159365880",
+     "poolOnlyIn": "350000000000000000000",
+     "poolOnlyOut": "355170730",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "193328666446996246051",
+       "amountOut": "196655297",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "400000000000000000000",
+    "lens": {
+     "totalIn": "400000000000000000000",
+     "totalOut": "406768537",
+     "poolIn": "179105502445024630725",
+     "poolOut": "182135377",
+     "poolOnlyIn": "400000000000000000000",
+     "poolOnlyOut": "405659269",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "220894497554975369275",
+       "amountOut": "224633160",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "450000000000000000000",
+    "lens": {
+     "totalIn": "450000000000000000000",
+     "totalOut": "457487765",
+     "poolIn": "201539671337045507501",
+     "poolOut": "204892251",
+     "poolOnlyIn": "450000000000000000000",
+     "poolOnlyOut": "456085620",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "248460328662954492499",
+       "amountOut": "252595514",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "500000000000000000000",
+    "lens": {
+     "totalIn": "500000000000000000000",
+     "totalOut": "508178885",
+     "poolIn": "223973840229066384277",
+     "poolOut": "227636514",
+     "poolOnlyIn": "500000000000000000000",
+     "poolOnlyOut": "506449898",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "276026159770933615723",
+       "amountOut": "280542371",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "550000000000000000000",
+    "lens": {
+     "totalIn": "550000000000000000000",
+     "totalOut": "558841920",
+     "poolIn": "246408009121087261053",
+     "poolOut": "250368176",
+     "poolOnlyIn": "550000000000000000000",
+     "poolOnlyOut": "556752218",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "303591990878912738947",
+       "amountOut": "308473744",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "600000000000000000000",
+    "lens": {
+     "totalIn": "600000000000000000000",
+     "totalOut": "609476892",
+     "poolIn": "268842178013108137829",
+     "poolOut": "273087246",
+     "poolOnlyIn": "600000000000000000000",
+     "poolOnlyOut": "606992694",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "331157821986891862171",
+       "amountOut": "336389646",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "650000000000000000000",
+    "lens": {
+     "totalIn": "650000000000000000000",
+     "totalOut": "660083827",
+     "poolIn": "291276346905129014604",
+     "poolOut": "295793737",
+     "poolOnlyIn": "650000000000000000000",
+     "poolOnlyOut": "657171439",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "358723653094870985396",
+       "amountOut": "364290090",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "700000000000000000000",
+    "lens": {
+     "totalIn": "700000000000000000000",
+     "totalOut": "710662747",
+     "poolIn": "313710515797149891380",
+     "poolOut": "318487657",
+     "poolOnlyIn": "700000000000000000000",
+     "poolOnlyOut": "707288569",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "386289484202850108620",
+       "amountOut": "392175090",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "750000000000000000000",
+    "lens": {
+     "totalIn": "750000000000000000000",
+     "totalOut": "761213674",
+     "poolIn": "336144684689170768156",
+     "poolOut": "341169018",
+     "poolOnlyIn": "750000000000000000000",
+     "poolOnlyOut": "757344195",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "413855315310829231844",
+       "amountOut": "420044656",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "800000000000000000000",
+    "lens": {
+     "totalIn": "800000000000000000000",
+     "totalOut": "811736634",
+     "poolIn": "358578853581191644932",
+     "poolOut": "363837830",
+     "poolOnlyIn": "800000000000000000000",
+     "poolOnlyOut": "807338432",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "441421146418808355068",
+       "amountOut": "447898804",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "850000000000000000000",
+    "lens": {
+     "totalIn": "850000000000000000000",
+     "totalOut": "862231648",
+     "poolIn": "381013022473212521708",
+     "poolOut": "386494104",
+     "poolOnlyIn": "850000000000000000000",
+     "poolOnlyOut": "857271392",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "468986977526787478292",
+       "amountOut": "475737544",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "900000000000000000000",
+    "lens": {
+     "totalIn": "900000000000000000000",
+     "totalOut": "912698740",
+     "poolIn": "403447191365233398484",
+     "poolOut": "409137849",
+     "poolOnlyIn": "900000000000000000000",
+     "poolOnlyOut": "907143187",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "496552808634766601516",
+       "amountOut": "503560891",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "950000000000000000000",
+    "lens": {
+     "totalIn": "950000000000000000000",
+     "totalOut": "963137933",
+     "poolIn": "425881360257254275260",
+     "poolOut": "431769077",
+     "poolOnlyIn": "950000000000000000000",
+     "poolOnlyOut": "956953930",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "524118639742745724740",
+       "amountOut": "531368856",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "1000000000000000000000",
+    "lens": {
+     "totalIn": "1000000000000000000000",
+     "totalOut": "1013549250",
+     "poolIn": "448315529149275152035",
+     "poolOut": "454387797",
+     "poolOnlyIn": "1000000000000000000000",
+     "poolOnlyOut": "1006703734",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "551684470850724847965",
+       "amountOut": "559161453",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "1050000000000000000000",
+    "lens": {
+     "totalIn": "1050000000000000000000",
+     "totalOut": "1063932714",
+     "poolIn": "470749698041296028811",
+     "poolOut": "476994019",
+     "poolOnlyIn": "1050000000000000000000",
+     "poolOnlyOut": "1056392709",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "579250301958703971189",
+       "amountOut": "586938695",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "1100000000000000000000",
+    "lens": {
+     "totalIn": "1100000000000000000000",
+     "totalOut": "1114288349",
+     "poolIn": "493183866933316905587",
+     "poolOut": "499587756",
+     "poolOnlyIn": "1100000000000000000000",
+     "poolOnlyOut": "1106020967",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "606816133066683094413",
+       "amountOut": "614700593",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "1150000000000000000000",
+    "lens": {
+     "totalIn": "1150000000000000000000",
+     "totalOut": "1164616176",
+     "poolIn": "515618035825337782363",
+     "poolOut": "522169015",
+     "poolOnlyIn": "1150000000000000000000",
+     "poolOnlyOut": "1155588620",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "634381964174662217637",
+       "amountOut": "642447161",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "1200000000000000000000",
+    "lens": {
+     "totalIn": "1200000000000000000000",
+     "totalOut": "1214916220",
+     "poolIn": "538052204717358659139",
+     "poolOut": "544737809",
+     "poolOnlyIn": "1200000000000000000000",
+     "poolOnlyOut": "1205095778",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "661947795282641340861",
+       "amountOut": "670178411",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "1250000000000000000000",
+    "lens": {
+     "totalIn": "1250000000000000000000",
+     "totalOut": "1265188504",
+     "poolIn": "560486373609379535915",
+     "poolOut": "567294147",
+     "poolOnlyIn": "1250000000000000000000",
+     "poolOnlyOut": "1254542553",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "689513626390620464085",
+       "amountOut": "697894357",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "1300000000000000000000",
+    "lens": {
+     "totalIn": "1300000000000000000000",
+     "totalOut": "1315433050",
+     "poolIn": "582920542501400412691",
+     "poolOut": "589838040",
+     "poolOnlyIn": "1300000000000000000000",
+     "poolOnlyOut": "1303929053",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "717079457498599587309",
+       "amountOut": "725595010",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "1350000000000000000000",
+    "lens": {
+     "totalIn": "1350000000000000000000",
+     "totalOut": "1365649881",
+     "poolIn": "605354711393421289466",
+     "poolOut": "612369497",
+     "poolOnlyIn": "1350000000000000000000",
+     "poolOnlyOut": "1353255391",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "744645288606578710534",
+       "amountOut": "753280384",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "1400000000000000000000",
+    "lens": {
+     "totalIn": "1400000000000000000000",
+     "totalOut": "1415839021",
+     "poolIn": "627788880285442166242",
+     "poolOut": "634888530",
+     "poolOnlyIn": "1400000000000000000000",
+     "poolOnlyOut": "1402521675",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "772211119714557833758",
+       "amountOut": "780950491",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "1450000000000000000000",
+    "lens": {
+     "totalIn": "1450000000000000000000",
+     "totalOut": "1466000491",
+     "poolIn": "650223049177463043018",
+     "poolOut": "657395148",
+     "poolOnlyIn": "1450000000000000000000",
+     "poolOnlyOut": "1451728015",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "799776950822536956982",
+       "amountOut": "808605343",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "1500000000000000000000",
+    "lens": {
+     "totalIn": "1500000000000000000000",
+     "totalOut": "1516134316",
+     "poolIn": "672657218069483919794",
+     "poolOut": "679889362",
+     "poolOnlyIn": "1500000000000000000000",
+     "poolOnlyOut": "1500874521",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "827342781930516080206",
+       "amountOut": "836244954",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "1550000000000000000000",
+    "lens": {
+     "totalIn": "1550000000000000000000",
+     "totalOut": "1566240517",
+     "poolIn": "695091386961504796570",
+     "poolOut": "702371181",
+     "poolOnlyIn": "1550000000000000000000",
+     "poolOnlyOut": "1549961302",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "854908613038495203430",
+       "amountOut": "863869336",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "1600000000000000000000",
+    "lens": {
+     "totalIn": "1600000000000000000000",
+     "totalOut": "1616319118",
+     "poolIn": "717525555853525673346",
+     "poolOut": "724840617",
+     "poolOnlyIn": "1600000000000000000000",
+     "poolOnlyOut": "1598988465",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "882474444146474326654",
+       "amountOut": "891478501",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "1650000000000000000000",
+    "lens": {
+     "totalIn": "1650000000000000000000",
+     "totalOut": "1666370142",
+     "poolIn": "739959724745546550122",
+     "poolOut": "747297680",
+     "poolOnlyIn": "1650000000000000000000",
+     "poolOnlyOut": "1647956121",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "910040275254453449878",
+       "amountOut": "919072462",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "1700000000000000000000",
+    "lens": {
+     "totalIn": "1700000000000000000000",
+     "totalOut": "1716393610",
+     "poolIn": "762393893637567426897",
+     "poolOut": "769742378",
+     "poolOnlyIn": "1700000000000000000000",
+     "poolOnlyOut": "1696864377",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "937606106362432573103",
+       "amountOut": "946651232",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "1750000000000000000000",
+    "lens": {
+     "totalIn": "1750000000000000000000",
+     "totalOut": "1766389547",
+     "poolIn": "784828062529588303673",
+     "poolOut": "792174724",
+     "poolOnlyIn": "1750000000000000000000",
+     "poolOnlyOut": "1745713341",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "965171937470411696327",
+       "amountOut": "974214823",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "1800000000000000000000",
+    "lens": {
+     "totalIn": "1800000000000000000000",
+     "totalOut": "1816357975",
+     "poolIn": "807262231421609180449",
+     "poolOut": "814594727",
+     "poolOnlyIn": "1800000000000000000000",
+     "poolOnlyOut": "1794503120",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "992737768578390819551",
+       "amountOut": "1001763248",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "1850000000000000000000",
+    "lens": {
+     "totalIn": "1850000000000000000000",
+     "totalOut": "1866298916",
+     "poolIn": "829696400313630057225",
+     "poolOut": "837002397",
+     "poolOnlyIn": "1850000000000000000000",
+     "poolOnlyOut": "1843233824",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1020303599686369942775",
+       "amountOut": "1029296519",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "1900000000000000000000",
+    "lens": {
+     "totalIn": "1900000000000000000000",
+     "totalOut": "1916212393",
+     "poolIn": "852130569205650934001",
+     "poolOut": "859397745",
+     "poolOnlyIn": "1900000000000000000000",
+     "poolOnlyOut": "1891905558",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1047869430794349065999",
+       "amountOut": "1056814648",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "1950000000000000000000",
+    "lens": {
+     "totalIn": "1950000000000000000000",
+     "totalOut": "1966098429",
+     "poolIn": "874564738097671810777",
+     "poolOut": "881780780",
+     "poolOnlyIn": "1950000000000000000000",
+     "poolOnlyOut": "1940518429",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1075435261902328189223",
+       "amountOut": "1084317649",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "2000000000000000000000",
+    "lens": {
+     "totalIn": "2000000000000000000000",
+     "totalOut": "2015957045",
+     "poolIn": "896998906989692687553",
+     "poolOut": "904151512",
+     "poolOnlyIn": "2000000000000000000000",
+     "poolOnlyOut": "1989072545",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1103001093010307312447",
+       "amountOut": "1111805533",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "2050000000000000000000",
+    "lens": {
+     "totalIn": "2050000000000000000000",
+     "totalOut": "2065788267",
+     "poolIn": "919433075881713564328",
+     "poolOut": "926509953",
+     "poolOnlyIn": "2050000000000000000000",
+     "poolOnlyOut": "2037568012",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1130566924118286435672",
+       "amountOut": "1139278314",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "2100000000000000000000",
+    "lens": {
+     "totalIn": "2100000000000000000000",
+     "totalOut": "2115592115",
+     "poolIn": "941867244773734441104",
+     "poolOut": "948856112",
+     "poolOnlyIn": "2100000000000000000000",
+     "poolOnlyOut": "2086004936",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1158132755226265558896",
+       "amountOut": "1166736003",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "2150000000000000000000",
+    "lens": {
+     "totalIn": "2150000000000000000000",
+     "totalOut": "2165368611",
+     "poolIn": "964301413665755317880",
+     "poolOut": "971189998",
+     "poolOnlyIn": "2150000000000000000000",
+     "poolOnlyOut": "2134383423",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1185698586334244682120",
+       "amountOut": "1194178613",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "2200000000000000000000",
+    "lens": {
+     "totalIn": "2200000000000000000000",
+     "totalOut": "2215117779",
+     "poolIn": "986735582557776194656",
+     "poolOut": "993511623",
+     "poolOnlyIn": "2200000000000000000000",
+     "poolOnlyOut": "2182703578",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1213264417442223805344",
+       "amountOut": "1221606156",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "2250000000000000000000",
+    "lens": {
+     "totalIn": "2250000000000000000000",
+     "totalOut": "2264839641",
+     "poolIn": "1009169751449797071432",
+     "poolOut": "1015820996",
+     "poolOnlyIn": "2250000000000000000000",
+     "poolOnlyOut": "2230965508",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1240830248550202928568",
+       "amountOut": "1249018645",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "2300000000000000000000",
+    "lens": {
+     "totalIn": "2300000000000000000000",
+     "totalOut": "2314534221",
+     "poolIn": "1031603920341817948208",
+     "poolOut": "1038118128",
+     "poolOnlyIn": "2300000000000000000000",
+     "poolOnlyOut": "2279169317",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1268396079658182051792",
+       "amountOut": "1276416093",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "2350000000000000000000",
+    "lens": {
+     "totalIn": "2350000000000000000000",
+     "totalOut": "2364201539",
+     "poolIn": "1054038089233838824984",
+     "poolOut": "1060403028",
+     "poolOnlyIn": "2350000000000000000000",
+     "poolOnlyOut": "2327315110",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1295961910766161175016",
+       "amountOut": "1303798511",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "2400000000000000000000",
+    "lens": {
+     "totalIn": "2400000000000000000000",
+     "totalOut": "2413841618",
+     "poolIn": "1076472258125859701759",
+     "poolOut": "1082675706",
+     "poolOnlyIn": "2400000000000000000000",
+     "poolOnlyOut": "2375402992",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1323527741874140298241",
+       "amountOut": "1331165912",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "2450000000000000000000",
+    "lens": {
+     "totalIn": "2450000000000000000000",
+     "totalOut": "2463454481",
+     "poolIn": "1098906427017880578535",
+     "poolOut": "1104936173",
+     "poolOnlyIn": "2450000000000000000000",
+     "poolOnlyOut": "2423433067",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1351093572982119421465",
+       "amountOut": "1358518308",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "2500000000000000000000",
+    "lens": {
+     "totalIn": "2500000000000000000000",
+     "totalOut": "2513040151",
+     "poolIn": "1121340595909901455311",
+     "poolOut": "1127184439",
+     "poolOnlyIn": "2500000000000000000000",
+     "poolOnlyOut": "2471405439",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1378659404090098544689",
+       "amountOut": "1385855712",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "2550000000000000000000",
+    "lens": {
+     "totalIn": "2550000000000000000000",
+     "totalOut": "2562598649",
+     "poolIn": "1143774764801922332087",
+     "poolOut": "1149420513",
+     "poolOnlyIn": "2550000000000000000000",
+     "poolOnlyOut": "2519320213",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1406225235198077667913",
+       "amountOut": "1413178136",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "2600000000000000000000",
+    "lens": {
+     "totalIn": "2600000000000000000000",
+     "totalOut": "2612129998",
+     "poolIn": "1166208933693943208863",
+     "poolOut": "1171644406",
+     "poolOnlyIn": "2600000000000000000000",
+     "poolOnlyOut": "2567177492",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1433791066306056791137",
+       "amountOut": "1440485592",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "2650000000000000000000",
+    "lens": {
+     "totalIn": "2650000000000000000000",
+     "totalOut": "2661634220",
+     "poolIn": "1188643102585964085639",
+     "poolOut": "1193856128",
+     "poolOnlyIn": "2650000000000000000000",
+     "poolOnlyOut": "2614977380",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1461356897414035914361",
+       "amountOut": "1467778092",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "2700000000000000000000",
+    "lens": {
+     "totalIn": "2700000000000000000000",
+     "totalOut": "2711111338",
+     "poolIn": "1211077271477984962415",
+     "poolOut": "1216055688",
+     "poolOnlyIn": "2700000000000000000000",
+     "poolOnlyOut": "2662719979",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1488922728522015037585",
+       "amountOut": "1495055650",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "2750000000000000000000",
+    "lens": {
+     "totalIn": "2750000000000000000000",
+     "totalOut": "2760561373",
+     "poolIn": "1233511440370005839190",
+     "poolOut": "1238243097",
+     "poolOnlyIn": "2750000000000000000000",
+     "poolOnlyOut": "2710405393",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1516488559629994160810",
+       "amountOut": "1522318276",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "2800000000000000000000",
+    "lens": {
+     "totalIn": "2800000000000000000000",
+     "totalOut": "2809984349",
+     "poolIn": "1255945609262026715966",
+     "poolOut": "1260418365",
+     "poolOnlyIn": "2800000000000000000000",
+     "poolOnlyOut": "2758033724",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1544054390737973284034",
+       "amountOut": "1549565984",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "2850000000000000000000",
+    "lens": {
+     "totalIn": "2850000000000000000000",
+     "totalOut": "2859380287",
+     "poolIn": "1278379778154047592742",
+     "poolOut": "1282581501",
+     "poolOnlyIn": "2850000000000000000000",
+     "poolOnlyOut": "2805605075",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1571620221845952407258",
+       "amountOut": "1576798786",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "2900000000000000000000",
+    "lens": {
+     "totalIn": "2900000000000000000000",
+     "totalOut": "2908749208",
+     "poolIn": "1300813946915128391630",
+     "poolOut": "1304732515",
+     "poolOnlyIn": "2900000000000000000000",
+     "poolOnlyOut": "2853119547",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1599186053084871608370",
+       "amountOut": "1604016693",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "2950000000000000000000",
+    "lens": {
+     "totalIn": "2950000000000000000000",
+     "totalOut": "2958084903",
+     "poolIn": "1340156954081939227822",
+     "poolOut": "1343549714",
+     "poolOnlyIn": "2950000000000000000000",
+     "poolOnlyOut": "2900577244",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1609843045918060772178",
+       "amountOut": "1614535189",
+       "status": 0
+      }
+     ]
+    }
+   },
+   {
+    "amount": "3000000000000000000000",
+    "lens": {
+     "totalIn": "3000000000000000000000",
+     "totalOut": "3007363000",
+     "poolIn": "1390156954081939227822",
+     "poolOut": "1392827811",
+     "poolOnlyIn": "3000000000000000000000",
+     "poolOnlyOut": "2947978266",
+     "poolExact": true,
+     "poolOnlyExact": true,
+     "snapTick": 276104,
+     "planCode": 0,
+     "legs": [
+      {
+       "maker": "0xe4B6175C1549A20c57919c0EC776f50907FC61DD",
+       "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+       "amountIn": "1609843045918060772178",
+       "amountOut": "1614535189",
+       "status": 0
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

@@ -101,7 +101,7 @@ class Record:
         """(x, y, fee, capMin, capIn) in gross input, or None when the contracts would skip the maker."""
         zero_in = self.zero[direction]
         i, o = (0, 1) if zero_in else (1, 0)
-        p = strategy["params"]
+        p = strategy  # feeE9, bandBps, driftTicks as strategiesOf gave them
         if abs(self.snap * 2**16 - self.ema) > p["driftTicks"] * 2**16:
             return None
         x, y = int(maker["aqua"][i]), int(maker["aqua"][o])
