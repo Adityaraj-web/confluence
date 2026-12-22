@@ -21,7 +21,7 @@
 4. **Design direction:** a survey map with two living waters. The reasons are in "Design" below.
 
 ## Files
-- `docs/specs/P3-01-home-and-data.md` (this), `docs/design/p3-01-home.html` (the reference; not edited after approval).
+- `docs/specs/P3-01-home-and-data.md` (this), `docs/design/p3-01-home.html` (the reference) and `docs/design/confluence-logo.svg`; neither design file is edited after approval.
 - `web/`: rebuilt. Keep Vite, React, TypeScript strict, Tailwind 4, oxlint, pnpm, `node:test` through tsx. New: a current viem (the pinned 2.21.0 is v1's; the plan names the version and checks `viem/chains` has `unichain`), `@playwright/test`, `@axe-core/playwright`, `@fontsource-variable/libre-caslon-condensed`, `@fontsource-variable/overpass` (both OFL). Remove Geist. **No other runtime dependency**: no three, ogl, gsap, motion, router, chart or component library.
   - `src/river/`: `geometry.ts` (pure), `water.frag.ts` (the shader), `River.tsx` (canvas and loop), `FlatRiver.tsx` (SVG fallback).
   - `src/chain/`: `client.ts`, `reader.ts` (`ChainReader`), `quote.ts` (pure: a Lens result and a quoter result in, a `QuoteView` out), `format.ts` (bigint only), `status.ts` (`LegStatus` code to sentence).
@@ -84,7 +84,9 @@ Addresses, the pool key and the demo swaps are imported from `deployments/unicha
 
 Jade always means maker and silt always means pool. A gain is ink or jade, never green or red. Colour never carries meaning alone: each stream has a label.
 
-**Type.** Map-makers set water names in italic serif and land names upright; so does the page. Libre Caslon Condensed Italic for the wordmark, headings, step numbers and names on the water. Overpass (drawn from road signs) for everything else, with tabular figures. No third face and no monospace. Sentence case.
+**Type.** Map-makers set water names in italic serif and land names upright; so does the page. Libre Caslon Condensed Italic for headings, step numbers and names on the water. Overpass (drawn from road signs) for everything else, with tabular figures. No third face and no monospace. Sentence case.
+
+**Logo.** `docs/design/confluence-logo.svg`: a disc of jade and silt meeting below a point of land, the hero seen from above. It stands alone in the header (52 px, a link to the top named "Confluence" for screen readers) and is the favicon, unchanged. No wordmark: the name is the first word of the intro line and is in the page title.
 
 **Show, don't write.** The river explains; words only label it. No paragraph on the page is longer than two short sentences. Depth lives behind links (docs, contracts, Uniscan).
 
