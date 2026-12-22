@@ -1,0 +1,111 @@
+// The mocked chain for the browser tests: the reader's scripted node (test/fixtures/rpc.ts) behind page.route, on the
+// three endpoints' addresses. It can hold an answer back, fail an endpoint and change under the page. Nothing else
+// leaves the machine.
+import type { Page } from '@playwright/test'
+import { ENDPOINTS } from '../src/chain/constants.ts'
+import { encodeLens, quoterTooBig, type Fill } from '../test/fixtures/lens.ts'
+import { answer, type Seen, type World } from '../test/fixtures/rpc.ts'
+
+export const HEAD = 67_200_000n
+/** What the page shows for a read at HEAD: two blocks behind it. */
+export const READ_AT = '67,199,998'
+export const RECORDED_AT = '67,187,234'
+
+export interface Shape extends Partial<Fill> {
+  /** Makers' part of the fill, in percent. */
+  maker?: number
+  /** What V4Quoter says, when it is not the Lens's total. */
+  quoter?: bigint | 'tooBig'
+}
+export type Shapes = (tokens: number, zeroForOne: boolean) => Shape
+
+const unit = (zeroForOne: boolean) => ({ in: zeroForOne ? 10n ** 6n : 10n ** 18n, out: zeroForOne ? 10n ** 18n : 10n ** 6n })
+
+/** A pool that gives 0.975 per token, 0.965 alone, with the maker filling 55%: unlike the recorded one on purpose. */
+function fill(amount: bigint, zeroForOne: boolean, { maker = 55, quoter, ...over }: Shape): Fill & { quoter: bigint | 'tooBig' } {
+  const u = unit(zeroForOne)
+  const even = (amount * u.out) / u.in
+  const totalOut = (even * 975n) / 1000n
+  const out: Fill = {
+    amount, totalIn: amount, totalOut, legIn: (amount * BigInt(maker)) / 100n, legOut: (totalOut * BigInt(maker)) / 100n,
+    status: 0, poolOnlyIn: amount, poolOnlyOut: (even * 965n) / 1000n, poolExact: true, planCode: 0, ...over,
+  }
+  return { ...out, quoter: quoter ?? out.totalOut }
+}
+
+/** The maker is out with this status: the pool fills everything, at its own figure. */
+export const out = (status: number, amount: bigint): Shape =>
+  ({ status, legIn: 0n, legOut: 0n, totalOut: (((amount * 10n ** 12n) * 965n) / 1000n) })
+
+function world(shapes: Shapes): World {
+  const at = (amount: bigint, zeroForOne: boolean) =>
+    fill(amount, zeroForOne, shapes(Number(amount / unit(zeroForOne).in), zeroForOne))
+  return {
+    lens: (amount, zeroForOne) => encodeLens(at(amount, zeroForOne)),
+    quoter: (amount, zeroForOne) => {
+      const q = at(amount, zeroForOne).quoter
+      return q === 'tooBig' ? { revert: quoterTooBig() } : { out: q }
+    },
+  }
+}
+
+export interface Request extends Seen { url: string }
+
+export class Chain {
+  head = HEAD
+  log: Request[] = []
+  /** Endpoints that answer 502. */
+  down = new Set<string>()
+  /** Endpoints that never answer. */
+  silent = new Set<string>()
+  private shapes: Shapes
+  private held: { match: (r: Request) => boolean; released: Promise<void> }[] = []
+
+  constructor(shapes: Shapes = () => ({})) {
+    this.shapes = shapes
+  }
+
+  change(shapes: Shapes) {
+    this.shapes = shapes
+  }
+
+  /** Holds back the answers to matching calls until the returned function is called. */
+  hold(match: (r: Request) => boolean): () => void {
+    let release!: () => void
+    this.held.push({ match, released: new Promise<void>((done) => { release = done }) })
+    return release
+  }
+
+  /** eth_calls seen: quoter calls, single Lens reads, or ladder chunks. */
+  count(what: 'quote' | 'chunk'): number {
+    return this.log.filter((r) => r.method === 'eth_call' && (what === 'chunk' ? r.amounts.length === 30
+      : r.to === '0xf885781cb68a0be66aa2ac7eda5fe72bde7da907')).length
+  }
+
+  async attach(page: Page) {
+    const endpoints = ENDPOINTS.map((url) => new URL(url).host)
+    await page.route((url) => url.hostname !== 'localhost', async (route) => {
+      const host = new URL(route.request().url()).host
+      const url = ENDPOINTS[endpoints.indexOf(host)]
+      if (!url) return route.abort()
+      if (this.silent.has(url)) return
+      const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }
+      if (this.down.has(url)) return route.fulfill({ status: 502, body: 'down', headers })
+      const { id, method, params } = route.request().postDataJSON()
+      const seen: Seen[] = []
+      const reply = answer(world(this.shapes), this.head, method, params ?? [], seen)
+      const request: Request = { ...seen[0]!, url }
+      this.log.push(request)
+      await Promise.all(this.held.filter((h) => h.match(request)).map((h) => h.released))
+      await route.fulfill({ json: { jsonrpc: '2.0', id, ...reply }, headers })
+    })
+  }
+}
+
+/** Makes the page think its tab is hidden or shown. */
+export const setHidden = (page: Page, hidden: boolean) =>
+  page.evaluate((h) => {
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => h })
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (h ? 'hidden' : 'visible') })
+    document.dispatchEvent(new Event('visibilitychange'))
+  }, hidden)
