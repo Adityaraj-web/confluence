@@ -5,7 +5,7 @@
 // - While the page is visible the amount is read again every 30 s. If that differs from the ladder, both ladders are
 //   read again. A hidden tab reads nothing.
 // - A failed read leaves the numbers in place and marks them.
-import type { ChainReader, LensQuote, QuoterResult } from '../chain/reader.ts'
+import type { ChainReader, LegQuote, LensQuote, QuoterResult, Strategy } from '../chain/reader.ts'
 import { TOKENS } from '../chain/constants.ts'
 import { makerShare, sliderEnd, toView, type QuoteView } from '../chain/quote.ts'
 import { flowFactor } from '../river/geometry.ts'
@@ -19,6 +19,7 @@ const way = (zeroForOne: boolean) => `${zeroForOne}` as Way
 export interface Rung { amount: bigint; lens: LensQuote }
 export interface Recorded {
   block: bigint
+  strategies: Strategy[]
   quotes: { [w in Way]: Rung & { quoter: QuoterResult } }
   ladders: { [w in Way]: Rung[] }
 }
@@ -49,6 +50,8 @@ export interface Shown {
   share: number
   flow: number
   sliderEnd: { [w in Way]: bigint }
+  /** For the gauge: the block's opening tick, the maker's limits and its leg of this quote. */
+  maker: { snapTick: number; strategy: Strategy; leg: LegQuote | null }
 }
 
 /** The Lens's plan ran out of gas inside the call (PlanSkip.GAS): a failed read. */
@@ -74,6 +77,8 @@ export function createLiveStore(reader: ChainReader, record: Recorded, start: { 
   let failed = false
   let landed = false
   let endpoint: string | null = null
+  /** As last read; the record's until then, and after the last maker leaves. */
+  let strategies = record.strategies
   let shape = { share: 0, flow: 1 }
 
   /** Numbers the latest request; an answer with an older number is dropped. */
@@ -92,7 +97,10 @@ export function createLiveStore(reader: ChainReader, record: Recorded, start: { 
       const unit = 10n ** BigInt(TOKENS[zeroForOne ? 0 : 1].decimals - 2)
       shape = { share, flow: flowFactor(Number(amount / unit) / 100) }
     }
-    return { view, block: answer.block, live: answer.live, failed, landed, endpoint, sliderEnd: end, ...shape }
+    const leg = view.kind === 'normal' || view.kind === 'poolDry' ? lens.legs.find((l) => l.status === 0)! : null
+    const strategy = strategies.find((s) => s.strategyHash === leg?.strategyHash) ?? strategies[0]!
+    const maker = { snapTick: lens.snapTick, strategy, leg }
+    return { view, block: answer.block, live: answer.live, failed, landed, endpoint, sliderEnd: end, maker, ...shape }
   }
 
   let shown = derive()
@@ -151,6 +159,7 @@ export function createLiveStore(reader: ChainReader, record: Recorded, start: { 
       const q = await reader.quote(amount, zeroForOne)
       if (mine !== request) return
       endpoint = q.url
+      if (q.strategies.length) strategies = q.strategies
       failed = unreadable(q.lens)
       landed ||= !failed
       show({ amount, zeroForOne, lens: q.lens, quoter: q.quoter, block: q.block, live: true, own: true })

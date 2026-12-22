@@ -47,6 +47,7 @@ export function useQuote() {
     enter,
     flip,
     tidy,
+    maker: shown.maker,
     source: {
       kind: shown.failed ? (shown.landed ? ('failed' as const) : ('neverLive' as const))
         : shown.live ? ('live' as const) : ('recorded' as const),

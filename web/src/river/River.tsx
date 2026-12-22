@@ -21,6 +21,8 @@ interface Props {
   /** Reduced motion or "Pause the water": one still frame per change. */
   still: boolean
   onStats?: (stats: RiverStats) => void
+  /** Each new layout, for what else stands on the river: the scene's plates and the gauge. */
+  onLayout: (geo: Geometry) => void
 }
 
 const UNIFORMS = ['uRes', 'uDpr', 'uTop', 'uTime', 'uShare', 'uY0', 'uSea', 'uP', 'uN', 'uTrib', 'uPtr', 'uCalm', 'uIsle'] as const
@@ -53,7 +55,7 @@ const gpuName = (gl: WebGLRenderingContext): string => {
   return String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER))
 }
 
-export default function River({ share, flow, still, onStats }: Props) {
+export default function River({ share, flow, still, onStats, onLayout }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const [geo, setGeo] = useState<Geometry | null>(null)
   const [flat, setFlat] = useState(false)
@@ -98,7 +100,8 @@ export default function River({ share, flow, still, onStats }: Props) {
   useEffect(() => {
     geometry.current = geo
     redraw.current()
-  }, [geo])
+    if (geo) onLayout(geo)
+  }, [geo, onLayout])
 
   useEffect(() => {
     const cv = canvas.current!

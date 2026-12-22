@@ -13,7 +13,7 @@ const at = (r: Rect) => ({ left: r.left, top: r.top, width: r.width, height: r.h
 
 createRoot(document.getElementById('root')!).render(
   <>
-    <River share={share} flow={flow} still />
+    <River share={share} flow={flow} still onLayout={() => {}} />
     <main style={{ height: boxes.height }}>
       <section className="hero" data-river="" style={at(boxes.hero)} />
       <div className="hero"><div className="run" style={{ position: 'absolute', ...at(boxes.run) }} /></div>

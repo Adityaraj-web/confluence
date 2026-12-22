@@ -35,7 +35,8 @@ describe('test_P301_guardEdges', () => {
   it('shows a price in the guard’s orientation', () => {
     const band = bandAt(TICK, BAND)
     assert.equal(priceAt(band, 0), 9782n)
-    assert.equal(priceAt(band, BAND), 9977n)
+    // reference/venues.py at this tick: the centre is 9782.387…, +2% is 9978.034…, −2% is 9586.739….
+    assert.equal(priceAt(band, BAND), 9978n)
     assert.equal(priceAt(band, -BAND), 9587n)
   })
 
