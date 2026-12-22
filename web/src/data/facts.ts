@@ -2,6 +2,6 @@
 export interface Fact { count: number; source: string; evidence: string }
 
 export const FACTS: Record<'contractTests' | 'attackScenarios', Fact> = {
-  contractTests: { count: 0, source: '', evidence: '' },
-  attackScenarios: { count: 0, source: '', evidence: '' },
+  contractTests: { count: 393, source: 'docs/PROGRESS.md', evidence: '393 passed' },
+  attackScenarios: { count: 15, source: 'CLAUDE.md', evidence: 'A01-A15' },
 }

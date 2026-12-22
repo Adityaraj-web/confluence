@@ -2,16 +2,16 @@
  "390": {
   "boxes": {
    "width": 390,
-   "height": 6784,
+   "height": 6761,
    "hero": {
     "left": 0,
     "top": 72,
     "width": 390,
-    "height": 1243.96875
+    "height": 1220.71875
    },
    "run": {
     "left": 20,
-    "top": 725.96875,
+    "top": 702.71875,
     "width": 350,
     "height": 590
    },
@@ -21,7 +21,7 @@
      "wide": false,
      "box": {
       "left": 20,
-      "top": 1445.96875,
+      "top": 1422.71875,
       "width": 350,
       "height": 527.25
      }
@@ -30,7 +30,7 @@
      "kind": "scene",
      "box": {
       "left": 20,
-      "top": 2397.21875,
+      "top": 2373.96875,
       "width": 350,
       "height": 1500
      }
@@ -40,7 +40,7 @@
      "wide": true,
      "box": {
       "left": 20,
-      "top": 4097.21875,
+      "top": 4073.96875,
       "width": 350,
       "height": 326.6875
      }
@@ -50,7 +50,7 @@
      "wide": false,
      "box": {
       "left": 20,
-      "top": 4967.90625,
+      "top": 4944.65625,
       "width": 350,
       "height": 1127.6875
      }
@@ -58,84 +58,84 @@
    ],
    "footer": {
     "left": 0,
-    "top": 6159.59375,
+    "top": 6136.34375,
     "width": 390,
     "height": 624.546875
    }
   },
   "expected": {
    "width": 390,
-   "height": 6784,
+   "height": 6761,
    "small": true,
-   "y0": 1065.96875,
+   "y0": 1042.71875,
    "points": [
     [
-     1065.96875,
+     1042.71875,
      195,
      117
     ],
     [
-     1155.96875,
+     1132.71875,
      218.40000000000003,
      93.60000000000001
     ],
     [
-     1445.96875,
+     1422.71875,
      384,
      20
     ],
     [
-     1973.21875,
+     1949.96875,
      384,
      20
     ],
     [
-     2162.21875,
+     2138.96875,
      384,
      20
     ],
     [
-     2377.21875,
+     2353.96875,
      195,
      83.85
     ],
     [
-     3917.21875,
+     3893.96875,
      195,
      83.85
     ],
     [
-     4097.21875,
+     4073.96875,
      384,
      20
     ],
     [
-     4423.90625,
+     4400.65625,
      384,
      20
     ],
     [
-     4967.90625,
+     4944.65625,
      384,
      20
     ],
     [
-     6095.59375,
+     6072.34375,
      384,
      20
     ],
     [
-     6346.9578125,
+     6323.7078125,
      195,
      241.8
     ],
     [
-     7184,
+     7161,
      195,
      351
     ]
    ],
-   "sea": 6421.9034375,
+   "sea": 6398.6534375,
    "trib": [
     241.8,
     241.8,
@@ -143,10 +143,10 @@
     300
    ],
    "island": {
-    "a": 2652.21875,
-    "b": 3777.21875,
+    "a": 2628.96875,
+    "b": 3753.96875,
     "g": 29.25,
-    "top": 2397.21875,
+    "top": 2373.96875,
     "height": 1500
    }
   },
@@ -250,366 +250,359 @@
     "height": 26
    },
    {
-    "what": "Design reference: worked out from the po",
+    "what": "Recorded at block 67,182,749 on 22 Decem",
     "left": 20,
     "top": 658.21875,
-    "width": 338,
+    "width": 311,
     "height": 19
    },
    {
-    "what": "Design reference: worked out from the po",
+    "what": "Recorded at block 67,182,749 on 22 Decem",
     "left": 20,
     "top": 681.46875,
-    "width": 349,
-    "height": 19
-   },
-   {
-    "what": "Design reference: worked out from the po",
-    "left": 20,
-    "top": 704.71875,
-    "width": 228,
+    "width": 187,
     "height": 19
    },
    {
     "what": "It has already run on mainnet",
     "left": 20,
-    "top": 1439.96875,
+    "top": 1416.71875,
     "width": 209.28125,
     "height": 52
    },
    {
     "what": "It has already run on mainnet",
     "left": 20,
-    "top": 1479.96875,
+    "top": 1456.71875,
     "width": 237.28125,
     "height": 52
    },
    {
     "what": "1,000 mUSDC in, on Unichain, 21 December",
     "left": 20,
-    "top": 1549.96875,
+    "top": 1526.71875,
     "width": 291,
     "height": 26
    },
    {
     "what": "1,000 mUSDC in, on Unichain, 21 December",
     "left": 20,
-    "top": 1580.96875,
+    "top": 1557.71875,
     "width": 152,
     "height": 26
    },
    {
     "what": "The pool alone, from the same state",
     "left": 20,
-    "top": 1653.96875,
+    "top": 1630.71875,
     "width": 269,
     "height": 22
    },
    {
     "what": "984.934194542570551127",
     "left": 20,
-    "top": 1677.3125,
+    "top": 1654.0625,
     "width": 288.890625,
     "height": 29
    },
    {
     "what": "What the swap delivered, in mMUMB",
     "left": 20,
-    "top": 1729.15625,
+    "top": 1705.90625,
     "width": 277,
     "height": 22
    },
    {
     "what": "991.549859869719173233",
     "left": 20,
-    "top": 1752.5,
+    "top": 1729.25,
     "width": 289.890625,
     "height": 29
    },
    {
     "what": "More for the trader",
     "left": 20,
-    "top": 1823.34375,
+    "top": 1800.09375,
     "width": 145,
     "height": 22
    },
    {
     "what": "00",
     "left": 20,
-    "top": 1846.6875,
+    "top": 1823.4375,
     "width": 27.09375,
     "height": 29
    },
    {
     "what": "6.615665327148622106",
     "left": 47.09375,
-    "top": 1846.6875,
+    "top": 1823.4375,
     "width": 262.796875,
     "height": 29
    },
    {
     "what": "See it on Uniscan",
     "left": 20,
-    "top": 1910.53125,
+    "top": 1887.28125,
     "width": 135,
     "height": 22
    },
    {
     "what": "See the exact-output swap",
     "left": 20,
-    "top": 1948.875,
+    "top": 1925.625,
     "width": 208,
     "height": 22
    },
    {
     "what": "Follow the 1,000",
     "left": 20,
-    "top": 2101.21875,
+    "top": 2077.96875,
     "width": 255.328125,
     "height": 52
    },
    {
     "what": "The maker sets the limits",
     "left": 20,
-    "top": 4091.21875,
+    "top": 4067.96875,
     "width": 163.6875,
     "height": 52
    },
    {
     "what": "The maker sets the limits",
     "left": 20,
-    "top": 4131.21875,
+    "top": 4107.96875,
     "width": 202.8125,
     "height": 52
    },
    {
     "what": "No fill more than 2% from the price the ",
     "left": 20,
-    "top": 4201.21875,
+    "top": 4177.96875,
     "width": 267,
     "height": 26
    },
    {
     "what": "No fill more than 2% from the price the ",
     "left": 20,
-    "top": 4232.21875,
+    "top": 4208.96875,
     "width": 233,
     "height": 26
    },
    {
     "what": "Your quote is 0.84% away: the maker fill",
     "left": 20,
-    "top": 4294.21875,
+    "top": 4270.96875,
     "width": 305,
     "height": 27
    },
    {
     "what": "Your quote is 0.84% away: the maker fill",
     "left": 20,
-    "top": 4328.3125,
+    "top": 4305.0625,
     "width": 130,
     "height": 27
    },
    {
     "what": "Drag the marker to try a price. In mMUMB",
     "left": 20,
-    "top": 4379.40625,
+    "top": 4356.15625,
     "width": 282,
     "height": 19
    },
    {
     "what": "Drag the marker to try a price. In mMUMB",
     "left": 20,
-    "top": 4402.65625,
+    "top": 4379.40625,
     "width": 81,
     "height": 19
    },
    {
     "what": "What has been checked, and what hasn’t",
     "left": 20,
-    "top": 4961.90625,
+    "top": 4938.65625,
     "width": 226.765625,
     "height": 52
    },
    {
     "what": "What has been checked, and what hasn’t",
     "left": 20,
-    "top": 5001.90625,
+    "top": 4978.65625,
     "width": 195.25,
     "height": 52
    },
    {
     "what": "What has been checked, and what hasn’t",
     "left": 20,
-    "top": 5041.90625,
+    "top": 5018.65625,
     "width": 180.734375,
     "height": 52
    },
    {
     "what": "Checked",
     "left": 20,
-    "top": 5129.90625,
+    "top": 5106.65625,
     "width": 80,
     "height": 26
    },
    {
     "what": "393 contract tests",
     "left": 20,
-    "top": 5178.90625,
+    "top": 5155.65625,
     "width": 139,
     "height": 22
    },
    {
     "what": "15 attack scenarios",
     "left": 20,
-    "top": 5224.546875,
+    "top": 5201.296875,
     "width": 146,
     "height": 22
    },
    {
     "what": "Both live swaps match their quotes exact",
     "left": 20,
-    "top": 5270.1875,
+    "top": 5246.9375,
     "width": 265,
     "height": 22
    },
    {
     "what": "Both live swaps match their quotes exact",
     "left": 20,
-    "top": 5294.828125,
+    "top": 5271.578125,
     "width": 54,
     "height": 22
    },
    {
     "what": "No owner, no admin key",
     "left": 20,
-    "top": 5340.46875,
+    "top": 5317.21875,
     "width": 179,
     "height": 22
    },
    {
     "what": "Not covered",
     "left": 20,
-    "top": 5401.109375,
+    "top": 5377.859375,
     "width": 111,
     "height": 26
    },
    {
     "what": "No outside audit",
     "left": 20,
-    "top": 5450.109375,
+    "top": 5426.859375,
     "width": 124,
     "height": 22
    },
    {
     "what": "Test tokens with no value",
     "left": 20,
-    "top": 5495.75,
+    "top": 5472.5,
     "width": 189,
     "height": 22
    },
    {
     "what": "No fee-on-transfer tokens",
     "left": 20,
-    "top": 5541.390625,
+    "top": 5518.140625,
     "width": 197,
     "height": 22
    },
    {
     "what": "A rival can push a small maker out for a",
     "left": 20,
-    "top": 5587.03125,
+    "top": 5563.78125,
     "width": 297,
     "height": 22
    },
    {
     "what": "A rival can push a small maker out for a",
     "left": 20,
-    "top": 5611.671875,
+    "top": 5588.421875,
     "width": 41,
     "height": 22
    },
    {
     "what": "Hook",
     "left": 20,
-    "top": 5713.3125,
+    "top": 5690.0625,
     "width": 38,
     "height": 20
    },
    {
     "what": "0xb2921D8c278033538c5Bda5ED366e73C1de140",
     "left": 20,
-    "top": 5742.109375,
+    "top": 5718.859375,
     "width": 303,
     "height": 19
    },
    {
     "what": "0xb2921D8c278033538c5Bda5ED366e73C1de140",
     "left": 20,
-    "top": 5765.359375,
+    "top": 5742.109375,
     "width": 70,
     "height": 19
    },
    {
     "what": "Read the code",
     "left": 20,
-    "top": 5792.609375,
+    "top": 5769.359375,
     "width": 104,
     "height": 20
    },
    {
     "what": "Quote lens",
     "left": 20,
-    "top": 5846.40625,
+    "top": 5823.15625,
     "width": 80,
     "height": 20
    },
    {
     "what": "0x8083b46Dd7F0ec0083A7464d5155A1f2582E34",
     "left": 20,
-    "top": 5875.203125,
+    "top": 5851.953125,
     "width": 298,
     "height": 19
    },
    {
     "what": "0x8083b46Dd7F0ec0083A7464d5155A1f2582E34",
     "left": 20,
-    "top": 5898.453125,
+    "top": 5875.203125,
     "width": 72,
     "height": 19
    },
    {
     "what": "Read the code",
     "left": 20,
-    "top": 5925.703125,
+    "top": 5902.453125,
     "width": 104,
     "height": 20
    },
    {
     "what": "Maker’s guard",
     "left": 20,
-    "top": 5979.5,
+    "top": 5956.25,
     "width": 105,
     "height": 20
    },
    {
     "what": "0x417C6F66bAE642106d81926D22320F07CAd41F",
     "left": 20,
-    "top": 6008.296875,
+    "top": 5985.046875,
     "width": 304,
     "height": 19
    },
    {
     "what": "0x417C6F66bAE642106d81926D22320F07CAd41F",
     "left": 20,
-    "top": 6031.546875,
+    "top": 6008.296875,
     "width": 72,
     "height": 19
    },
    {
     "what": "Read the code",
     "left": 20,
-    "top": 6058.796875,
+    "top": 6035.546875,
     "width": 104,
     "height": 20
    },
@@ -880,17 +873,17 @@
     "height": 26
    },
    {
-    "what": "Design reference: worked out from the po",
+    "what": "Recorded at block 67,182,749 on 22 Decem",
     "left": 41,
     "top": 665.9375,
-    "width": 458,
+    "width": 459,
     "height": 19
    },
    {
-    "what": "Design reference: worked out from the po",
+    "what": "Recorded at block 67,182,749 on 22 Decem",
     "left": 41,
     "top": 689.1875,
-    "width": 461,
+    "width": 39,
     "height": 19
    },
    {
@@ -1180,7 +1173,7 @@
    },
    "run": {
     "left": 51.1875,
-    "top": 750.8125,
+    "top": 727.5625,
     "width": 921.625,
     "height": 0
    },
@@ -1421,24 +1414,17 @@
     "height": 26
    },
    {
-    "what": "Design reference: worked out from the po",
+    "what": "Recorded at block 67,182,749 on 22 Decem",
     "left": 51.1875,
     "top": 683.0625,
-    "width": 430,
+    "width": 387,
     "height": 19
    },
    {
-    "what": "Design reference: worked out from the po",
+    "what": "Recorded at block 67,182,749 on 22 Decem",
     "left": 51.1875,
     "top": 706.3125,
-    "width": 426,
-    "height": 19
-   },
-   {
-    "what": "Design reference: worked out from the po",
-    "left": 51.1875,
-    "top": 729.5625,
-    "width": 59,
+    "width": 111,
     "height": 19
    },
    {
@@ -2060,17 +2046,17 @@
     "height": 26
    },
    {
-    "what": "Design reference: worked out from the po",
+    "what": "Recorded at block 67,182,749 on 22 Decem",
     "left": 72,
     "top": 712.375,
-    "width": 458,
+    "width": 459,
     "height": 19
    },
    {
-    "what": "Design reference: worked out from the po",
+    "what": "Recorded at block 67,182,749 on 22 Decem",
     "left": 72,
     "top": 735.625,
-    "width": 461,
+    "width": 39,
     "height": 19
    },
    {
@@ -2622,17 +2608,17 @@
     "height": 26
    },
    {
-    "what": "Design reference: worked out from the po",
+    "what": "Recorded at block 67,182,749 on 22 Decem",
     "left": 88,
     "top": 750.4375,
-    "width": 458,
+    "width": 459,
     "height": 19
    },
    {
-    "what": "Design reference: worked out from the po",
+    "what": "Recorded at block 67,182,749 on 22 Decem",
     "left": 88,
     "top": 773.6875,
-    "width": 461,
+    "width": 39,
     "height": 19
    },
    {
