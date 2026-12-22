@@ -688,3 +688,25 @@ One entry per decision. Status is Decided, Open or Superseded. Open items must b
 - **Options:** (1) apply for the routing allowlist now; (2) submit only to the public registry github.com/Uniswap/hooklist (names and describes the hook in Uniswap's interfaces, does not change routing); (3) defer both until a pool with real tokens exists.
 - **Decision (Adityaraj, Dec 21): option 2.** Why: the registry names the hook in Uniswap's interfaces without changing routing, so no trader is routed through an unaudited hook; routing can be revisited once a pool with real tokens exists. No routing allowlist application for now.
 - **The submission is Adityaraj's, outside this PR, and does not block the merge.** Its issue text must say that CONFLUENCE is an **unaudited prototype**, link `docs/THREATS.md`, and state that the only pool holds **test tokens with no value**. The registry's required fields were not read for this entry.
+
+## D-62 P3-01: where the build differs from the reference (Dec 22, 2026)
+
+`docs/design/p3-01-home.html` is not edited. The build differs from it here:
+
+- **Phones (8 px).** At 820 px and narrower the source line under the quote has 8 px more space below it. Without it, a maker stream at 100% with the widest river (3,000) covers that line by 7 px at 390 and 16 px at 820 (measured on our page; no overlap at 90%). The reference has the same overlap. `web/e2e/geometry.spec.ts` checks the built page at 390, 820, 1024, 1440 and 1920 px at maker shares 0, 55 and 100%; `web/test/geometry.test.ts` keeps the reference's text only for the sections below the hero, which the page does not have yet. Adityaraj, Dec 22.
+- **The gauge's marker.** The reference computes the gross fill price, so its marker reads 0.84% away from the centre. The guard checks the price net of the maker's fee (D-15), so the build does too and its marker reads 0.54% away (built at C3).
+- **The source line.** The reference's sentence is a prototype's note. The site says where its numbers come from instead.
+- **Cut, not rounded.** The maker's label reads 534.42 where the reference shows 534.43.
+
+## D-63 P3-01: the live check's one tolerance (Dec 22, 2026)
+
+- **Rule (Adityaraj).** `reference/test_live_quote.py` checks the maker's input on a ladder step to 1e-9 relative. The 1,000 quote stays exact to the wei in both directions, and total, maker output and pool alone stay exact on every step.
+- **The figure.** V2-01's acceptance line, `docs/specs/V2-01-splitmath.md:29`: "relative error < 1e-9 against V2-00 vectors".
+- **The case.** Reverse, 2,900 mMUMB, block 67187234: maker input 1599186052953931530482 wei computed, 1599186053084871608370 from the Lens, 8.2e-11 apart. Total, maker output and pool alone are equal.
+- **Cause (checked).** The pool's price starts at tick 276104 and this swap passes tick 276420, the edge of v4's bitmap word. `PoolVenue` starts a new segment there (step-exact, D-30), with reserves floored again at that price; `venues.pool_segments` keeps one segment up to the position's end (276900). Solving with the range split at 276420 gives the Lens's figure to the wei. The other steps that reach past the edge have the maker at its cap, so the split does not move its input.
+- **So** the difference is in the check's segments, not in `SplitMath`, whose integer results match `reference/waterfill.py` (D-29), nor in the contracts. Teaching the check the word edge would make this step exact too; `reference/venues.py` is unchanged by P3-01.
+
+## D-64 P3-01: one endpoint per read (Dec 22, 2026)
+
+- **Rule (Adityaraj).** Each read uses one endpoint for all its calls, at that endpoint's own head minus 2, and moves to the next endpoint if any of them fails. This replaces the spec's viem `fallback` transport.
+- **Why.** The endpoints' heads differ by a block. `fallback` picks an endpoint per call, so it could ask one for a block number another gave before it has that block.

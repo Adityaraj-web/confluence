@@ -1,7 +1,7 @@
 """Independent check of web/src/data/recorded.json (P3-01).
 
 From the chain state stored in the record, the reference model reproduces what the deployed Lens and V4Quoter
-answered at that block, to the wei, applying every cap the contracts apply: drift, the band at the start and at
+answered at that block, to the wei (one figure on the ladder to 1e-9, see below), applying every cap the contracts apply: drift, the band at the start and at
 both ends, the maker's wallet and allowance, the PoolManager's balance of the input token, the guard's smallest
 fill and MIN_LEG_BPS. Ports MakerVenue.caps (D-34) here; venues.py and waterfill.py are used unchanged.
 
@@ -199,7 +199,14 @@ class LiveQuoteTest(unittest.TestCase):
                 if int(lens["totalIn"]) != int(rung["amount"]) or not lens["poolExact"]:
                     continue
                 with self.subTest(direction=direction, amount=rung["amount"]):
-                    self.assertEqual(self.r.quote(direction, int(rung["amount"])), lens_figures(lens))
+                    total, leg_in, leg_out, pool_only = self.r.quote(direction, int(rung["amount"]))
+                    want_total, want_in, want_out, want_pool_only = lens_figures(lens)
+                    self.assertEqual((total, leg_out, pool_only), (want_total, want_out, want_pool_only))
+                    # On ladder steps only, the maker's input is checked to 1e-9 relative (D-63): the figure V2-01
+                    # uses for SplitMath against the V2-00 vectors (docs/specs/V2-01-splitmath.md:29). It is needed
+                    # at reverse 2,900: PoolVenue starts a new segment at the bitmap word edge (D-30) and
+                    # venues.pool_segments does not.
+                    self.assertLessEqual(abs(leg_in - want_in) * 10**9, want_in)
 
     def test_P301_the_pool_manager_cap_binds_in_reverse(self):
         top = self.r.raw["ladders"]["oneForZero"][-1]
