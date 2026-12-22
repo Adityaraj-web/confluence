@@ -470,3 +470,19 @@ Entry format:
   - **For any later deploy:** make remappings independent of the checkout path, or verification is partial again (remappings are not part of what P201/P202 hash, D-56).
   - **Hooklist submission** (Adityaraj), and revisiting routing once a pool with real tokens exists.
 - **Open issues:** none. Not recorded anywhere: Uniscan's match type for the other four contracts (the hook and both tokens are exact on Uniscan; P2-02 has only "verified" for the four).
+
+## 2026-12-22 · P3-01 · Adityaraj · Done, C3 approved (not merged)
+- **What shipped:** `web/` is a new read-only page on the live Unichain contracts: the quote and the two waters, the 21 December swap, "Follow the 1,000", the guard gauge, the two lists, and no wallet. The v1 app left the branch (tag `v1-hackathon`). `web.yml` runs unit, types, lint, build and mocked e2e with no secret. D-58 to D-70.
+- **C1 frame rate, the hero reading** (Adityaraj's laptop, AMD Radeon integrated graphics, power state as it was, not noted): pixel ratio 1.25 (settled), median frame 16.7 ms, 56.2 frames a second drawn. The gate is 55.
+- **C2 reading** (same laptop): live at block 67191101 from publicnode, 58.1 frames a second drawn, pixel ratio 1.25 settled.
+- **Scroll readings, before D-70** (same laptop, about 1520x730 CSS px; median 16.7 ms everywhere): hero 50.0 drawn at ratio 1.25; record 52.1 at 1.25; scene split 54.5 after falling to 1; scene end 54.5 after falling to 0.75.
+- **Loop fixed (D-70):** the cap skipped jittered refreshes, shown in simulation, not measured on the laptop. New readings are Adityaraj's to take.
+- **Reading after D-70** (`7beeffa`, same laptop, AMD Radeon integrated, at "Follow the 1,000"): 60.0 frames a second drawn, median 16.6 ms, pixel ratio 1 (settled, one step down from 1.25). C3 approved.
+- **Not yet taken:** Lighthouse on the preview. It is Adityaraj's.
+- **Found at C3:** the geometry test's model of the water was narrower than the shader draws it, so it passed while letters were in the water, in the reference too; the C1 clearance "up to 100%" was wrong below 1024 px. Clearance is now measured on screen (D-67).
+- **Mutations, each restored, each caught:** at C2, five (among them `gainBps` in the dry case and the two streams' shares swapped); at C3, the gross price in the gauge, the two plates swapped, and limits rounded instead of cut. The last passed at first, so `guardEdges` got a second tick.
+- **Spec-reviewer (run on 5478061):** one blocking bug, fixed: a typed decimal amount (`1000.5`) crashed the page. Also fixed: a gauge trial said "the maker fills it" with the maker out, a failed second read marked a fresh quote as failed, `wet()` could pass with nothing drawn, and a test mnemonic in `budget.ts`.
+- **C3 review:** D-67 approved, the quote's plain ground at 820 px and narrower included (the spec's line 108 does not list it). Adityaraj then changed the reference's shader for the seam, the foam and the island (D-69).
+- **Easing:** the "about 400 ms" is tested on the formula (`easeFactor`), not on screen: software WebGL draws too few frames to time it.
+- **Open:** the reference file does not carry D-67's layout changes.
+- **For P3-02:** `web/src/chain/reader.ts` reads at one block per call; a swap needs the gas limit of D-55, which the page does not compute. `history.json` is a committed file: run `pnpm --dir web history` after any new hook event.

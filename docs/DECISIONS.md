@@ -688,3 +688,96 @@ One entry per decision. Status is Decided, Open or Superseded. Open items must b
 - **Options:** (1) apply for the routing allowlist now; (2) submit only to the public registry github.com/Uniswap/hooklist (names and describes the hook in Uniswap's interfaces, does not change routing); (3) defer both until a pool with real tokens exists.
 - **Decision (Adityaraj, Dec 21): option 2.** Why: the registry names the hook in Uniswap's interfaces without changing routing, so no trader is routed through an unaudited hook; routing can be revisited once a pool with real tokens exists. No routing allowlist application for now.
 - **The submission is Adityaraj's, outside this PR, and does not block the merge.** Its issue text must say that CONFLUENCE is an **unaudited prototype**, link `docs/THREATS.md`, and state that the only pool holds **test tokens with no value**. The registry's required fields were not read for this entry.
+
+## D-58 P3-01: log history comes from the explorer's index, checked against receipts, as a committed file (Dec 22, 2026)
+
+The free endpoint allows 10 blocks per `eth_getLogs`, and the hook has emitted 7 events in its life. `web/scripts/history.ts` lists them from Blockscout's address logs (keyless), checks each against its transaction receipt from an RPC, and writes `web/src/data/history.json`. The site never calls the explorer. P3-03 chooses the indexer.
+
+## D-59 P3-01: the browser reads public Unichain endpoints with no key (Dec 22, 2026)
+
+publicnode, drpc and mainnet.unichain.org, in the order the plan measured (publicnode fastest; the official one slowest for the ladder, and publicnode serves no old state). Widest `eth_getLogs` range each accepted for the hook on Dec 22, for P3-03: mainnet.unichain.org 1,000 blocks, publicnode 9,999 (recent blocks only), drpc 100. No Alchemy URL reaches the bundle; `web/scripts/budget.ts` fails the build if one does. How they are tried: D-64.
+
+## D-60 P3-01: the v1 web app leaves `main` (Dec 22, 2026)
+
+It is kept at tag `v1-hackathon`. `web/` is rebuilt in place: same Vercel project, same root directory. Its 22 unit and 10 live tests are retired with it. `scripts/` is not touched, so the web has its own ABI generator (`web/scripts/abis.ts`): the one in `scripts/` now reads the v2 hook and would break the v1 demo.
+
+## D-61 P3-01: the design is a survey map with two living waters (Dec 22, 2026)
+
+`docs/design/p3-01-home.html` is the approved look. The reasons are in the spec, "Design".
+
+## D-62 P3-01: where the build differs from the reference (Dec 22, 2026)
+
+`docs/design/p3-01-home.html` is not edited. The build differs from it here:
+
+- **Phones (8 px).** At 820 px and narrower the source line under the quote has 8 px more space below it. Without it, a maker stream at 100% with the widest river (3,000) covers that line by 7 px at 390 and 16 px at 820 (measured on our page; no overlap at 90%). The reference has the same overlap. `web/e2e/geometry.spec.ts` checks the built page at 390, 820, 1024, 1440 and 1920 px at maker shares 0, 55 and 100%; `web/test/geometry.test.ts` keeps the reference's text only for the sections below the hero, which the page does not have yet. Adityaraj, Dec 22.
+- **The gauge's marker.** The reference computes the gross fill price, so its marker reads 0.84% away from the centre. The guard checks the price net of the maker's fee (D-15), so the build does too and its marker reads 0.54% away (built at C3).
+- **The source line.** The reference's sentence is a prototype's note. The site says where its numbers come from instead.
+- **Cut, not rounded.** The maker's label reads 534.42 where the reference shows 534.43.
+
+## D-63 P3-01: the live check's one tolerance (Dec 22, 2026)
+
+- **Rule (Adityaraj).** `reference/test_live_quote.py` checks the maker's input on a ladder step to 1e-9 relative. The 1,000 quote stays exact to the wei in both directions, and total, maker output and pool alone stay exact on every step.
+- **The figure.** V2-01's acceptance line, `docs/specs/V2-01-splitmath.md:29`: "relative error < 1e-9 against V2-00 vectors".
+- **The case.** Reverse, 2,900 mMUMB, block 67187234: maker input 1599186052953931530482 wei computed, 1599186053084871608370 from the Lens, 8.2e-11 apart. Total, maker output and pool alone are equal.
+- **Cause (checked).** The pool's price starts at tick 276104 and this swap passes tick 276420, the edge of v4's bitmap word. `PoolVenue` starts a new segment there (step-exact, D-30), with reserves floored again at that price; `venues.pool_segments` keeps one segment up to the position's end (276900). Solving with the range split at 276420 gives the Lens's figure to the wei. The other steps that reach past the edge have the maker at its cap, so the split does not move its input.
+- **So** the difference is in the check's segments, not in `SplitMath`, whose integer results match `reference/waterfill.py` (D-29), nor in the contracts. Teaching the check the word edge would make this step exact too; `reference/venues.py` is unchanged by P3-01.
+
+## D-64 P3-01: one endpoint per read (Dec 22, 2026)
+
+- **Rule (Adityaraj).** Each read uses one endpoint for all its calls, at that endpoint's own head minus 2, and moves to the next endpoint if any of them fails. This replaces the spec's viem `fallback` transport.
+- **Why.** The endpoints' heads differ by a block. `fallback` picks an endpoint per call, so it could ask one for a block number another gave before it has that block.
+
+## D-65 P3-01: what the 30 s re-read compares (Dec 22, 2026)
+
+- **The spec:** "If the result differs from the ladder, the ladder reloads." It does not say what to compare when the amount is not one of the ladder's steps.
+- **Rule.** On a step, the read is compared with that step (total in and out, pool alone, each leg's status and output). Off a step, the re-read also reads the closest step and compares that. Either way one difference reloads both ladders. A ladder that failed to load is tried again with the next re-read, and does not change the source line: the numbers on screen came from their own read.
+- **Cost.** An amount off the steps costs one more quote every 30 s.
+
+## D-66 P3-01: the footer's credit line is gone, and the offline line before any live read (Dec 22, 2026)
+
+Both are Adityaraj's, at C2.
+
+- **Footer.** The closing headline, the links and the pause button; nothing where the credit line was. Spec section "Page, in order", item 6, says so now. `docs/design/p3-01-home.html` still has the line and is not edited. The README keeps its credit to Ayush Bhowmick.
+- **Source line, offline.** When no live read has landed on the visit: "Unichain didn’t answer. Recorded at block N on DATE. Test tokens, no value." After one has: "Unichain didn’t answer. Showing block N."
+
+## D-67 P3-01: text clear of the water is measured on screen, and the build moves text where the reference has it wet (Dec 22, 2026)
+
+**What was wrong.** The geometry test modelled the water as the river's half width each side of its centre. The shader measures across the river's course, so on a slant the water is wider along a line of the page by `sqrt(1 + slope^2)`, plus up to 18 px of ragged bank. The model passed while letters were in the water, in the reference and in the build alike. The clearance reported at C1 for maker shares up to 100% was wrong below 1024 px, and D-62's "8 px" line is superseded by this entry.
+
+**The check now.** `web/e2e/geometry.spec.ts` renders the page and requires no water within 4 px of any letter and none inside any field or button: 14 widths from 360 to 1920 px over the whole page, with the maker filling its usual share, out, and filling everything at 3,000; and at the five spec widths, the hero in every state that changes its height. The model-based check and the unit test's check of the reference's text boxes are removed. The control points and stream widths are still tested against the reference. It reads letters and controls, not the empty part of a text column.
+
+**What the build does** (CSS only; shader, geometry and reference untouched):
+- 821 to 1599 px: 64 px more space above "It has already run on mainnet". The reference's silt bank crosses its first letter there.
+- 821 to 1365 px: 80 px more above "What has been checked". The reference's water meets it up to about 1180 px.
+- 821 to 1180 px: the contract table stacks, as the reference's does on phones. The reference's last "Read the code" sits on the water at 821 to 900 px and breaks into three lines.
+- 820 px and narrower: the quote stands on its own ground (`--land`, soft edge), as the scene's captions do. The streams there lie nearly flat and widen with the maker's share; at 820 px and a 100% share they covered the whole form, and no spacing clears it. This adds one item to the spec's list of text that may sit over water. Approved by Adityaraj (Dec 22, 2026).
+
+## D-68 P3-01: the other choices made at C3 (Dec 22, 2026)
+
+- **Gauge from the last known maker.** The limits come from `strategiesOf` of the last live read, the record's until then. If the last maker unregisters, the gauge keeps the last limits and the verdict says the maker is out.
+- **No verdict** for a quote with no split (too big, or the Lens and quoter disagreeing) until the marker is dragged.
+- **A trial while the maker is out** for drift, funds or a fill that would fail says the maker is out, inside the limit too; the reference says the maker fills it. Out only for the price, the limit is what decides.
+- **Trial and scene.** A trial past a limit removes the maker's water; the quote is not written. While the scene is on screen the river eases to the 21 December split (approved with the plan).
+- **The staff stays in the window:** its centre is at least 133 px from the left edge. The reference hangs it up to 25 px off at 821 to 970 px, clipping the marker.
+- **The gauge's range input** is placed in percent of the staff, so it follows the drawing on phones, and a drag on it does not scroll the page.
+- **Footer contrast:** the sea's colour lies under the canvas at the foot of the page, so a contrast checker, which cannot read a canvas, measures the footer's text against it. The canvas paints over it.
+- **Sizes and contents** are checked inside `pnpm build` (`scripts/budget.ts`), so Vercel enforces them too. The keys it looks for are read from `.env.example`.
+- **Drawing is capped at 60 frames a second** (the reference draws on every refresh), and `?debug&dpr=1.5`, `1` or `0.75` locks the pixel ratio. Both approved with the plan.
+
+## D-69 P3-01: a new fragment shader for the seam, the foam and the island (Dec 22, 2026)
+
+**Decision.** Adityaraj changed the shader in the reference file (commit 97fdd31), and `web/src/river/water.frag.ts` copies it byte for byte. The foam line fades in over 170 px below the meeting point and is gone around the island; the seam and the island's inner edge take a noise wobble in place of the straight cut. The outer banks and the river's geometry are unchanged.
+
+**Why.** The straight seam and the island's edge looked drawn with a ruler.
+
+## D-70 P3-01: the river's loop: the cap tolerates jitter, and a step-down must earn its place (Dec 22, 2026)
+
+**What was wrong.** On Adityaraj's laptop the pixel ratio fell to 0.75 while scrolling and gained nothing. Fed through the old loop, simulated timestamps with ±1 ms jitter showed the 60 cap skipping refreshes that came more than 1 ms early: at 59.94 Hz, 54.7 frames a second drawn with even jitter and 45.2 with jitter swinging between its ends, which also stepped down in 7 of 20 ten-minute runs. The skipped refresh was then timed as a slow frame.
+
+**Decision** (amends the spec's line on the pixel ratio; Adityaraj's three rules):
+- A refresh up to a quarter frame (4.2 ms) early is drawn.
+- A frame's time is the interval from a drawn refresh to the next one. A refresh the cap skips is in no frame time. So `?debug`'s "Median frame" is the screen's interval on a fast screen (8.3 ms at 120 Hz), and "Drawn" is the river's rate.
+- After a step-down, the next window's mean frame time must be 85% of the old one or less. If not, the old ratio returns and stays for the visit.
+
+**What follows.** A machine that is slow for another reason than pixels now keeps animating, where it stepped to 0.75 and stopped before. Refreshes quantise frame times, so a gain too small to reach the next refresh reads as none: a frame of 28 ms at 1.25 and 18 ms at 1 both take two refreshes, and the ratio goes back though 0.75 would have helped. A slow second that ends just after a step-down reads as a gain.
+
