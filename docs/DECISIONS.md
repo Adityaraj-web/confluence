@@ -716,3 +716,10 @@ One entry per decision. Status is Decided, Open or Superseded. Open items must b
 - **The spec:** "If the result differs from the ladder, the ladder reloads." It does not say what to compare when the amount is not one of the ladder's steps.
 - **Rule.** On a step, the read is compared with that step (total in and out, pool alone, each leg's status and output). Off a step, the re-read also reads the closest step and compares that. Either way one difference reloads both ladders. A ladder that failed to load is tried again with the next re-read, and does not change the source line: the numbers on screen came from their own read.
 - **Cost.** An amount off the steps costs one more quote every 30 s.
+
+## D-66 P3-01: the footer's credit line is gone, and the offline line before any live read (Dec 22, 2026)
+
+Both are Adityaraj's, at C2.
+
+- **Footer.** The closing headline, the links and the pause button; nothing where the credit line was. Spec section "Page, in order", item 6, says so now. `docs/design/p3-01-home.html` still has the line and is not edited. The README keeps its credit to Ayush Bhowmick.
+- **Source line, offline.** When no live read has landed on the visit: "Unichain didn’t answer. Recorded at block N on DATE. Test tokens, no value." After one has: "Unichain didn’t answer. Showing block N."

@@ -41,6 +41,8 @@ export interface Shown {
   live: boolean
   /** The last read failed: these are the numbers from before. */
   failed: boolean
+  /** A live read has answered at least once on this visit. */
+  landed: boolean
   /** The endpoint that answered last. */
   endpoint: string | null
   /** The river's last shape: a quote with no split leaves it as it was. */
@@ -70,6 +72,7 @@ export function createLiveStore(reader: ChainReader, record: Recorded, start: { 
   const exact = record.quotes[way(start.zeroForOne)]
   let answer: Answer = { ...exact, zeroForOne: start.zeroForOne, block: record.block, live: false, own: true }
   let failed = false
+  let landed = false
   let endpoint: string | null = null
   let shape = { share: 0, flow: 1 }
 
@@ -89,7 +92,7 @@ export function createLiveStore(reader: ChainReader, record: Recorded, start: { 
       const unit = 10n ** BigInt(TOKENS[zeroForOne ? 0 : 1].decimals - 2)
       shape = { share, flow: flowFactor(Number(amount / unit) / 100) }
     }
-    return { view, block: answer.block, live: answer.live, failed, endpoint, sliderEnd: end, ...shape }
+    return { view, block: answer.block, live: answer.live, failed, landed, endpoint, sliderEnd: end, ...shape }
   }
 
   let shown = derive()
@@ -118,6 +121,7 @@ export function createLiveStore(reader: ChainReader, record: Recorded, start: { 
     loading = true
     try {
       const [forth, back] = await Promise.all([reader.ladder(true), reader.ladder(false)])
+      landed = true
       ladders.true = { block: forth.block, live: true, rungs: forth.rungs }
       ladders.false = { block: back.block, live: true, rungs: back.rungs }
       // A step shown from the old ladder takes the new one's number; a quote of its own is newer than both.
@@ -148,6 +152,7 @@ export function createLiveStore(reader: ChainReader, record: Recorded, start: { 
       if (mine !== request) return
       endpoint = q.url
       failed = unreadable(q.lens)
+      landed ||= !failed
       show({ amount, zeroForOne, lens: q.lens, quoter: q.quoter, block: q.block, live: true, own: true })
       publish()
       const ladder = ladders[way(zeroForOne)]

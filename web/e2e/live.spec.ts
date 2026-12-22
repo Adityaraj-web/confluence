@@ -10,7 +10,8 @@ const amount = (page: Page) => page.locator('#amt')
 const slider = (page: Page) => page.locator('#rng')
 
 const LIVE = `Read from the contract on Unichain at block ${READ_AT}. Test tokens, no value.`
-const FAILED = `Unichain didn’t answer. Showing block ${RECORDED_AT}. Test tokens, no value.`
+/** No live read has landed: the numbers on screen are the record's. */
+const FAILED = `Unichain didn’t answer. Recorded at block ${RECORDED_AT} on 22 December 2026. Test tokens, no value.`
 
 async function open(page: Page, chain: Chain, path = '/') {
   await chain.attach(page)
@@ -168,6 +169,7 @@ test('test_P301_fallback: with every endpoint down the last numbers stay and the
   await open(page, chain)
   await expect(source(page)).toHaveText(FAILED)
   await expect(total(page)).toHaveText('970.0274')
+  await expect(page.locator('body')).not.toContainText('—')
   await expect(gain(page)).toContainText('6.39 more')
   // The recorded ladder still answers the slider.
   await slider(page).fill('2000')
@@ -237,4 +239,14 @@ test('test_P301_hiddenTabDoesNotPoll: an answer that lands after the tab is hidd
   await expect(page.locator('#tj b')).toHaveText('390.00')
   await page.waitForTimeout(300)
   expect(chain.count('chunk')).toBe(4)
+})
+
+test('test_P301_fallback: once a live read has landed, a failure names the block on screen', async ({ page }) => {
+  const chain = new Chain()
+  await open(page, chain)
+  await expect(source(page)).toHaveText(LIVE)
+  await expect.poll(() => chain.count('chunk')).toBe(4)
+  for (const url of ENDPOINTS) chain.down.add(url)
+  await amount(page).fill('1111')
+  await expect(source(page)).toHaveText(`Unichain didn’t answer. Showing block ${READ_AT}. Test tokens, no value.`)
 })

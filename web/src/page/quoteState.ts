@@ -48,7 +48,8 @@ export function useQuote() {
     flip,
     tidy,
     source: {
-      kind: shown.failed ? ('failed' as const) : shown.live ? ('live' as const) : ('recorded' as const),
+      kind: shown.failed ? (shown.landed ? ('failed' as const) : ('neverLive' as const))
+        : shown.live ? ('live' as const) : ('recorded' as const),
       block: shown.block,
       timestamp: recorded.timestamp,
       endpoint: shown.endpoint,

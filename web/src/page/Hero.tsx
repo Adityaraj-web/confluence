@@ -15,7 +15,8 @@ function sourceLine({ kind, block, timestamp }: Quote['source']): string {
   const at = block.toLocaleString('en-US')
   if (kind === 'failed') return `Unichain didn’t answer. Showing block ${at}.`
   if (kind === 'live') return `Read from the contract on Unichain at block ${at}.`
-  return `Recorded at block ${at} on ${day(timestamp)}.`
+  const recorded = `Recorded at block ${at} on ${day(timestamp)}.`
+  return kind === 'neverLive' ? `Unichain didn’t answer. ${recorded}` : recorded
 }
 
 export default function Hero({ quote }: { quote: Quote }) {
