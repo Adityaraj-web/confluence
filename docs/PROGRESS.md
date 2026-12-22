@@ -472,10 +472,12 @@ Entry format:
 - **Open issues:** none. Not recorded anywhere: Uniscan's match type for the other four contracts (the hook and both tokens are exact on Uniscan; P2-02 has only "verified" for the four).
 
 ## 2026-12-22 · P3-01 · Adityaraj · Done, C3 reviewed (not merged)
-- **What shipped:** `web/` is a new read-only page on the live Unichain contracts: the quote and the two waters, the 21 December swap, "Follow the 1,000", the guard gauge, the two lists, and no wallet. The v1 app left the branch (tag `v1-hackathon`). `web.yml` runs unit, types, lint, build and mocked e2e with no secret. D-58 to D-69.
+- **What shipped:** `web/` is a new read-only page on the live Unichain contracts: the quote and the two waters, the 21 December swap, "Follow the 1,000", the guard gauge, the two lists, and no wallet. The v1 app left the branch (tag `v1-hackathon`). `web.yml` runs unit, types, lint, build and mocked e2e with no secret. D-58 to D-70.
 - **C1 frame rate, the hero reading** (Adityaraj's laptop, AMD Radeon integrated graphics, power state as it was, not noted): pixel ratio 1.25 (settled), median frame 16.7 ms, 56.2 frames a second drawn. The gate is 55.
 - **C2 reading** (same laptop): live at block 67191101 from publicnode, 58.1 frames a second drawn, pixel ratio 1.25 settled.
-- **Not yet taken:** the frame-rate reading while scrolling, and Lighthouse on the preview. Both are Adityaraj's.
+- **Scroll readings, before D-70** (same laptop, about 1520x730 CSS px; median 16.7 ms everywhere): hero 50.0 drawn at ratio 1.25; record 52.1 at 1.25; scene split 54.5 after falling to 1; scene end 54.5 after falling to 0.75.
+- **Loop fixed (D-70):** the cap skipped jittered refreshes, shown in simulation, not measured on the laptop. New readings are Adityaraj's to take.
+- **Not yet taken:** the readings after D-70, and Lighthouse on the preview. Both are Adityaraj's.
 - **Found at C3:** the geometry test's model of the water was narrower than the shader draws it, so it passed while letters were in the water, in the reference too; the C1 clearance "up to 100%" was wrong below 1024 px. Clearance is now measured on screen (D-67).
 - **Mutations, each restored, each caught:** at C2, five (among them `gainBps` in the dry case and the two streams' shares swapped); at C3, the gross price in the gauge, the two plates swapped, and limits rounded instead of cut. The last passed at first, so `guardEdges` got a second tick.
 - **Spec-reviewer (run on 5478061):** one blocking bug, fixed: a typed decimal amount (`1000.5`) crashed the page. Also fixed: a gauge trial said "the maker fills it" with the maker out, a failed second read marked a fresh quote as failed, `wet()` could pass with nothing drawn, and a test mnemonic in `budget.ts`.

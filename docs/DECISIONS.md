@@ -769,3 +769,15 @@ Both are Adityaraj's, at C2.
 **Decision.** Adityaraj changed the shader in the reference file (commit 97fdd31), and `web/src/river/water.frag.ts` copies it byte for byte. The foam line fades in over 170 px below the meeting point and is gone around the island; the seam and the island's inner edge take a noise wobble in place of the straight cut. The outer banks and the river's geometry are unchanged.
 
 **Why.** The straight seam and the island's edge looked drawn with a ruler.
+
+## D-70 P3-01: the river's loop: the cap tolerates jitter, and a step-down must earn its place (Dec 22, 2026)
+
+**What was wrong.** On Adityaraj's laptop the pixel ratio fell to 0.75 while scrolling and gained nothing. Fed through the old loop, simulated timestamps with ±1 ms jitter showed the 60 cap skipping refreshes that came more than 1 ms early: at 59.94 Hz, 54.7 frames a second drawn with even jitter and 45.2 with jitter swinging between its ends, which also stepped down in 7 of 20 ten-minute runs. The skipped refresh was then timed as a slow frame.
+
+**Decision** (amends the spec's line on the pixel ratio; Adityaraj's three rules):
+- A refresh up to a quarter frame (4.2 ms) early is drawn.
+- A frame's time is the interval from a drawn refresh to the next one. A refresh the cap skips is in no frame time. So `?debug`'s "Median frame" is the screen's interval on a fast screen (8.3 ms at 120 Hz), and "Drawn" is the river's rate.
+- After a step-down, the next window's mean frame time must be 85% of the old one or less. If not, the old ratio returns and stays for the visit.
+
+**What follows.** A machine that is slow for another reason than pixels now keeps animating, where it stepped to 0.75 and stopped before. Refreshes quantise frame times, so a gain too small to reach the next refresh reads as none: a frame of 28 ms at 1.25 and 18 ms at 1 both take two refreshes, and the ratio goes back though 0.75 would have helped. A slow second that ends just after a step-down reads as a gain.
+

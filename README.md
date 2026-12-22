@@ -246,7 +246,7 @@ pnpm --dir scripts run test:int                          # 12 live tests; needs 
 pnpm --dir scripts run typecheck
 
 # web
-pnpm --dir web test                                      # 61 unit tests, no chain
+pnpm --dir web test                                      # 77 unit tests, no chain
 pnpm --dir web e2e                                       # 58 browser tests, every RPC answer mocked
 pnpm --dir web run test:live                             # 2 read-only checks against Unichain
 python3 -m unittest reference/test_live_quote.py         # the recorded state against the reference model

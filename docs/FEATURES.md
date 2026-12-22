@@ -67,7 +67,7 @@ Solo build by Adityaraj from Nov 11, 2026. Design: `docs/ARCHITECTURE.md`. Build
 
 | ID | Spec | Depends on | Status | Notes |
 | --- | --- | --- | --- | --- |
-| P3-01 | Home page and live data, read-only | P2-03 | Done, C3 reviewed (not merged) | D-58 to D-69; replaces the v1 web app |
+| P3-01 | Home page and live data, read-only | P2-03 | Done, C3 reviewed (not merged) | D-58 to D-70; replaces the v1 web app |
 | P3-02 | Wallets and swapping | P3-01 | Not started | Map in the P3-01 spec |
 | P3-03 | Indexer, activity and maker pages | P3-02 | Not started | |
 | P3-04 | Traces and simulation | P3-03 | Not started | |
