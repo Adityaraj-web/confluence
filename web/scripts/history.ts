@@ -38,7 +38,7 @@ async function listed(): Promise<Listed[]> {
   return fail('more than 20 pages of logs: history.ts needs another look')
 }
 
-const events = []
+const events: { name: string; block: number; logIndex: number; tx: Hex; args: unknown }[] = []
 for (const entry of await listed()) {
   const receipt = await getTransactionReceipt(client, { hash: entry.transaction_hash })
   const log = receipt.logs.find((l) => l.logIndex === entry.index)

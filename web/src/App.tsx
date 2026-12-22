@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Debug from './page/Debug.tsx'
 import Header from './page/Header.tsx'
 import Hero from './page/Hero.tsx'
+import Record from './page/Record.tsx'
 import { useQuote } from './page/quoteState.ts'
 import Sea from './page/Sea.tsx'
 import { useStill } from './page/still.ts'
@@ -22,7 +23,7 @@ export default function App() {
         <Hero quote={quote} />
         {/* The other sections come next (C3). Until then these hold the reference's heights, so the river's path
             is the one the page will have. */}
-        <section id="record" data-river="left"><div className="right hold-record" /></section>
+        <Record />
         <section id="inside" data-river="scene">
           <h2>Follow the 1,000</h2>
           <div className="scene" id="scene" aria-hidden="true" />

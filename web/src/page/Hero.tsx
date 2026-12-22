@@ -1,3 +1,4 @@
+import { day } from '../chain/day.ts'
 import { cut, trimmed } from '../chain/format.ts'
 import { LADDER_STEP, TOKENS } from '../chain/constants.ts'
 import { gainLine } from '../chain/status.ts'
@@ -6,9 +7,6 @@ import type { Quote } from './quoteState.ts'
 
 const sentence = (parts: ReturnType<typeof gainLine>) =>
   parts.map((p, i) => (typeof p === 'string' ? p : <b key={i}>{p.b}</b>))
-
-const day = (timestamp: number) =>
-  new Date(timestamp * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
 /** Where the numbers on screen come from. */
 function sourceLine({ kind, block, timestamp }: Quote['source']): string {
