@@ -42,22 +42,14 @@ describe('test_P301_pace', () => {
     assert.equal(Math.round(pace.medianMs * 10), 167)
   })
 
-  it('drops to 1, then 0.75, then stops on slow frames', () => {
+  it('drops to 1, then 0.75, then stops on slow frames that each step shortens', () => {
     const pace = new Pace(2)
-    feed(pace, 33)
+    feed(pace, 50)
     assert.deepEqual([pace.ratio, pace.stopped, pace.settled], [1, false, false])
     feed(pace, 33)
     assert.deepEqual([pace.ratio, pace.stopped], [0.75, false])
-    feed(pace, 33)
+    feed(pace, 25)
     assert.deepEqual([pace.ratio, pace.stopped, pace.settled], [0.75, true, true])
-  })
-
-  it('reports the drawn rate beside the median: on a 165 Hz screen the two differ', () => {
-    // A 60 cap on 165 Hz draws every third refresh three times in four, every second the fourth.
-    const pace = new Pace(2)
-    for (let i = 0; i < 60; i++) pace.sample(i % 4 === 3 ? 2000 / 165 : 3000 / 165)
-    assert.equal(Math.round(pace.medianMs * 10), 182)
-    assert.equal(Math.round(pace.drawnPerSecond), 60)
   })
 
   it('does not count a gap (a hidden tab) as a frame', () => {
@@ -79,6 +71,94 @@ describe('test_P301_pace', () => {
     assert.equal(lockedRatio('?dpr=1'), undefined)
     assert.equal(lockedRatio('?debug&dpr=9'), undefined)
     assert.equal(lockedRatio('?debug'), undefined)
+  })
+})
+
+/** A screen at `hz` whose timestamps are off by `jitter(i)` ms, refreshing for `seconds`. */
+function screen(pace: Pace, hz: number, seconds: number, jitter: (i: number) => number = () => 0) {
+  let drawnOn = 0
+  let skipped = 0
+  for (let i = 0; i < Math.round(hz * seconds); i++) {
+    if (pace.tick(1000 + (i * 1000) / hz + jitter(i)).draw) drawnOn++
+    else skipped++
+  }
+  return { fps: drawnOn / seconds, skipped }
+}
+
+/** A machine whose frame costs `cost(ratio)` ms: the refresh after a drawn one waits for it. */
+function machine(cost: (ratio: number) => number, seconds: number) {
+  const pace = new Pace(1.25)
+  const ratios = [pace.ratio]
+  const refresh = 1000 / 60
+  for (let now = 1000; now < 1000 + seconds * 1000 && !pace.stopped;) {
+    const { draw } = pace.tick(now)
+    if (pace.ratio !== ratios.at(-1)) ratios.push(pace.ratio)
+    now += draw ? Math.ceil(cost(pace.ratio) / refresh) * refresh : refresh
+  }
+  return { pace, ratios }
+}
+
+/** ±1 ms three ways, the same on every run. */
+function jitters(): [string, (i: number) => number][] {
+  const random = (seed: number) => {
+    const values: number[] = []
+    const next = () => (seed = (seed * 48271) % 2147483647) / 2147483647
+    return (i: number) => (values[i] ??= next() * 2 - 1)
+  }
+  const even = random(1)
+  const ends = random(7919)
+  return [['even', even], ['the extremes', (i) => Math.sign(ends(i))], ['alternating', (i) => (i % 2 ? -1 : 1)]]
+}
+
+describe('test_P301_paceJitter: the cap never skips a frame for arriving a little early', () => {
+  for (const hz of [59.94, 60]) {
+    for (const [name, jitter] of jitters()) {
+      it(`${hz} Hz, ±1 ms ${name}: every refresh is drawn and the ratio stays`, () => {
+        const pace = new Pace(1.25)
+        assert.equal(screen(pace, hz, 600, jitter).skipped, 0)
+        assert.deepEqual([pace.ratio, pace.stopped], [1.25, false])
+      })
+    }
+  }
+
+  for (const hz of [120, 144, 165, 240]) {
+    it(`${hz} Hz, ±1 ms: close to 60 frames a second`, () => {
+      for (const [name, jitter] of jitters()) {
+        const { fps } = screen(new Pace(1.25), hz, 60, jitter)
+        assert.ok(fps >= 59 && fps <= 61, `${name}: ${fps}`)
+      }
+    })
+  }
+})
+
+describe('test_P301_paceSkipped: a refresh the cap skips is never counted as a slow frame', () => {
+  for (const hz of [75, 90, 144, 165]) {
+    it(`${hz} Hz: the frame time is the screen’s, the drawn rate 60`, () => {
+      const pace = new Pace(1.25)
+      screen(pace, hz, 30)
+      assert.ok(Math.abs(pace.medianMs - 1000 / hz) < 0.01, `median ${pace.medianMs}`)
+      assert.ok(Math.abs(pace.meanMs - 1000 / hz) < 0.01, `mean ${pace.meanMs}`)
+      assert.ok(Math.abs(pace.drawnPerSecond - 60) < 1.5, `drawn ${pace.drawnPerSecond}`)
+    })
+  }
+
+  it('a refresh that waits for a draw is counted: a slow machine is still seen on a 60 Hz screen', () => {
+    const { ratios } = machine((ratio) => 24 * (ratio / 1.25) ** 2, 30)
+    assert.deepEqual(ratios, [1.25, 1])
+  })
+})
+
+describe('test_P301_paceEarns: a step-down stays only if it shortens the frame', () => {
+  it('goes back and stays when the lower ratio gains nothing', () => {
+    const { pace, ratios } = machine(() => 30, 120)
+    assert.deepEqual(ratios, [1.25, 1, 1.25])
+    assert.deepEqual([pace.ratio, pace.settled, pace.stopped], [1.25, true, false])
+  })
+
+  it('goes on down while each step gains, and stops if the last is still slow', () => {
+    const { pace, ratios } = machine((ratio) => 60 * (ratio / 1.25) ** 2, 120)
+    assert.deepEqual(ratios, [1.25, 1, 0.75])
+    assert.equal(pace.stopped, true)
   })
 })
 

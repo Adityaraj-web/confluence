@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import FlatRiver from './FlatRiver.tsx'
 import { controlPoints, labels, layout, MAX_POINTS, type Geometry } from './geometry.ts'
 import { measure } from './measure.ts'
-import { capFrame, easeFactor, lockedRatio, Pace } from './pace.ts'
+import { easeFactor, lockedRatio, Pace } from './pace.ts'
 import { WATER_FRAG } from './water.frag.ts'
 
 const PAD = 160
@@ -118,7 +118,7 @@ export default function River({ share, flow, still, onStats, onLayout }: Props) 
     const view = { share: target.current.share, flow: target.current.flow }
     const pointer: [number, number, number] = [0, 0, 0]
     const aim: [number, number, number] = [0, 0, 0]
-    const loop = { clock: CLOCK, dirty: true, due: 0, last: 0, lost: false }
+    const loop = { clock: CLOCK, dirty: true, last: 0, lost: false }
 
     const report = () => target.current.onStats?.({
       medianMs: pace.medianMs, drawnPerSecond: pace.drawnPerSecond, ratio: pace.ratio, settled: pace.settled, locked: pace.locked, gpu, webgl: true,
@@ -166,15 +166,15 @@ export default function River({ share, flow, still, onStats, onLayout }: Props) 
       const quiet = target.current.still || pace.stopped
       if (quiet) {
         loop.last = 0
+        pace.rest()
         if (!loop.dirty) return
         view.share = target.current.share
         view.flow = target.current.flow
       } else {
-        const slot = capFrame(now, loop.due)
-        loop.due = slot.next
-        if (!slot.draw) return
+        const tick = pace.tick(now)
+        if (tick.judged) report()
+        if (!tick.draw) return
         const dt = loop.last ? Math.min(0.05, (now - loop.last) / 1000) : 0
-        if (loop.last && pace.sample(now - loop.last)) report()
         loop.last = now
         loop.clock += dt
         const k = easeFactor(dt)
@@ -194,7 +194,7 @@ export default function River({ share, flow, still, onStats, onLayout }: Props) 
       aim[1] = e.clientY + scrollY
       aim[2] = 1
     }
-    const onVisibility = () => { loop.last = 0; loop.due = 0; invalidate() }
+    const onVisibility = () => { loop.last = 0; pace.rest(); invalidate() }
     const onLost = (e: Event) => { e.preventDefault(); loop.lost = true; setFlat(true) }
     const onRestored = () => { program.uniforms = setup(gl); loop.lost = !program.uniforms; setFlat(loop.lost); invalidate() }
 
