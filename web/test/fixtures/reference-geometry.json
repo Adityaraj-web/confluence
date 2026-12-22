@@ -1,0 +1,2920 @@
+{
+ "390": {
+  "boxes": {
+   "width": 390,
+   "height": 6784,
+   "hero": {
+    "left": 0,
+    "top": 72,
+    "width": 390,
+    "height": 1243.96875
+   },
+   "run": {
+    "left": 20,
+    "top": 725.96875,
+    "width": 350,
+    "height": 590
+   },
+   "sections": [
+    {
+     "kind": "left",
+     "wide": false,
+     "box": {
+      "left": 20,
+      "top": 1445.96875,
+      "width": 350,
+      "height": 527.25
+     }
+    },
+    {
+     "kind": "scene",
+     "box": {
+      "left": 20,
+      "top": 2397.21875,
+      "width": 350,
+      "height": 1500
+     }
+    },
+    {
+     "kind": "left",
+     "wide": true,
+     "box": {
+      "left": 20,
+      "top": 4097.21875,
+      "width": 350,
+      "height": 326.6875
+     }
+    },
+    {
+     "kind": "right",
+     "wide": false,
+     "box": {
+      "left": 20,
+      "top": 4967.90625,
+      "width": 350,
+      "height": 1127.6875
+     }
+    }
+   ],
+   "footer": {
+    "left": 0,
+    "top": 6159.59375,
+    "width": 390,
+    "height": 624.546875
+   }
+  },
+  "expected": {
+   "width": 390,
+   "height": 6784,
+   "small": true,
+   "y0": 1065.96875,
+   "points": [
+    [
+     1065.96875,
+     195,
+     117
+    ],
+    [
+     1155.96875,
+     218.40000000000003,
+     93.60000000000001
+    ],
+    [
+     1445.96875,
+     384,
+     20
+    ],
+    [
+     1973.21875,
+     384,
+     20
+    ],
+    [
+     2162.21875,
+     384,
+     20
+    ],
+    [
+     2377.21875,
+     195,
+     83.85
+    ],
+    [
+     3917.21875,
+     195,
+     83.85
+    ],
+    [
+     4097.21875,
+     384,
+     20
+    ],
+    [
+     4423.90625,
+     384,
+     20
+    ],
+    [
+     4967.90625,
+     384,
+     20
+    ],
+    [
+     6095.59375,
+     384,
+     20
+    ],
+    [
+     6346.9578125,
+     195,
+     241.8
+    ],
+    [
+     7184,
+     195,
+     351
+    ]
+   ],
+   "sea": 6421.9034375,
+   "trib": [
+    241.8,
+    241.8,
+    1.9,
+    300
+   ],
+   "island": {
+    "a": 2652.21875,
+    "b": 3777.21875,
+    "g": 29.25,
+    "top": 2397.21875,
+    "height": 1500
+   }
+  },
+  "text": [
+   {
+    "what": "GitHub",
+    "left": 92,
+    "top": 35.59375,
+    "width": 50,
+    "height": 20
+   },
+   {
+    "what": "One swap, fed by two waters",
+    "left": 20,
+    "top": 90,
+    "width": 322.578125,
+    "height": 78
+   },
+   {
+    "what": "One swap, fed by two waters",
+    "left": 20,
+    "top": 144.40625,
+    "width": 327.578125,
+    "height": 78
+   },
+   {
+    "what": "Confluence is a Uniswap v4 pool that als",
+    "left": 20,
+    "top": 246.8125,
+    "width": 313,
+    "height": 24
+   },
+   {
+    "what": "Confluence is a Uniswap v4 pool that als",
+    "left": 20,
+    "top": 276.25,
+    "width": 288,
+    "height": 24
+   },
+   {
+    "what": "Confluence is a Uniswap v4 pool that als",
+    "left": 20,
+    "top": 305.6875,
+    "width": 237,
+    "height": 24
+   },
+   {
+    "what": "If you swap",
+    "left": 20,
+    "top": 373.9375,
+    "width": 89,
+    "height": 23
+   },
+   {
+    "what": "mUSDC",
+    "left": 128.796875,
+    "top": 430.828125,
+    "width": 62,
+    "height": 23
+   },
+   {
+    "what": "Reverse direction",
+    "left": 221.796875,
+    "top": 429.515625,
+    "width": 131,
+    "height": 20
+   },
+   {
+    "what": "970.0274",
+    "left": 20,
+    "top": 519.21875,
+    "width": 197.8125,
+    "height": 59
+   },
+   {
+    "what": "mMUMB",
+    "left": 231.8125,
+    "top": 544.21875,
+    "width": 67,
+    "height": 23
+   },
+   {
+    "what": "6.39 more",
+    "left": 20,
+    "top": 583.21875,
+    "width": 93,
+    "height": 26
+   },
+   {
+    "what": "than the pool alone would give: a 0.66% ",
+    "left": 113,
+    "top": 583.21875,
+    "width": 235,
+    "height": 26
+   },
+   {
+    "what": "than the pool alone would give: a 0.66% ",
+    "left": 20,
+    "top": 611.21875,
+    "width": 239,
+    "height": 26
+   },
+   {
+    "what": "Design reference: worked out from the po",
+    "left": 20,
+    "top": 658.21875,
+    "width": 338,
+    "height": 19
+   },
+   {
+    "what": "Design reference: worked out from the po",
+    "left": 20,
+    "top": 681.46875,
+    "width": 349,
+    "height": 19
+   },
+   {
+    "what": "Design reference: worked out from the po",
+    "left": 20,
+    "top": 704.71875,
+    "width": 228,
+    "height": 19
+   },
+   {
+    "what": "It has already run on mainnet",
+    "left": 20,
+    "top": 1439.96875,
+    "width": 209.28125,
+    "height": 52
+   },
+   {
+    "what": "It has already run on mainnet",
+    "left": 20,
+    "top": 1479.96875,
+    "width": 237.28125,
+    "height": 52
+   },
+   {
+    "what": "1,000 mUSDC in, on Unichain, 21 December",
+    "left": 20,
+    "top": 1549.96875,
+    "width": 291,
+    "height": 26
+   },
+   {
+    "what": "1,000 mUSDC in, on Unichain, 21 December",
+    "left": 20,
+    "top": 1580.96875,
+    "width": 152,
+    "height": 26
+   },
+   {
+    "what": "The pool alone, from the same state",
+    "left": 20,
+    "top": 1653.96875,
+    "width": 269,
+    "height": 22
+   },
+   {
+    "what": "984.934194542570551127",
+    "left": 20,
+    "top": 1677.3125,
+    "width": 288.890625,
+    "height": 29
+   },
+   {
+    "what": "What the swap delivered, in mMUMB",
+    "left": 20,
+    "top": 1729.15625,
+    "width": 277,
+    "height": 22
+   },
+   {
+    "what": "991.549859869719173233",
+    "left": 20,
+    "top": 1752.5,
+    "width": 289.890625,
+    "height": 29
+   },
+   {
+    "what": "More for the trader",
+    "left": 20,
+    "top": 1823.34375,
+    "width": 145,
+    "height": 22
+   },
+   {
+    "what": "00",
+    "left": 20,
+    "top": 1846.6875,
+    "width": 27.09375,
+    "height": 29
+   },
+   {
+    "what": "6.615665327148622106",
+    "left": 47.09375,
+    "top": 1846.6875,
+    "width": 262.796875,
+    "height": 29
+   },
+   {
+    "what": "See it on Uniscan",
+    "left": 20,
+    "top": 1910.53125,
+    "width": 135,
+    "height": 22
+   },
+   {
+    "what": "See the exact-output swap",
+    "left": 20,
+    "top": 1948.875,
+    "width": 208,
+    "height": 22
+   },
+   {
+    "what": "Follow the 1,000",
+    "left": 20,
+    "top": 2101.21875,
+    "width": 255.328125,
+    "height": 52
+   },
+   {
+    "what": "The maker sets the limits",
+    "left": 20,
+    "top": 4091.21875,
+    "width": 163.6875,
+    "height": 52
+   },
+   {
+    "what": "The maker sets the limits",
+    "left": 20,
+    "top": 4131.21875,
+    "width": 202.8125,
+    "height": 52
+   },
+   {
+    "what": "No fill more than 2% from the price the ",
+    "left": 20,
+    "top": 4201.21875,
+    "width": 267,
+    "height": 26
+   },
+   {
+    "what": "No fill more than 2% from the price the ",
+    "left": 20,
+    "top": 4232.21875,
+    "width": 233,
+    "height": 26
+   },
+   {
+    "what": "Your quote is 0.84% away: the maker fill",
+    "left": 20,
+    "top": 4294.21875,
+    "width": 305,
+    "height": 27
+   },
+   {
+    "what": "Your quote is 0.84% away: the maker fill",
+    "left": 20,
+    "top": 4328.3125,
+    "width": 130,
+    "height": 27
+   },
+   {
+    "what": "Drag the marker to try a price. In mMUMB",
+    "left": 20,
+    "top": 4379.40625,
+    "width": 282,
+    "height": 19
+   },
+   {
+    "what": "Drag the marker to try a price. In mMUMB",
+    "left": 20,
+    "top": 4402.65625,
+    "width": 81,
+    "height": 19
+   },
+   {
+    "what": "What has been checked, and what hasn’t",
+    "left": 20,
+    "top": 4961.90625,
+    "width": 226.765625,
+    "height": 52
+   },
+   {
+    "what": "What has been checked, and what hasn’t",
+    "left": 20,
+    "top": 5001.90625,
+    "width": 195.25,
+    "height": 52
+   },
+   {
+    "what": "What has been checked, and what hasn’t",
+    "left": 20,
+    "top": 5041.90625,
+    "width": 180.734375,
+    "height": 52
+   },
+   {
+    "what": "Checked",
+    "left": 20,
+    "top": 5129.90625,
+    "width": 80,
+    "height": 26
+   },
+   {
+    "what": "393 contract tests",
+    "left": 20,
+    "top": 5178.90625,
+    "width": 139,
+    "height": 22
+   },
+   {
+    "what": "15 attack scenarios",
+    "left": 20,
+    "top": 5224.546875,
+    "width": 146,
+    "height": 22
+   },
+   {
+    "what": "Both live swaps match their quotes exact",
+    "left": 20,
+    "top": 5270.1875,
+    "width": 265,
+    "height": 22
+   },
+   {
+    "what": "Both live swaps match their quotes exact",
+    "left": 20,
+    "top": 5294.828125,
+    "width": 54,
+    "height": 22
+   },
+   {
+    "what": "No owner, no admin key",
+    "left": 20,
+    "top": 5340.46875,
+    "width": 179,
+    "height": 22
+   },
+   {
+    "what": "Not covered",
+    "left": 20,
+    "top": 5401.109375,
+    "width": 111,
+    "height": 26
+   },
+   {
+    "what": "No outside audit",
+    "left": 20,
+    "top": 5450.109375,
+    "width": 124,
+    "height": 22
+   },
+   {
+    "what": "Test tokens with no value",
+    "left": 20,
+    "top": 5495.75,
+    "width": 189,
+    "height": 22
+   },
+   {
+    "what": "No fee-on-transfer tokens",
+    "left": 20,
+    "top": 5541.390625,
+    "width": 197,
+    "height": 22
+   },
+   {
+    "what": "A rival can push a small maker out for a",
+    "left": 20,
+    "top": 5587.03125,
+    "width": 297,
+    "height": 22
+   },
+   {
+    "what": "A rival can push a small maker out for a",
+    "left": 20,
+    "top": 5611.671875,
+    "width": 41,
+    "height": 22
+   },
+   {
+    "what": "Hook",
+    "left": 20,
+    "top": 5713.3125,
+    "width": 38,
+    "height": 20
+   },
+   {
+    "what": "0xb2921D8c278033538c5Bda5ED366e73C1de140",
+    "left": 20,
+    "top": 5742.109375,
+    "width": 303,
+    "height": 19
+   },
+   {
+    "what": "0xb2921D8c278033538c5Bda5ED366e73C1de140",
+    "left": 20,
+    "top": 5765.359375,
+    "width": 70,
+    "height": 19
+   },
+   {
+    "what": "Read the code",
+    "left": 20,
+    "top": 5792.609375,
+    "width": 104,
+    "height": 20
+   },
+   {
+    "what": "Quote lens",
+    "left": 20,
+    "top": 5846.40625,
+    "width": 80,
+    "height": 20
+   },
+   {
+    "what": "0x8083b46Dd7F0ec0083A7464d5155A1f2582E34",
+    "left": 20,
+    "top": 5875.203125,
+    "width": 298,
+    "height": 19
+   },
+   {
+    "what": "0x8083b46Dd7F0ec0083A7464d5155A1f2582E34",
+    "left": 20,
+    "top": 5898.453125,
+    "width": 72,
+    "height": 19
+   },
+   {
+    "what": "Read the code",
+    "left": 20,
+    "top": 5925.703125,
+    "width": 104,
+    "height": 20
+   },
+   {
+    "what": "Maker’s guard",
+    "left": 20,
+    "top": 5979.5,
+    "width": 105,
+    "height": 20
+   },
+   {
+    "what": "0x417C6F66bAE642106d81926D22320F07CAd41F",
+    "left": 20,
+    "top": 6008.296875,
+    "width": 304,
+    "height": 19
+   },
+   {
+    "what": "0x417C6F66bAE642106d81926D22320F07CAd41F",
+    "left": 20,
+    "top": 6031.546875,
+    "width": 72,
+    "height": 19
+   },
+   {
+    "what": "Read the code",
+    "left": 20,
+    "top": 6058.796875,
+    "width": 104,
+    "height": 20
+   },
+   {
+    "what": "amt",
+    "left": 22,
+    "top": 413.828125,
+    "width": 96.796875,
+    "height": 43.390625
+   },
+   {
+    "what": "flip",
+    "left": 206.796875,
+    "top": 416.015625,
+    "width": 161,
+    "height": 44
+   },
+   {
+    "what": "rng",
+    "left": 20,
+    "top": 468.21875,
+    "width": 350,
+    "height": 44
+   }
+  ]
+ },
+ "820": {
+  "boxes": {
+   "width": 820,
+   "height": 6620,
+   "hero": {
+    "left": 0,
+    "top": 72,
+    "width": 820,
+    "height": 1228.4375
+   },
+   "run": {
+    "left": 41,
+    "top": 710.4375,
+    "width": 738,
+    "height": 590
+   },
+   "sections": [
+    {
+     "kind": "left",
+     "wide": false,
+     "box": {
+      "left": 41,
+      "top": 1430.4375,
+      "width": 738,
+      "height": 441.546875
+     }
+    },
+    {
+     "kind": "scene",
+     "box": {
+      "left": 41,
+      "top": 2300.78125,
+      "width": 738,
+      "height": 1500
+     }
+    },
+    {
+     "kind": "left",
+     "wide": true,
+     "box": {
+      "left": 41,
+      "top": 4004.578125,
+      "width": 738,
+      "height": 200.4375
+     }
+    },
+    {
+     "kind": "right",
+     "wide": false,
+     "box": {
+      "left": 41,
+      "top": 4752.8125,
+      "width": 738,
+      "height": 929.65625
+     }
+    }
+   ],
+   "footer": {
+    "left": 0,
+    "top": 5746.46875,
+    "width": 820,
+    "height": 873.1875
+   }
+  },
+  "expected": {
+   "width": 820,
+   "height": 6620,
+   "small": true,
+   "y0": 1050.4375,
+   "points": [
+    [
+     1050.4375,
+     410,
+     246
+    ],
+    [
+     1140.4375,
+     459.20000000000005,
+     196.8
+    ],
+    [
+     1430.4375,
+     814,
+     20
+    ],
+    [
+     1871.984375,
+     814,
+     20
+    ],
+    [
+     2065.78125,
+     814,
+     20
+    ],
+    [
+     2280.78125,
+     410,
+     176.3
+    ],
+    [
+     3820.78125,
+     410,
+     176.3
+    ],
+    [
+     4004.578125,
+     814,
+     20
+    ],
+    [
+     4205.015625,
+     814,
+     20
+    ],
+    [
+     4752.8125,
+     814,
+     20
+    ],
+    [
+     5682.46875,
+     814,
+     20
+    ],
+    [
+     6008.425,
+     410,
+     508.4
+    ],
+    [
+     7020,
+     410,
+     738
+    ]
+   ],
+   "sea": 6113.2075,
+   "trib": [
+    508.4,
+    508.4,
+    1.9,
+    300
+   ],
+   "island": {
+    "a": 2555.78125,
+    "b": 3680.78125,
+    "g": 61.5,
+    "top": 2300.78125,
+    "height": 1500
+   }
+  },
+  "text": [
+   {
+    "what": "GitHub",
+    "left": 116.671875,
+    "top": 35.59375,
+    "width": 50,
+    "height": 20
+   },
+   {
+    "what": "One swap, fed by two waters",
+    "left": 41,
+    "top": 87,
+    "width": 408.15625,
+    "height": 98
+   },
+   {
+    "what": "One swap, fed by two waters",
+    "left": 41,
+    "top": 155.390625,
+    "width": 413.15625,
+    "height": 98
+   },
+   {
+    "what": "Confluence is a Uniswap v4 pool that als",
+    "left": 41,
+    "top": 274.78125,
+    "width": 496,
+    "height": 24
+   },
+   {
+    "what": "Confluence is a Uniswap v4 pool that als",
+    "left": 41,
+    "top": 304.21875,
+    "width": 346,
+    "height": 24
+   },
+   {
+    "what": "If you swap",
+    "left": 41,
+    "top": 381.65625,
+    "width": 89,
+    "height": 23
+   },
+   {
+    "what": "mUSDC",
+    "left": 149.796875,
+    "top": 438.546875,
+    "width": 62,
+    "height": 23
+   },
+   {
+    "what": "Reverse direction",
+    "left": 242.796875,
+    "top": 437.234375,
+    "width": 131,
+    "height": 20
+   },
+   {
+    "what": "970.0274",
+    "left": 41,
+    "top": 526.9375,
+    "width": 197.8125,
+    "height": 59
+   },
+   {
+    "what": "mMUMB",
+    "left": 252.8125,
+    "top": 551.9375,
+    "width": 67,
+    "height": 23
+   },
+   {
+    "what": "6.39 more",
+    "left": 41,
+    "top": 590.9375,
+    "width": 93,
+    "height": 26
+   },
+   {
+    "what": "than the pool alone would give: a 0.66% ",
+    "left": 134,
+    "top": 590.9375,
+    "width": 362,
+    "height": 26
+   },
+   {
+    "what": "than the pool alone would give: a 0.66% ",
+    "left": 41,
+    "top": 618.9375,
+    "width": 112,
+    "height": 26
+   },
+   {
+    "what": "Design reference: worked out from the po",
+    "left": 41,
+    "top": 665.9375,
+    "width": 458,
+    "height": 19
+   },
+   {
+    "what": "Design reference: worked out from the po",
+    "left": 41,
+    "top": 689.1875,
+    "width": 461,
+    "height": 19
+   },
+   {
+    "what": "It has already run on mainnet",
+    "left": 41,
+    "top": 1424.4375,
+    "width": 467.734375,
+    "height": 53
+   },
+   {
+    "what": "1,000 mUSDC in, on Unichain, 21 December",
+    "left": 41,
+    "top": 1495.4375,
+    "width": 448,
+    "height": 26
+   },
+   {
+    "what": "The pool alone, from the same state",
+    "left": 41,
+    "top": 1568.4375,
+    "width": 269,
+    "height": 22
+   },
+   {
+    "what": "984.934194542570551127",
+    "left": 41,
+    "top": 1591.78125,
+    "width": 371.8125,
+    "height": 37
+   },
+   {
+    "what": "What the swap delivered, in mMUMB",
+    "left": 41,
+    "top": 1651.171875,
+    "width": 277,
+    "height": 22
+   },
+   {
+    "what": "991.549859869719173233",
+    "left": 41,
+    "top": 1674.515625,
+    "width": 371.8125,
+    "height": 37
+   },
+   {
+    "what": "More for the trader",
+    "left": 41,
+    "top": 1752.90625,
+    "width": 145,
+    "height": 22
+   },
+   {
+    "what": "00",
+    "left": 41,
+    "top": 1776.25,
+    "width": 34.8125,
+    "height": 37
+   },
+   {
+    "what": "6.615665327148622106",
+    "left": 75.8125,
+    "top": 1776.25,
+    "width": 337.015625,
+    "height": 37
+   },
+   {
+    "what": "See it on Uniscan",
+    "left": 41,
+    "top": 1847.640625,
+    "width": 135,
+    "height": 22
+   },
+   {
+    "what": "See the exact-output swap",
+    "left": 204,
+    "top": 1847.640625,
+    "width": 208,
+    "height": 22
+   },
+   {
+    "what": "Follow the 1,000",
+    "left": 41,
+    "top": 2003.78125,
+    "width": 260.140625,
+    "height": 53
+   },
+   {
+    "what": "The maker sets the limits",
+    "left": 41,
+    "top": 3998.578125,
+    "width": 389.703125,
+    "height": 53
+   },
+   {
+    "what": "No fill more than 2% from the price the ",
+    "left": 41,
+    "top": 4069.578125,
+    "width": 505,
+    "height": 26
+   },
+   {
+    "what": "Your quote is 0.84% away: the maker fill",
+    "left": 41,
+    "top": 4131.578125,
+    "width": 440,
+    "height": 27
+   },
+   {
+    "what": "Drag the marker to try a price. In mMUMB",
+    "left": 41,
+    "top": 4183.765625,
+    "width": 367,
+    "height": 19
+   },
+   {
+    "what": "What has been checked, and what hasn’t",
+    "left": 41,
+    "top": 4746.8125,
+    "width": 637.3125,
+    "height": 53
+   },
+   {
+    "what": "Checked",
+    "left": 41,
+    "top": 4835.8125,
+    "width": 80,
+    "height": 26
+   },
+   {
+    "what": "393 contract tests",
+    "left": 41,
+    "top": 4884.8125,
+    "width": 139,
+    "height": 22
+   },
+   {
+    "what": "15 attack scenarios",
+    "left": 41,
+    "top": 4930.453125,
+    "width": 146,
+    "height": 22
+   },
+   {
+    "what": "Both live swaps match their quotes exact",
+    "left": 41,
+    "top": 4976.09375,
+    "width": 323,
+    "height": 22
+   },
+   {
+    "what": "No owner, no admin key",
+    "left": 41,
+    "top": 5021.734375,
+    "width": 179,
+    "height": 22
+   },
+   {
+    "what": "Not covered",
+    "left": 41,
+    "top": 5082.375,
+    "width": 111,
+    "height": 26
+   },
+   {
+    "what": "No outside audit",
+    "left": 41,
+    "top": 5131.375,
+    "width": 124,
+    "height": 22
+   },
+   {
+    "what": "Test tokens with no value",
+    "left": 41,
+    "top": 5177.015625,
+    "width": 189,
+    "height": 22
+   },
+   {
+    "what": "No fee-on-transfer tokens",
+    "left": 41,
+    "top": 5222.65625,
+    "width": 197,
+    "height": 22
+   },
+   {
+    "what": "A rival can push a small maker out for a",
+    "left": 41,
+    "top": 5268.296875,
+    "width": 342,
+    "height": 22
+   },
+   {
+    "what": "Hook",
+    "left": 41,
+    "top": 5369.9375,
+    "width": 38,
+    "height": 20
+   },
+   {
+    "what": "0xb2921D8c278033538c5Bda5ED366e73C1de140",
+    "left": 41,
+    "top": 5398.734375,
+    "width": 373,
+    "height": 19
+   },
+   {
+    "what": "Read the code",
+    "left": 41,
+    "top": 5425.984375,
+    "width": 104,
+    "height": 20
+   },
+   {
+    "what": "Quote lens",
+    "left": 41,
+    "top": 5479.78125,
+    "width": 80,
+    "height": 20
+   },
+   {
+    "what": "0x8083b46Dd7F0ec0083A7464d5155A1f2582E34",
+    "left": 41,
+    "top": 5508.578125,
+    "width": 370,
+    "height": 19
+   },
+   {
+    "what": "Read the code",
+    "left": 41,
+    "top": 5535.828125,
+    "width": 104,
+    "height": 20
+   },
+   {
+    "what": "Maker’s guard",
+    "left": 41,
+    "top": 5589.625,
+    "width": 105,
+    "height": 20
+   },
+   {
+    "what": "0x417C6F66bAE642106d81926D22320F07CAd41F",
+    "left": 41,
+    "top": 5618.421875,
+    "width": 376,
+    "height": 19
+   },
+   {
+    "what": "Read the code",
+    "left": 41,
+    "top": 5645.671875,
+    "width": 104,
+    "height": 20
+   },
+   {
+    "what": "amt",
+    "left": 43,
+    "top": 421.546875,
+    "width": 96.796875,
+    "height": 43.390625
+   },
+   {
+    "what": "flip",
+    "left": 227.796875,
+    "top": 423.734375,
+    "width": 161,
+    "height": 44
+   },
+   {
+    "what": "rng",
+    "left": 41,
+    "top": 475.9375,
+    "width": 470,
+    "height": 44
+   }
+  ]
+ },
+ "1024": {
+  "boxes": {
+   "width": 1024,
+   "height": 5896,
+   "hero": {
+    "left": 0,
+    "top": 72,
+    "width": 1024,
+    "height": 780
+   },
+   "run": {
+    "left": 51.1875,
+    "top": 750.8125,
+    "width": 921.625,
+    "height": 0
+   },
+   "sections": [
+    {
+     "kind": "left",
+     "wide": false,
+     "box": {
+      "left": 438.28125,
+      "top": 1020.953125,
+      "width": 534.53125,
+      "height": 518.421875
+     }
+    },
+    {
+     "kind": "scene",
+     "box": {
+      "left": 51.1875,
+      "top": 1907.046875,
+      "width": 921.625,
+      "height": 1750
+     }
+    },
+    {
+     "kind": "left",
+     "wide": true,
+     "box": {
+      "left": 438.28125,
+      "top": 3933.515625,
+      "width": 534.53125,
+      "height": 210.640625
+     }
+    },
+    {
+     "kind": "right",
+     "wide": false,
+     "box": {
+      "left": 51.1875,
+      "top": 4420.625,
+      "width": 534.53125,
+      "height": 722.78125
+     }
+    }
+   ],
+   "footer": {
+    "left": 0,
+    "top": 5327.71875,
+    "width": 1024,
+    "height": 568.3125
+   }
+  },
+  "expected": {
+   "width": 1024,
+   "height": 5896,
+   "small": false,
+   "y0": 462,
+   "points": [
+    [
+     462,
+     783.36,
+     120.832
+    ],
+    [
+     680.4,
+     732.16,
+     120.832
+    ],
+    [
+     1176.4796875,
+     168.96,
+     79.872
+    ],
+    [
+     1414.9537500000001,
+     156.672,
+     79.872
+    ],
+    [
+     1907.046875,
+     368.64,
+     106.496
+    ],
+    [
+     3677.046875,
+     368.64,
+     106.496
+    ],
+    [
+     3996.7078125,
+     168.96,
+     100.352
+    ],
+    [
+     4093.6025,
+     156.672,
+     100.352
+    ],
+    [
+     4610.625,
+     865.28,
+     79.872
+    ],
+    [
+     4991.40625,
+     877.568,
+     79.872
+    ],
+    [
+     5566.41,
+     512,
+     634.88
+    ],
+    [
+     6296,
+     512,
+     921.6
+    ]
+   ],
+   "sea": 5566.41,
+   "trib": [
+    117.76,
+    512,
+    1.7,
+    502
+   ],
+   "island": {
+    "a": 2204.546875,
+    "b": 3517.046875,
+    "g": 51.2,
+    "top": 1907.046875,
+    "height": 1750
+   }
+  },
+  "text": [
+   {
+    "what": "The record",
+    "left": 131.75,
+    "top": 35.59375,
+    "width": 78,
+    "height": 20
+   },
+   {
+    "what": "Inside a swap",
+    "left": 223.75,
+    "top": 35.59375,
+    "width": 96,
+    "height": 20
+   },
+   {
+    "what": "GitHub",
+    "left": 333.75,
+    "top": 35.59375,
+    "width": 50,
+    "height": 20
+   },
+   {
+    "what": "One swap, fed by two waters",
+    "left": 51.1875,
+    "top": 103.078125,
+    "width": 379.984375,
+    "height": 92
+   },
+   {
+    "what": "One swap, fed by two waters",
+    "left": 51.1875,
+    "top": 166.65625,
+    "width": 385.984375,
+    "height": 92
+   },
+   {
+    "what": "Confluence is a Uniswap v4 pool that als",
+    "left": 51.1875,
+    "top": 281.234375,
+    "width": 433,
+    "height": 24
+   },
+   {
+    "what": "Confluence is a Uniswap v4 pool that als",
+    "left": 51.1875,
+    "top": 310.671875,
+    "width": 409,
+    "height": 24
+   },
+   {
+    "what": "If you swap",
+    "left": 51.1875,
+    "top": 385.671875,
+    "width": 89,
+    "height": 23
+   },
+   {
+    "what": "mUSDC",
+    "left": 262.984375,
+    "top": 390.421875,
+    "width": 62,
+    "height": 23
+   },
+   {
+    "what": "Reverse direction",
+    "left": 66.1875,
+    "top": 449.3125,
+    "width": 131,
+    "height": 20
+   },
+   {
+    "what": "970.0274",
+    "left": 51.1875,
+    "top": 536.8125,
+    "width": 233.359375,
+    "height": 67
+   },
+   {
+    "what": "mMUMB",
+    "left": 298.546875,
+    "top": 567.8125,
+    "width": 67,
+    "height": 23
+   },
+   {
+    "what": "6.39 more",
+    "left": 51.1875,
+    "top": 608.0625,
+    "width": 93,
+    "height": 26
+   },
+   {
+    "what": "than the pool alone would give: a 0.66% ",
+    "left": 144.1875,
+    "top": 608.0625,
+    "width": 298,
+    "height": 26
+   },
+   {
+    "what": "than the pool alone would give: a 0.66% ",
+    "left": 51.1875,
+    "top": 636.0625,
+    "width": 176,
+    "height": 26
+   },
+   {
+    "what": "Design reference: worked out from the po",
+    "left": 51.1875,
+    "top": 683.0625,
+    "width": 430,
+    "height": 19
+   },
+   {
+    "what": "Design reference: worked out from the po",
+    "left": 51.1875,
+    "top": 706.3125,
+    "width": 426,
+    "height": 19
+   },
+   {
+    "what": "Design reference: worked out from the po",
+    "left": 51.1875,
+    "top": 729.5625,
+    "width": 59,
+    "height": 19
+   },
+   {
+    "what": "It has already run on mainnet",
+    "left": 438.28125,
+    "top": 1012.953125,
+    "width": 266.40625,
+    "height": 67
+   },
+   {
+    "what": "It has already run on mainnet",
+    "left": 438.28125,
+    "top": 1064.15625,
+    "width": 304.40625,
+    "height": 67
+   },
+   {
+    "what": "1,000 mUSDC in, on Unichain, 21 December",
+    "left": 438.28125,
+    "top": 1147.359375,
+    "width": 448,
+    "height": 26
+   },
+   {
+    "what": "The pool alone, from the same state",
+    "left": 438.28125,
+    "top": 1220.359375,
+    "width": 269,
+    "height": 22
+   },
+   {
+    "what": "984.934194542570551127",
+    "left": 438.28125,
+    "top": 1243.703125,
+    "width": 433.921875,
+    "height": 43
+   },
+   {
+    "what": "What the swap delivered, in mMUMB",
+    "left": 438.28125,
+    "top": 1307.734375,
+    "width": 277,
+    "height": 22
+   },
+   {
+    "what": "991.549859869719173233",
+    "left": 438.28125,
+    "top": 1331.078125,
+    "width": 433.921875,
+    "height": 43
+   },
+   {
+    "what": "More for the trader",
+    "left": 438.28125,
+    "top": 1414.109375,
+    "width": 145,
+    "height": 22
+   },
+   {
+    "what": "00",
+    "left": 438.28125,
+    "top": 1437.453125,
+    "width": 40.640625,
+    "height": 43
+   },
+   {
+    "what": "6.615665327148622106",
+    "left": 478.921875,
+    "top": 1437.453125,
+    "width": 393.28125,
+    "height": 43
+   },
+   {
+    "what": "See it on Uniscan",
+    "left": 438.28125,
+    "top": 1513.484375,
+    "width": 142,
+    "height": 23
+   },
+   {
+    "what": "See the exact-output swap",
+    "left": 608.28125,
+    "top": 1513.484375,
+    "width": 218,
+    "height": 23
+   },
+   {
+    "what": "Follow the 1,000",
+    "left": 585.71875,
+    "top": 1807.84375,
+    "width": 325.171875,
+    "height": 67
+   },
+   {
+    "what": "The maker sets the limits",
+    "left": 438.28125,
+    "top": 3925.515625,
+    "width": 478.640625,
+    "height": 67
+   },
+   {
+    "what": "No fill more than 2% from the price the ",
+    "left": 438.28125,
+    "top": 4008.71875,
+    "width": 505,
+    "height": 26
+   },
+   {
+    "what": "Your quote is 0.84% away: the maker fill",
+    "left": 438.28125,
+    "top": 4070.71875,
+    "width": 440,
+    "height": 27
+   },
+   {
+    "what": "Drag the marker to try a price. In mMUMB",
+    "left": 438.28125,
+    "top": 4122.90625,
+    "width": 367,
+    "height": 19
+   },
+   {
+    "what": "What has been checked, and what hasn’t",
+    "left": 51.1875,
+    "top": 4412.625,
+    "width": 461.484375,
+    "height": 67
+   },
+   {
+    "what": "What has been checked, and what hasn’t",
+    "left": 51.1875,
+    "top": 4463.828125,
+    "width": 317.796875,
+    "height": 67
+   },
+   {
+    "what": "Checked",
+    "left": 51.1875,
+    "top": 4565.03125,
+    "width": 80,
+    "height": 26
+   },
+   {
+    "what": "393 contract tests",
+    "left": 51.1875,
+    "top": 4614.03125,
+    "width": 139,
+    "height": 22
+   },
+   {
+    "what": "15 attack scenarios",
+    "left": 51.1875,
+    "top": 4659.671875,
+    "width": 146,
+    "height": 22
+   },
+   {
+    "what": "Both live swaps match their quotes exact",
+    "left": 51.1875,
+    "top": 4705.3125,
+    "width": 209,
+    "height": 22
+   },
+   {
+    "what": "Both live swaps match their quotes exact",
+    "left": 51.1875,
+    "top": 4729.953125,
+    "width": 110,
+    "height": 22
+   },
+   {
+    "what": "No owner, no admin key",
+    "left": 51.1875,
+    "top": 4775.59375,
+    "width": 179,
+    "height": 22
+   },
+   {
+    "what": "Not covered",
+    "left": 346.453125,
+    "top": 4565.03125,
+    "width": 111,
+    "height": 26
+   },
+   {
+    "what": "No outside audit",
+    "left": 346.453125,
+    "top": 4614.03125,
+    "width": 124,
+    "height": 22
+   },
+   {
+    "what": "Test tokens with no value",
+    "left": 346.453125,
+    "top": 4659.671875,
+    "width": 189,
+    "height": 22
+   },
+   {
+    "what": "No fee-on-transfer tokens",
+    "left": 346.453125,
+    "top": 4705.3125,
+    "width": 197,
+    "height": 22
+   },
+   {
+    "what": "A rival can push a small maker out for a",
+    "left": 346.453125,
+    "top": 4750.953125,
+    "width": 229,
+    "height": 22
+   },
+   {
+    "what": "A rival can push a small maker out for a",
+    "left": 346.453125,
+    "top": 4775.59375,
+    "width": 109,
+    "height": 22
+   },
+   {
+    "what": "Hook",
+    "left": 51.1875,
+    "top": 4899.03125,
+    "width": 38,
+    "height": 20
+   },
+   {
+    "what": "0xb2921D8c278033538c5Bda5ED366e73C1de140",
+    "left": 125.1875,
+    "top": 4899.03125,
+    "width": 410,
+    "height": 20
+   },
+   {
+    "what": "Read the code",
+    "left": 554.1875,
+    "top": 4874.234375,
+    "width": 37,
+    "height": 20
+   },
+   {
+    "what": "Read the code",
+    "left": 554.1875,
+    "top": 4899.03125,
+    "width": 24,
+    "height": 20
+   },
+   {
+    "what": "Read the code",
+    "left": 554.1875,
+    "top": 4923.828125,
+    "width": 35,
+    "height": 20
+   },
+   {
+    "what": "Quote lens",
+    "left": 51.1875,
+    "top": 4981.015625,
+    "width": 45,
+    "height": 20
+   },
+   {
+    "what": "Quote lens",
+    "left": 51.1875,
+    "top": 5005.8125,
+    "width": 31,
+    "height": 20
+   },
+   {
+    "what": "0x8083b46Dd7F0ec0083A7464d5155A1f2582E34",
+    "left": 125.1875,
+    "top": 4993.421875,
+    "width": 409,
+    "height": 20
+   },
+   {
+    "what": "Read the code",
+    "left": 554.1875,
+    "top": 4968.625,
+    "width": 37,
+    "height": 20
+   },
+   {
+    "what": "Read the code",
+    "left": 554.1875,
+    "top": 4993.421875,
+    "width": 24,
+    "height": 20
+   },
+   {
+    "what": "Read the code",
+    "left": 554.1875,
+    "top": 5018.21875,
+    "width": 35,
+    "height": 20
+   },
+   {
+    "what": "Maker’s guard",
+    "left": 51.1875,
+    "top": 5075.40625,
+    "width": 58,
+    "height": 20
+   },
+   {
+    "what": "Maker’s guard",
+    "left": 51.1875,
+    "top": 5100.203125,
+    "width": 43,
+    "height": 20
+   },
+   {
+    "what": "0x417C6F66bAE642106d81926D22320F07CAd41F",
+    "left": 125.1875,
+    "top": 5087.8125,
+    "width": 413,
+    "height": 20
+   },
+   {
+    "what": "Read the code",
+    "left": 554.1875,
+    "top": 5063.015625,
+    "width": 37,
+    "height": 20
+   },
+   {
+    "what": "Read the code",
+    "left": 554.1875,
+    "top": 5087.8125,
+    "width": 24,
+    "height": 20
+   },
+   {
+    "what": "Read the code",
+    "left": 554.1875,
+    "top": 5112.609375,
+    "width": 35,
+    "height": 20
+   },
+   {
+    "what": "amt",
+    "left": 156.1875,
+    "top": 373.421875,
+    "width": 96.796875,
+    "height": 43.390625
+   },
+   {
+    "what": "flip",
+    "left": 51.1875,
+    "top": 435.8125,
+    "width": 161,
+    "height": 44
+   },
+   {
+    "what": "rng",
+    "left": 51.1875,
+    "top": 485.8125,
+    "width": 433.15625,
+    "height": 44
+   }
+  ]
+ },
+ "1440": {
+  "boxes": {
+   "width": 1440,
+   "height": 6529,
+   "hero": {
+    "left": 0,
+    "top": 72,
+    "width": 1440,
+    "height": 838
+   },
+   "run": {
+    "left": 72,
+    "top": 756.875,
+    "width": 1296,
+    "height": 0
+   },
+   "sections": [
+    {
+     "kind": "left",
+     "wide": false,
+     "box": {
+      "left": 616.328125,
+      "top": 1147.59375,
+      "width": 751.671875,
+      "height": 605.15625
+     }
+    },
+    {
+     "kind": "scene",
+     "box": {
+      "left": 72,
+      "top": 2253.53125,
+      "width": 1296,
+      "height": 1750
+     }
+    },
+    {
+     "kind": "left",
+     "wide": true,
+     "box": {
+      "left": 616.328125,
+      "top": 4392.3125,
+      "width": 751.671875,
+      "height": 231.4375
+     }
+    },
+    {
+     "kind": "right",
+     "wide": false,
+     "box": {
+      "left": 72,
+      "top": 5012.53125,
+      "width": 751.671875,
+      "height": 590.953125
+     }
+    }
+   ],
+   "footer": {
+    "left": 0,
+    "top": 5862.671875,
+    "width": 1440,
+    "height": 666
+   }
+  },
+  "expected": {
+   "width": 1440,
+   "height": 6529,
+   "small": false,
+   "y0": 491,
+   "points": [
+    [
+     491,
+     1058.4,
+     169.92
+    ],
+    [
+     725.64,
+     1029.6,
+     169.92
+    ],
+    [
+     1329.140625,
+     237.60000000000002,
+     112.32
+    ],
+    [
+     1607.5125,
+     220.32000000000002,
+     112.32
+    ],
+    [
+     2253.53125,
+     518.4,
+     149.76
+    ],
+    [
+     4023.53125,
+     518.4,
+     149.76
+    ],
+    [
+     4461.74375,
+     237.60000000000002,
+     141.12
+    ],
+    [
+     4568.205,
+     220.32000000000002,
+     141.12
+    ],
+    [
+     5189.8171875,
+     1216.8,
+     112.32
+    ],
+    [
+     5461.655625,
+     1234.08,
+     112.32
+    ],
+    [
+     6142.391875,
+     720,
+     892.8
+    ],
+    [
+     6929,
+     720,
+     1296
+    ]
+   ],
+   "sea": 6142.391875,
+   "trib": [
+    165.6,
+    720,
+    1.7,
+    531
+   ],
+   "island": {
+    "a": 2551.03125,
+    "b": 3863.53125,
+    "g": 72,
+    "top": 2253.53125,
+    "height": 1750
+   }
+  },
+  "text": [
+   {
+    "what": "The record",
+    "left": 162,
+    "top": 35.59375,
+    "width": 78,
+    "height": 20
+   },
+   {
+    "what": "Inside a swap",
+    "left": 265.90625,
+    "top": 35.59375,
+    "width": 96,
+    "height": 20
+   },
+   {
+    "what": "The guard",
+    "left": 387.8125,
+    "top": 35.59375,
+    "width": 72,
+    "height": 20
+   },
+   {
+    "what": "GitHub",
+    "left": 485.71875,
+    "top": 35.59375,
+    "width": 50,
+    "height": 20
+   },
+   {
+    "what": "One swap, fed by two waters",
+    "left": 72,
+    "top": 106,
+    "width": 532.5,
+    "height": 129
+   },
+   {
+    "what": "One swap, fed by two waters",
+    "left": 72,
+    "top": 195.421875,
+    "width": 539.5,
+    "height": 129
+   },
+   {
+    "what": "Confluence is a Uniswap v4 pool that als",
+    "left": 72,
+    "top": 340.84375,
+    "width": 496,
+    "height": 24
+   },
+   {
+    "what": "Confluence is a Uniswap v4 pool that als",
+    "left": 72,
+    "top": 370.28125,
+    "width": 346,
+    "height": 24
+   },
+   {
+    "what": "If you swap",
+    "left": 72,
+    "top": 451.359375,
+    "width": 89,
+    "height": 23
+   },
+   {
+    "what": "mUSDC",
+    "left": 283.796875,
+    "top": 456.109375,
+    "width": 62,
+    "height": 23
+   },
+   {
+    "what": "Reverse direction",
+    "left": 376.796875,
+    "top": 454.796875,
+    "width": 131,
+    "height": 20
+   },
+   {
+    "what": "970.0274",
+    "left": 72,
+    "top": 540.5,
+    "width": 325.03125,
+    "height": 95
+   },
+   {
+    "what": "mMUMB",
+    "left": 411.03125,
+    "top": 590.5,
+    "width": 67,
+    "height": 23
+   },
+   {
+    "what": "6.39 more",
+    "left": 72,
+    "top": 637.375,
+    "width": 93,
+    "height": 26
+   },
+   {
+    "what": "than the pool alone would give: a 0.66% ",
+    "left": 165,
+    "top": 637.375,
+    "width": 362,
+    "height": 26
+   },
+   {
+    "what": "than the pool alone would give: a 0.66% ",
+    "left": 72,
+    "top": 665.375,
+    "width": 112,
+    "height": 26
+   },
+   {
+    "what": "Design reference: worked out from the po",
+    "left": 72,
+    "top": 712.375,
+    "width": 458,
+    "height": 19
+   },
+   {
+    "what": "Design reference: worked out from the po",
+    "left": 72,
+    "top": 735.625,
+    "width": 461,
+    "height": 19
+   },
+   {
+    "what": "It has already run on mainnet",
+    "left": 616.328125,
+    "top": 1136.59375,
+    "width": 376.90625,
+    "height": 93
+   },
+   {
+    "what": "It has already run on mainnet",
+    "left": 616.328125,
+    "top": 1208.59375,
+    "width": 425.90625,
+    "height": 93
+   },
+   {
+    "what": "1,000 mUSDC in, on Unichain, 21 December",
+    "left": 616.328125,
+    "top": 1315.59375,
+    "width": 448,
+    "height": 26
+   },
+   {
+    "what": "The pool alone, from the same state",
+    "left": 616.328125,
+    "top": 1388.59375,
+    "width": 269,
+    "height": 22
+   },
+   {
+    "what": "984.934194542570551127",
+    "left": 616.328125,
+    "top": 1409.9375,
+    "width": 619.78125,
+    "height": 61
+   },
+   {
+    "what": "What the swap delivered, in mMUMB",
+    "left": 616.328125,
+    "top": 1491.015625,
+    "width": 277,
+    "height": 22
+   },
+   {
+    "what": "991.549859869719173233",
+    "left": 616.328125,
+    "top": 1512.359375,
+    "width": 620.78125,
+    "height": 61
+   },
+   {
+    "what": "More for the trader",
+    "left": 616.328125,
+    "top": 1612.4375,
+    "width": 145,
+    "height": 22
+   },
+   {
+    "what": "00",
+    "left": 616.328125,
+    "top": 1633.78125,
+    "width": 58.078125,
+    "height": 61
+   },
+   {
+    "what": "6.615665327148622106",
+    "left": 674.40625,
+    "top": 1633.78125,
+    "width": 562.71875,
+    "height": 61
+   },
+   {
+    "what": "See it on Uniscan",
+    "left": 616.328125,
+    "top": 1726.859375,
+    "width": 142,
+    "height": 23
+   },
+   {
+    "what": "See the exact-output swap",
+    "left": 786.328125,
+    "top": 1726.859375,
+    "width": 218,
+    "height": 23
+   },
+   {
+    "what": "Follow the 1,000",
+    "left": 823.671875,
+    "top": 2130.53125,
+    "width": 458.1875,
+    "height": 93
+   },
+   {
+    "what": "The maker sets the limits",
+    "left": 616.328125,
+    "top": 4381.3125,
+    "width": 676.40625,
+    "height": 93
+   },
+   {
+    "what": "No fill more than 2% from the price the ",
+    "left": 616.328125,
+    "top": 4488.3125,
+    "width": 505,
+    "height": 26
+   },
+   {
+    "what": "Your quote is 0.84% away: the maker fill",
+    "left": 616.328125,
+    "top": 4550.3125,
+    "width": 440,
+    "height": 27
+   },
+   {
+    "what": "Drag the marker to try a price. In mMUMB",
+    "left": 616.328125,
+    "top": 4602.5,
+    "width": 367,
+    "height": 19
+   },
+   {
+    "what": "What has been checked, and what hasn’t",
+    "left": 72,
+    "top": 5001.53125,
+    "width": 655,
+    "height": 93
+   },
+   {
+    "what": "What has been checked, and what hasn’t",
+    "left": 72,
+    "top": 5073.53125,
+    "width": 449.046875,
+    "height": 93
+   },
+   {
+    "what": "Checked",
+    "left": 72,
+    "top": 5198.53125,
+    "width": 80,
+    "height": 26
+   },
+   {
+    "what": "393 contract tests",
+    "left": 72,
+    "top": 5247.53125,
+    "width": 139,
+    "height": 22
+   },
+   {
+    "what": "15 attack scenarios",
+    "left": 72,
+    "top": 5293.171875,
+    "width": 146,
+    "height": 22
+   },
+   {
+    "what": "Both live swaps match their quotes exact",
+    "left": 72,
+    "top": 5338.8125,
+    "width": 323,
+    "height": 22
+   },
+   {
+    "what": "No owner, no admin key",
+    "left": 72,
+    "top": 5384.453125,
+    "width": 179,
+    "height": 22
+   },
+   {
+    "what": "Not covered",
+    "left": 475.828125,
+    "top": 5198.53125,
+    "width": 111,
+    "height": 26
+   },
+   {
+    "what": "No outside audit",
+    "left": 475.828125,
+    "top": 5247.53125,
+    "width": 124,
+    "height": 22
+   },
+   {
+    "what": "Test tokens with no value",
+    "left": 475.828125,
+    "top": 5293.171875,
+    "width": 189,
+    "height": 22
+   },
+   {
+    "what": "No fee-on-transfer tokens",
+    "left": 475.828125,
+    "top": 5338.8125,
+    "width": 197,
+    "height": 22
+   },
+   {
+    "what": "A rival can push a small maker out for a",
+    "left": 475.828125,
+    "top": 5384.453125,
+    "width": 342,
+    "height": 22
+   },
+   {
+    "what": "Hook",
+    "left": 72,
+    "top": 5483.09375,
+    "width": 38,
+    "height": 20
+   },
+   {
+    "what": "0xb2921D8c278033538c5Bda5ED366e73C1de140",
+    "left": 207.734375,
+    "top": 5483.09375,
+    "width": 410,
+    "height": 20
+   },
+   {
+    "what": "Read the code",
+    "left": 689.015625,
+    "top": 5483.09375,
+    "width": 104,
+    "height": 20
+   },
+   {
+    "what": "Quote lens",
+    "left": 72,
+    "top": 5527.890625,
+    "width": 80,
+    "height": 20
+   },
+   {
+    "what": "0x8083b46Dd7F0ec0083A7464d5155A1f2582E34",
+    "left": 207.734375,
+    "top": 5527.890625,
+    "width": 409,
+    "height": 20
+   },
+   {
+    "what": "Read the code",
+    "left": 689.015625,
+    "top": 5527.890625,
+    "width": 104,
+    "height": 20
+   },
+   {
+    "what": "Maker’s guard",
+    "left": 72,
+    "top": 5572.6875,
+    "width": 105,
+    "height": 20
+   },
+   {
+    "what": "0x417C6F66bAE642106d81926D22320F07CAd41F",
+    "left": 207.734375,
+    "top": 5572.6875,
+    "width": 413,
+    "height": 20
+   },
+   {
+    "what": "Read the code",
+    "left": 689.015625,
+    "top": 5572.6875,
+    "width": 104,
+    "height": 20
+   },
+   {
+    "what": "amt",
+    "left": 177,
+    "top": 439.109375,
+    "width": 96.796875,
+    "height": 43.390625
+   },
+   {
+    "what": "flip",
+    "left": 361.796875,
+    "top": 441.296875,
+    "width": 161,
+    "height": 44
+   },
+   {
+    "what": "rng",
+    "left": 72,
+    "top": 493.5,
+    "width": 470,
+    "height": 44
+   }
+  ]
+ },
+ "1920": {
+  "boxes": {
+   "width": 1920,
+   "height": 6993,
+   "hero": {
+    "left": 0,
+    "top": 72,
+    "width": 1920,
+    "height": 1018
+   },
+   "run": {
+    "left": 88,
+    "top": 794.9375,
+    "width": 1744,
+    "height": 0
+   },
+   "sections": [
+    {
+     "kind": "left",
+     "wide": false,
+     "box": {
+      "left": 992,
+      "top": 1360,
+      "width": 840,
+      "height": 538.921875
+     }
+    },
+    {
+     "kind": "scene",
+     "box": {
+      "left": 88,
+      "top": 2450.921875,
+      "width": 1744,
+      "height": 1750
+     }
+    },
+    {
+     "kind": "left",
+     "wide": true,
+     "box": {
+      "left": 992,
+      "top": 4640.921875,
+      "width": 840,
+      "height": 231.4375
+     }
+    },
+    {
+     "kind": "right",
+     "wide": false,
+     "box": {
+      "left": 88,
+      "top": 5312.359375,
+      "width": 820,
+      "height": 590.953125
+     }
+    }
+   ],
+   "footer": {
+    "left": 0,
+    "top": 6193.3125,
+    "width": 1920,
+    "height": 799.1875
+   }
+  },
+  "expected": {
+   "width": 1920,
+   "height": 6993,
+   "small": false,
+   "y0": 581,
+   "points": [
+    [
+     581,
+     1411.2,
+     190
+    ],
+    [
+     866.0400000000001,
+     1372.8,
+     190
+    ],
+    [
+     1521.6765625,
+     316.8,
+     125
+    ],
+    [
+     1769.580625,
+     293.76,
+     125
+    ],
+    [
+     2450.921875,
+     691.1999999999999,
+     165
+    ],
+    [
+     4220.921875,
+     691.1999999999999,
+     165
+    ],
+    [
+     4710.353125,
+     316.8,
+     160
+    ],
+    [
+     4816.814375,
+     293.76,
+     160
+    ],
+    [
+     5489.6453125,
+     1622.3999999999999,
+     125
+    ],
+    [
+     5761.48375,
+     1645.4399999999998,
+     125
+    ],
+    [
+     6528.97125,
+     960,
+     1190.4
+    ],
+    [
+     7393,
+     960,
+     1728
+    ]
+   ],
+   "sea": 6528.97125,
+   "trib": [
+    220.8,
+    960,
+    1.7,
+    621
+   ],
+   "island": {
+    "a": 2748.421875,
+    "b": 4060.921875,
+    "g": 80,
+    "top": 2450.921875,
+    "height": 1750
+   }
+  },
+  "text": [
+   {
+    "what": "The record",
+    "left": 178,
+    "top": 35.59375,
+    "width": 78,
+    "height": 20
+   },
+   {
+    "what": "Inside a swap",
+    "left": 282,
+    "top": 35.59375,
+    "width": 96,
+    "height": 20
+   },
+   {
+    "what": "The guard",
+    "left": 404,
+    "top": 35.59375,
+    "width": 72,
+    "height": 20
+   },
+   {
+    "what": "GitHub",
+    "left": 502,
+    "top": 35.59375,
+    "width": 50,
+    "height": 20
+   },
+   {
+    "what": "One swap, fed by two waters",
+    "left": 88,
+    "top": 114.796875,
+    "width": 578.15625,
+    "height": 140
+   },
+   {
+    "what": "One swap, fed by two waters",
+    "left": 88,
+    "top": 211.984375,
+    "width": 584.15625,
+    "height": 140
+   },
+   {
+    "what": "Confluence is a Uniswap v4 pool that als",
+    "left": 88,
+    "top": 367.171875,
+    "width": 496,
+    "height": 24
+   },
+   {
+    "what": "Confluence is a Uniswap v4 pool that als",
+    "left": 88,
+    "top": 396.609375,
+    "width": 346,
+    "height": 24
+   },
+   {
+    "what": "If you swap",
+    "left": 88,
+    "top": 484.296875,
+    "width": 89,
+    "height": 23
+   },
+   {
+    "what": "mUSDC",
+    "left": 299.796875,
+    "top": 489.046875,
+    "width": 62,
+    "height": 23
+   },
+   {
+    "what": "Reverse direction",
+    "left": 392.796875,
+    "top": 487.734375,
+    "width": 131,
+    "height": 20
+   },
+   {
+    "what": "970.0274",
+    "left": 88,
+    "top": 573.4375,
+    "width": 346,
+    "height": 102
+   },
+   {
+    "what": "mMUMB",
+    "left": 448,
+    "top": 628.4375,
+    "width": 67,
+    "height": 23
+   },
+   {
+    "what": "6.39 more",
+    "left": 88,
+    "top": 675.4375,
+    "width": 93,
+    "height": 26
+   },
+   {
+    "what": "than the pool alone would give: a 0.66% ",
+    "left": 181,
+    "top": 675.4375,
+    "width": 362,
+    "height": 26
+   },
+   {
+    "what": "than the pool alone would give: a 0.66% ",
+    "left": 88,
+    "top": 703.4375,
+    "width": 112,
+    "height": 26
+   },
+   {
+    "what": "Design reference: worked out from the po",
+    "left": 88,
+    "top": 750.4375,
+    "width": 458,
+    "height": 19
+   },
+   {
+    "what": "Design reference: worked out from the po",
+    "left": 88,
+    "top": 773.6875,
+    "width": 461,
+    "height": 19
+   },
+   {
+    "what": "It has already run on mainnet",
+    "left": 992,
+    "top": 1349,
+    "width": 818.953125,
+    "height": 93
+   },
+   {
+    "what": "1,000 mUSDC in, on Unichain, 21 December",
+    "left": 992,
+    "top": 1456,
+    "width": 448,
+    "height": 26
+   },
+   {
+    "what": "The pool alone, from the same state",
+    "left": 992,
+    "top": 1529,
+    "width": 269,
+    "height": 22
+   },
+   {
+    "what": "984.934194542570551127",
+    "left": 992,
+    "top": 1550.34375,
+    "width": 641,
+    "height": 63
+   },
+   {
+    "what": "What the swap delivered, in mMUMB",
+    "left": 992,
+    "top": 1633.34375,
+    "width": 277,
+    "height": 22
+   },
+   {
+    "what": "991.549859869719173233",
+    "left": 992,
+    "top": 1654.6875,
+    "width": 641,
+    "height": 63
+   },
+   {
+    "what": "More for the trader",
+    "left": 992,
+    "top": 1756.6875,
+    "width": 145,
+    "height": 22
+   },
+   {
+    "what": "00",
+    "left": 992,
+    "top": 1778.03125,
+    "width": 60,
+    "height": 63
+   },
+   {
+    "what": "6.615665327148622106",
+    "left": 1052,
+    "top": 1778.03125,
+    "width": 581,
+    "height": 63
+   },
+   {
+    "what": "See it on Uniscan",
+    "left": 992,
+    "top": 1873.03125,
+    "width": 142,
+    "height": 23
+   },
+   {
+    "what": "See the exact-output swap",
+    "left": 1162,
+    "top": 1873.03125,
+    "width": 218,
+    "height": 23
+   },
+   {
+    "what": "Follow the 1,000",
+    "left": 1099.515625,
+    "top": 2327.921875,
+    "width": 458.1875,
+    "height": 93
+   },
+   {
+    "what": "The maker sets the limits",
+    "left": 992,
+    "top": 4629.921875,
+    "width": 676.40625,
+    "height": 93
+   },
+   {
+    "what": "No fill more than 2% from the price the ",
+    "left": 992,
+    "top": 4736.921875,
+    "width": 505,
+    "height": 26
+   },
+   {
+    "what": "Your quote is 0.84% away: the maker fill",
+    "left": 992,
+    "top": 4798.921875,
+    "width": 440,
+    "height": 27
+   },
+   {
+    "what": "Drag the marker to try a price. In mMUMB",
+    "left": 992,
+    "top": 4851.109375,
+    "width": 367,
+    "height": 19
+   },
+   {
+    "what": "What has been checked, and what hasn’t",
+    "left": 88,
+    "top": 5301.359375,
+    "width": 655,
+    "height": 93
+   },
+   {
+    "what": "What has been checked, and what hasn’t",
+    "left": 88,
+    "top": 5373.359375,
+    "width": 449.046875,
+    "height": 93
+   },
+   {
+    "what": "Checked",
+    "left": 88,
+    "top": 5498.359375,
+    "width": 80,
+    "height": 26
+   },
+   {
+    "what": "393 contract tests",
+    "left": 88,
+    "top": 5547.359375,
+    "width": 139,
+    "height": 22
+   },
+   {
+    "what": "15 attack scenarios",
+    "left": 88,
+    "top": 5593,
+    "width": 146,
+    "height": 22
+   },
+   {
+    "what": "Both live swaps match their quotes exact",
+    "left": 88,
+    "top": 5638.640625,
+    "width": 323,
+    "height": 22
+   },
+   {
+    "what": "No owner, no admin key",
+    "left": 88,
+    "top": 5684.28125,
+    "width": 179,
+    "height": 22
+   },
+   {
+    "what": "Not covered",
+    "left": 526,
+    "top": 5498.359375,
+    "width": 111,
+    "height": 26
+   },
+   {
+    "what": "No outside audit",
+    "left": 526,
+    "top": 5547.359375,
+    "width": 124,
+    "height": 22
+   },
+   {
+    "what": "Test tokens with no value",
+    "left": 526,
+    "top": 5593,
+    "width": 189,
+    "height": 22
+   },
+   {
+    "what": "No fee-on-transfer tokens",
+    "left": 526,
+    "top": 5638.640625,
+    "width": 197,
+    "height": 22
+   },
+   {
+    "what": "A rival can push a small maker out for a",
+    "left": 526,
+    "top": 5684.28125,
+    "width": 342,
+    "height": 22
+   },
+   {
+    "what": "Hook",
+    "left": 88,
+    "top": 5782.921875,
+    "width": 38,
+    "height": 20
+   },
+   {
+    "what": "0xb2921D8c278033538c5Bda5ED366e73C1de140",
+    "left": 236.078125,
+    "top": 5782.921875,
+    "width": 410,
+    "height": 20
+   },
+   {
+    "what": "Read the code",
+    "left": 761.109375,
+    "top": 5782.921875,
+    "width": 104,
+    "height": 20
+   },
+   {
+    "what": "Quote lens",
+    "left": 88,
+    "top": 5827.71875,
+    "width": 80,
+    "height": 20
+   },
+   {
+    "what": "0x8083b46Dd7F0ec0083A7464d5155A1f2582E34",
+    "left": 236.078125,
+    "top": 5827.71875,
+    "width": 409,
+    "height": 20
+   },
+   {
+    "what": "Read the code",
+    "left": 761.109375,
+    "top": 5827.71875,
+    "width": 104,
+    "height": 20
+   },
+   {
+    "what": "Maker’s guard",
+    "left": 88,
+    "top": 5872.515625,
+    "width": 105,
+    "height": 20
+   },
+   {
+    "what": "0x417C6F66bAE642106d81926D22320F07CAd41F",
+    "left": 236.078125,
+    "top": 5872.515625,
+    "width": 413,
+    "height": 20
+   },
+   {
+    "what": "Read the code",
+    "left": 761.109375,
+    "top": 5872.515625,
+    "width": 104,
+    "height": 20
+   },
+   {
+    "what": "amt",
+    "left": 193,
+    "top": 472.046875,
+    "width": 96.796875,
+    "height": 43.390625
+   },
+   {
+    "what": "flip",
+    "left": 377.796875,
+    "top": 474.234375,
+    "width": 161,
+    "height": 44
+   },
+   {
+    "what": "rng",
+    "left": 88,
+    "top": 526.4375,
+    "width": 470,
+    "height": 44
+   }
+  ]
+ }
+}
