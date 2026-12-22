@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Debug from './page/Debug.tsx'
+import Checks from './page/Checks.tsx'
 import Guard from './page/Guard.tsx'
 import Header from './page/Header.tsx'
 import Hero from './page/Hero.tsx'
@@ -30,6 +31,9 @@ export default function App() {
 
   return (
     <>
+      {/* The sea's colour under the canvas, so the footer's light text has a dark ground even to a contrast checker,
+          which cannot see into a canvas. The river paints over it. */}
+      <div className="seabed" aria-hidden="true" />
       <River share={share} flow={quote.flow} still={still} onStats={debug ? setStats : undefined} onLayout={setGeo} />
       <Header />
       <main id="top">
@@ -37,7 +41,7 @@ export default function App() {
         <Record />
         <Scene geo={geo} onScreen={setScene} />
         <Guard quote={quote} geo={geo} trial={trial} onTrial={setTrial} />
-        <section id="checks" data-river="right"><div className="left hold-checks" /></section>
+        <Checks />
       </main>
       <Sea paused={paused} onPause={toggle} />
       {debug && <Debug stats={stats} block={quote.source.block} endpoint={quote.source.endpoint ?? 'none (recorded data)'} />}

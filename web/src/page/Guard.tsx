@@ -35,7 +35,8 @@ export default function Guard({ quote, geo, trial, onTrial }: Props) {
     if (!geo || geo.small) return
     const box = section.current!.getBoundingClientRect()
     const channel = at(geo, box.top + scrollY + box.height * 0.52)
-    setStaff({ left: channel.x - 35, top: box.height * 0.52 })
+    // Kept inside the window where the channel runs close to its edge (the staff is 250 wide, centred on `left`).
+    setStaff({ left: Math.max(133, channel.x - 35), top: box.height * 0.52 })
   }, [geo])
 
   // Leaving the section ends the trial.

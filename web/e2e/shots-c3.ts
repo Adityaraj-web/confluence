@@ -1,5 +1,5 @@
 // Checkpoint screenshots of C3, into screenshots/ (git-ignored): the full page, the four stages of the scene and the
-// gauge inside and past its limit, all read from Unichain. Run after `pnpm build`:
+// gauge inside and past its limit, all read from Unichain. Also writes the README's picture, docs/site-home.png. Run after `pnpm build`:
 // pnpm --dir web exec tsx e2e/shots-c3.ts
 import { mkdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -29,6 +29,10 @@ for (const size of SIZES) {
   await page.goto('http://localhost:4179/')
   await page.locator('.quote .src').filter({ hasText: 'Read from the contract' }).waitFor({ timeout: 30_000 })
   const at = `${size.width}x${size.height}`
+  if (size.width === 1440) {
+    await page.waitForTimeout(1500)
+    await page.screenshot({ path: fileURLToPath(new URL('../../docs/site-home.png', import.meta.url)) })
+  }
 
   const { island } = layout(await page.evaluate(measure))
   for (const [i, fraction] of [0.06, 0.4, 0.7, 0.97].entries()) {
@@ -47,6 +51,7 @@ for (const size of SIZES) {
   await page.screenshot({ path: `${shots}c3-gauge-past-${at}.png` })
 
   // A full page: the canvas is only a window tall, so the window is made as tall as the page.
+  await page.locator('#try').blur()
   await scrollAndWait(page, 0)
   const height = await page.evaluate(() => document.documentElement.scrollHeight)
   console.log(`${at}: page ${height} px`)

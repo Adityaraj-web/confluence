@@ -1,17 +1,16 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
-import { at, flowFactor, layout, tributary, type Boxes, type Geometry, type Rect } from '../src/river/geometry.ts'
-import { water } from './fixtures/water.ts'
+import { at, flowFactor, layout, tributary, type Boxes, type Geometry } from '../src/river/geometry.ts'
 
-interface Fixture { boxes: Boxes; expected: Geometry; text: (Rect & { what: string })[] }
+interface Fixture { boxes: Boxes; expected: Geometry }
 // Recorded from the reference in a browser by e2e/reference-boxes.ts.
 const fixtures: Record<string, Fixture> = JSON.parse(
   readFileSync(new URL('./fixtures/reference-geometry.json', import.meta.url), 'utf8'))
 
 const near = (a: number, b: number, what: string) => assert.ok(Math.abs(a - b) < 1e-6, `${what}: ${a} != ${b}`)
 describe('test_P301_geometry', () => {
-  for (const [width, { boxes, expected, text }] of Object.entries(fixtures)) {
+  for (const [width, { boxes, expected }] of Object.entries(fixtures)) {
     it(`${width} px: the reference's control points`, () => {
       const geo = layout(boxes)
       assert.equal(geo.small, expected.small)
@@ -21,22 +20,6 @@ describe('test_P301_geometry', () => {
       near(geo.sea, expected.sea, 'sea')
       geo.trib.forEach((v, i) => near(v, expected.trib[i]!, `trib ${i}`))
       for (const k of ['a', 'b', 'g', 'top', 'height'] as const) near(geo.island[k], expected.island[k], `island ${k}`)
-    })
-
-    // The hero is measured on our own page (e2e/geometry.spec.ts, D-62). The sections below it have no text yet,
-    // so theirs is measured on the reference.
-    it(`${width} px: no heading or text column below the hero sits on water`, () => {
-      const geo = layout(boxes)
-      const below = text.filter((r) => r.top >= boxes.hero.top + boxes.hero.height)
-      assert.ok(below.length > 0)
-      const hits = new Set<string>()
-      for (const flow of [flowFactor(50), flowFactor(1000), flowFactor(3000)])
-        for (const share of [0, 0.55, 1])
-          for (const r of below)
-            for (let y = r.top; y <= r.top + r.height; y += 4)
-              for (const [left, right] of water(geo, y, share, flow))
-                if (left < r.left + r.width && right > r.left) hits.add(r.what)
-      assert.deepEqual([...hits], [])
     })
 
     it(`${width} px: the streams' widths at the meeting point are the share`, () => {

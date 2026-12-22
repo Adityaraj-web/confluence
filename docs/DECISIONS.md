@@ -689,6 +689,22 @@ One entry per decision. Status is Decided, Open or Superseded. Open items must b
 - **Decision (Adityaraj, Dec 21): option 2.** Why: the registry names the hook in Uniswap's interfaces without changing routing, so no trader is routed through an unaudited hook; routing can be revisited once a pool with real tokens exists. No routing allowlist application for now.
 - **The submission is Adityaraj's, outside this PR, and does not block the merge.** Its issue text must say that CONFLUENCE is an **unaudited prototype**, link `docs/THREATS.md`, and state that the only pool holds **test tokens with no value**. The registry's required fields were not read for this entry.
 
+## D-58 P3-01: log history comes from the explorer's index, checked against receipts, as a committed file (Dec 22, 2026)
+
+The free endpoint allows 10 blocks per `eth_getLogs`, and the hook has emitted 7 events in its life. `web/scripts/history.ts` lists them from Blockscout's address logs (keyless), checks each against its transaction receipt from an RPC, and writes `web/src/data/history.json`. The site never calls the explorer. P3-03 chooses the indexer.
+
+## D-59 P3-01: the browser reads public Unichain endpoints with no key (Dec 22, 2026)
+
+publicnode, drpc and mainnet.unichain.org, in the order the plan measured (publicnode fastest; the official one slowest for the ladder, and publicnode serves no old state). No Alchemy URL reaches the bundle; `web/scripts/budget.ts` fails the build if one does. How they are tried: D-64.
+
+## D-60 P3-01: the v1 web app leaves `main` (Dec 22, 2026)
+
+It is kept at tag `v1-hackathon`. `web/` is rebuilt in place: same Vercel project, same root directory. Its 22 unit and 10 live tests are retired with it. `scripts/` is not touched, so the web has its own ABI generator (`web/scripts/abis.ts`): the one in `scripts/` now reads the v2 hook and would break the v1 demo.
+
+## D-61 P3-01: the design is a survey map with two living waters (Dec 22, 2026)
+
+`docs/design/p3-01-home.html` is the approved look. The reasons are in the spec, "Design".
+
 ## D-62 P3-01: where the build differs from the reference (Dec 22, 2026)
 
 `docs/design/p3-01-home.html` is not edited. The build differs from it here:
@@ -723,3 +739,25 @@ Both are Adityaraj's, at C2.
 
 - **Footer.** The closing headline, the links and the pause button; nothing where the credit line was. Spec section "Page, in order", item 6, says so now. `docs/design/p3-01-home.html` still has the line and is not edited. The README keeps its credit to Ayush Bhowmick.
 - **Source line, offline.** When no live read has landed on the visit: "Unichain didn’t answer. Recorded at block N on DATE. Test tokens, no value." After one has: "Unichain didn’t answer. Showing block N."
+
+## D-67 P3-01: text clear of the water is measured on screen, and the build moves text where the reference has it wet (Dec 22, 2026)
+
+**What was wrong.** The geometry test modelled the water as the river's half width each side of its centre. The shader measures across the river's course, so on a slant the water is wider along a line of the page by `sqrt(1 + slope^2)`, plus up to 18 px of ragged bank. The model passed while letters were in the water, in the reference and in the build alike. The clearance reported at C1 for maker shares up to 100% was wrong below 1024 px, and D-62's "8 px" line is superseded by this entry.
+
+**The check now.** `web/e2e/geometry.spec.ts` renders the page and requires no water within 4 px of any letter and none inside any field or button: 14 widths from 360 to 1920 px over the whole page, with the maker filling its usual share, out, and filling everything at 3,000; and at the five spec widths, the hero in every state that changes its height. The model-based check and the unit test's check of the reference's text boxes are removed. The control points and stream widths are still tested against the reference.
+
+**What the build does** (CSS only; shader, geometry and reference untouched):
+- 821 to 1599 px: 64 px more space above "It has already run on mainnet". The reference's silt bank crosses its first letter there.
+- 821 to 1365 px: 80 px more above "What has been checked". The reference's water meets it up to about 1180 px.
+- 821 to 1180 px: the contract table stacks, as the reference's does on phones. The reference's last "Read the code" sits on the water at 821 to 900 px and breaks into three lines.
+- 820 px and narrower: the quote stands on its own ground (`--land`, soft edge), as the scene's captions do. The streams there lie nearly flat and widen with the maker's share; at 820 px and a 100% share they covered the whole form, and no spacing clears it. This adds one item to the spec's list of text that may sit over water.
+
+## D-68 P3-01: the other choices made at C3 (Dec 22, 2026)
+
+- **Gauge from the last known maker.** The limits come from `strategiesOf` of the last live read, the record's until then. If the last maker unregisters, the gauge keeps the last limits and the verdict says the maker is out.
+- **No verdict** for a quote with no split (too big, or the Lens and quoter disagreeing).
+- **Trial and scene.** A trial past a limit removes the maker's water; the quote is not written. While the scene is on screen the river eases to the 21 December split (approved with the plan).
+- **The staff stays in the window:** its centre is at least 133 px from the left edge. The reference hangs it up to 25 px off at 821 to 970 px, clipping the marker.
+- **The gauge's range input** is placed in percent of the staff, so it follows the drawing on phones, and a drag on it does not scroll the page.
+- **Footer contrast:** the sea's colour lies under the canvas at the foot of the page, so a contrast checker, which cannot read a canvas, measures the footer's text against it. The canvas paints over it.
+- **Sizes and contents** are checked inside `pnpm build` (`scripts/budget.ts`), so Vercel enforces them too.

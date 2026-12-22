@@ -51,3 +51,73 @@ export async function water(page: Page, selectors: string[]): Promise<Water[]> {
   }
   return (await read(page, points)).under
 }
+
+/**
+ * The text in the window whose letters have water within 4 px, and the fields and buttons with water in their box.
+ * Letters, not line boxes: the ink is read from a picture without the river, the water from a picture without the
+ * page. Silt is as pale as a light grey, so water is told by its colour, not its darkness. Plates, the gauge and the
+ * footer are drawn to sit on water.
+ */
+export async function wet(page: Page): Promise<string[]> {
+  const rects = await page.evaluate(() => {
+    const found: { what: string; x: number; y: number; w: number; h: number; control: boolean }[] = []
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+    const phone = innerWidth <= 820
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      // At 820 px and narrower the captions and the quote stand on their own ground.
+      const skip = 'footer,.float,.staff,.tag,.sr,.debug,script,style,svg' + (phone ? ',.cap,.quote' : '')
+      if (!n.textContent!.trim() || n.parentElement!.closest(skip)) continue
+      const range = document.createRange()
+      range.selectNodeContents(n)
+      for (const r of range.getClientRects())
+        if (r.bottom > 0 && r.top < innerHeight)
+          found.push({ what: n.textContent!.trim().slice(0, 40), x: r.left, y: r.top, w: r.width, h: r.height, control: false })
+    }
+    for (const el of document.querySelectorAll('main input:not(#try), main button')) {
+      const r = el.getBoundingClientRect()
+      if (r.bottom > 0 && r.top < innerHeight && !(phone && el.closest('.quote')))
+        found.push({ what: el.id || el.textContent!, x: r.left, y: r.top, w: r.width, h: r.height, control: true })
+    }
+    return found
+  })
+  const shot = async (css: string) => {
+    const style = await page.addStyleTag({ content: css })
+    await page.waitForTimeout(100)
+    const image = (await page.screenshot()).toString('base64')
+    await style.evaluate((e) => (e as HTMLStyleElement).remove())
+    return image
+  }
+  const ink = await shot('#water, #flat { visibility: hidden !important }')
+  const river = await shot(HIDE)
+  return page.evaluate(async ({ ink, river, rects }) => {
+    const read = async (image: string) => {
+      const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${image}`)).blob())
+      const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d')!
+      context.drawImage(bitmap, 0, 0)
+      return context.getImageData(0, 0, bitmap.width, bitmap.height)
+    }
+    const [text, water] = [await read(ink), await read(river)]
+    const { width, height, data } = text
+    const isWater = (x: number, y: number) => {
+      if (x < 0 || y < 0 || x >= width || y >= height) return false
+      const i = (y * width + x) * 4
+      const [r, g, b] = [water.data[i]!, water.data[i + 1]!, water.data[i + 2]!]
+      return g - r > 30 || (r - b > 35 && r - g > 10) || (r < 200 && g < 200)
+    }
+    // Text is darker than the land it stands on by far more than a contour line is.
+    const isInk = (x: number, y: number) => {
+      const i = (y * width + x) * 4
+      return data[i]! + data[i + 1]! + data[i + 2]! < 450
+    }
+    const near = (x: number, y: number) => {
+      for (let dy = -4; dy <= 4; dy += 2) for (let dx = -4; dx <= 4; dx += 2) if (isWater(x + dx, y + dy)) return true
+      return false
+    }
+    return rects.filter((r) => {
+      for (let y = Math.max(0, Math.floor(r.y)); y < Math.min(height, r.y + r.h); y++)
+        for (let x = Math.max(0, Math.floor(r.x)); x < Math.min(width, r.x + r.w); x++)
+          if (r.control ? isWater(x, y) : isInk(x, y) && near(x, y)) return true
+      return false
+    }).map((r) => r.what)
+  }, { ink, river, rects })
+}

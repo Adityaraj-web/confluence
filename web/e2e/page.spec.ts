@@ -2,6 +2,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { layout } from '../src/river/geometry.ts'
 import { measure } from '../src/river/measure.ts'
+import deployments from '../../deployments/unichain.json' with { type: 'json' }
 import { ENDPOINTS } from '../src/chain/constants.ts'
 import { Chain, out } from './chain.ts'
 import { colours, water } from './pixels.ts'
@@ -142,4 +143,30 @@ test('test_P301_guardTrial: with the maker out there is no marker until one is d
   await page.locator('#try').scrollIntoViewIfNeeded()
   await expect(verdict(page)).toHaveText('The maker is out. The pool fills the swap.')
   await expect(staff(page)).toHaveText(['0.9978', '0.9782', '0.9587'])
+})
+
+test('test_P301_checks: what has been checked and what hasn’t, and the three contracts', async ({ page }) => {
+  await open(page)
+  const checks = page.locator('#checks')
+  await expect(checks.locator('h2')).toHaveText('What has been checked, and what hasn’t')
+  await expect(checks.locator('h3')).toHaveText(['Checked', 'Not covered'])
+  await expect(checks.locator('li')).toHaveText([
+    '393 contract tests', '15 attack scenarios', 'Both live swaps match their quotes exactly', 'No owner, no admin key',
+    'No outside audit', 'Test tokens with no value', 'No fee-on-transfer tokens',
+    'A rival can push a small maker out for a block',
+  ])
+  const { hook, lens, bandGuard } = deployments.contracts
+  await expect(checks.locator('th')).toHaveText(['Hook', 'Quote lens', 'Maker’s guard'])
+  await expect(checks.locator('td.a')).toHaveText([hook.address, lens.address, bandGuard.address])
+  const links = checks.getByRole('link', { name: 'Read the code' })
+  await expect(links).toHaveCount(3)
+  for (const [i, { address }] of [hook, lens, bandGuard].entries())
+    await expect(links.nth(i)).toHaveAttribute('href', `https://uniscan.xyz/address/${address}#code`)
+})
+
+test('test_P301_footer: the closing line, the two links and the pause button, and no credit line', async ({ page }) => {
+  await open(page)
+  const footer = page.locator('footer')
+  expect((await footer.innerText()).split(/\n+/).map((l) => l.trim()).filter(Boolean).join(' ').replace(/\s+/g, ' '))
+    .toBe('Two waters, one swap, nothing left over Source on GitHub Known risks Pause the water')
 })

@@ -15,7 +15,7 @@ Build in this order. A feature starts only when the features it depends on are D
 | F07 | Off-chain quoter | T2 | F05 | Done | Must (demo) |
 | F08 | Invariant and fuzz tests | T1 | F06 | Done | Should |
 | F09 | Setup and demo runner scripts | T2 | F05, F07 | Done | Must (demo) |
-| F10 | Demo web app | Both | F09 | Tier 1 done and deployed (https://confluence-app.vercel.app/, replay); Tier 2 not built | Should |
+| F10 | Demo web app | Both | F09 | Done for v1 (tag `v1-hackathon`); retired by P3-01 (D-60) | Should |
 | F11 | Submission pack: README, FEEDBACK.md, video | Both | F09 | In progress (README and FEEDBACK.md written, links verified; video, Uniswap form and partner prizes pending) | Must (prizes) |
 | F12 | On-chain bounded search (phase 2) | T2 | F06 | Todo | Stretch |
 
@@ -62,3 +62,13 @@ Solo build by Adityaraj from Nov 11, 2026. Design: `docs/ARCHITECTURE.md`. Build
 | P2-01 | Deploy script and Unichain fork dry run | V2-00 to V2-12 | Done (not merged) | D-51 to D-53; `DeployV2`, `DemoV2`, cost table; nothing sent to a live network. Mainnet go/no-go is Adityaraj's, on `docs/evidence/p2-01-cost.md` |
 | P2-02 | Unichain mainnet deploy and verification | P2-01 | Done (not merged) | D-54; five contracts live on chain 130 (`deployments/unichain.json`), verified on Uniscan and Blockscout (partial match); 0.000010322 ETH |
 | P2-03 | Live smoke test on Unichain mainnet | P2-02 | Done (not merged) | D-55 to D-57; two test tokens, one pool and one maker on the live hook; exact-in and exact-out swaps with FILLED legs from the real receipts, equal to the Lens and V4Quoter (`P203Live.t.sol` 5/5 on live); gas limit `max(est_bounded, minHookGas + est_unbounded)`; 22 transactions cost 0.000001816 ETH |
+
+# v2 Phase 3 (front end)
+
+| ID | Spec | Depends on | Status | Notes |
+| --- | --- | --- | --- | --- |
+| P3-01 | Home page and live data, read-only | P2-03 | Done (not merged) | D-58 to D-68; replaces the v1 web app |
+| P3-02 | Wallets and swapping | P3-01 | Not started | Map in the P3-01 spec |
+| P3-03 | Indexer, activity and maker pages | P3-02 | Not started | |
+| P3-04 | Traces and simulation | P3-03 | Not started | |
+| P3-05 | Docs pages, analytics, video | P3-04 | Not started | |

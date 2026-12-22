@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
+import { exactIn, exactOut } from '../src/data/demo.ts'
 import { FACTS } from '../src/data/facts.ts'
+import history from '../src/data/history.json' with { type: 'json' }
 
 describe('test_P301_factsHaveSources', () => {
   for (const [name, fact] of Object.entries(FACTS)) {
@@ -13,4 +15,12 @@ describe('test_P301_factsHaveSources', () => {
       assert.ok(text.includes(fact.evidence), `${fact.source} does not say "${fact.evidence}"`)
     })
   }
+})
+
+it('test_P301_factsHaveSources: "Both live swaps match their quotes exactly", from the receipts and the Lens', () => {
+  const { exactIn: forth, exactOut: back } = history.demo
+  assert.equal(exactIn.amountOut, BigInt(forth.before.totalOut))
+  assert.equal(exactIn.amountIn, BigInt(forth.before.totalIn))
+  assert.equal(exactOut.amountIn, BigInt(back.before.totalIn))
+  assert.equal(exactOut.amountOut, BigInt(back.before.totalOut))
 })

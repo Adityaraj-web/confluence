@@ -4,9 +4,9 @@
 
 *A v4 pool with almost no locked liquidity that trades deep, because its depth sits in makers' own wallets via Aqua.*
 
-The hosted site is a replay of runs recorded from the mainnet fork; the live demo runs on the local fork (see [Run it](#5-run-it)).
+The [site](https://confluence-app.vercel.app/) quotes a swap on the live Unichain contracts, with no wallet. The v1 demo runs on a local fork (see [Run it](#5-run-it)).
 
-![Swap screen after "Run both" at 1,000 USDC](docs/demo-screenshot.png)
+![The site: one swap, fed by two waters](docs/site-home.png)
 
 Built at ETHGlobal Mumbai (Nov 5-7, 2026), Classic track, team of two. Prizes: Uniswap "Build with Uniswap" and 1inch "Build an Aqua App". Demo video: see [docs/demo-video-link.md](docs/demo-video-link.md).
 
@@ -55,7 +55,7 @@ A Uniswap v4 pool that blends its own liquidity with makers' 1inch Aqua strategi
 - Makers carry their own guard: fills are pinned to a block-start price no single transaction can move (`BandGuardV2`).
 - The hook is immutable and ownerless. Aqua can never make a swap fail where the same swap pool-only passes, if the pool's own path fits the walk bound ([`docs/GAS.md`](docs/GAS.md) section 6).
 - Design: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) (v2 in sections 1 to 8, v1 in Appendix A). Attacks and residual risks: [`docs/THREATS.md`](docs/THREATS.md). Gas: [`docs/GAS.md`](docs/GAS.md). Why things are as they are: [`docs/DECISIONS.md`](docs/DECISIONS.md) (D-27 onward is v2). Status: [`docs/FEATURES.md`](docs/FEATURES.md).
-- Phase 1 (specs V2-00 to V2-12) is the protocol. The contracts are deployed (above); a mainnet pool and the new front end (Phase 3) are not done. The sections below describe v1 and its demo.
+- Phase 1 (specs V2-00 to V2-12) is the protocol. The contracts are deployed (above); a mainnet pool is not done. The site is read-only; swapping from it is not built yet. The sections below describe v1 and its demo.
 
 ---
 
@@ -221,12 +221,14 @@ Notes you will want:
 
 **Web app**
 
+The site in `web/` quotes a swap on the live Unichain contracts and draws the split. It is read-only: no wallet, no key, no fork needed.
+
 ```bash
-pnpm --dir web dev                   # LIVE mode: drives your local fork (needs `fork` and `deploy` first)
-pnpm --dir web build && pnpm --dir web exec vite preview   # REPLAY mode, works with anvil stopped
+pnpm --dir web dev                                # local development
+pnpm --dir web build && pnpm --dir web preview    # the production build; also checks sizes and bundle contents
 ```
 
-Live mode sends real swaps to your fork and refuses to run unless the RPC is an anvil node. Replay mode (what the hosted site shows) reads the recorded runs in `web/public/runs/`, recorded by the same engine, and says so in a badge: *"REPLAY · recorded from a mainnet fork at block 26349400"*. In replay the amount input is hidden and only the recorded amounts are available ([D-24, D-25](docs/DECISIONS.md)).
+The v1 app, which drove a local fork or replayed recorded runs, is at tag `v1-hackathon`.
 
 **Start with USDC → MUMB.** Aqua is unavailable on MUMB → USDC once the pool's MUMB has been bought out (the hook skips with `PoolManagerShort`, D-20). The demo leads with USDC → MUMB for this reason.
 
@@ -272,7 +274,7 @@ We would rather you read these here than find them.
 - **Exact-input only.** Exact-output swaps go pool-only.
 - **One maker per pool.** The hook stores one active order per pool. Any maker can replace it (`registerOrder` checks only that the caller is the order's maker), which switches the Aqua leg off for that pool. It never fails a swap, but it is a known limitation (D-18).
 - **The hint is computed off-chain.** The quoter picks the Aqua slice by simulating candidate splits; nothing on-chain searches for the best one. A stale hint is safe (the band refuses it and the pool fills the swap) but may leave value on the table. An on-chain search (F12) is not built.
-- **Fork-only demo.** Everything runs on a local fork of mainnet. Nothing is deployed to a public network. The hosted site is a replay of recorded runs.
+- **v1's demo is fork-only.** It runs on a local fork of mainnet; v2 is on Unichain (above).
 - **The swap's outcome depends on the transaction's gas limit.** Below a gas limit of 396,526 (in our harness) the hook skips Aqua, and a fill first appears at about 458,300. So `eth_estimateGas` or a node default can land where Aqua is skipped and the trader silently gets the pool-only fill. Callers must set an explicit limit (our scripts and app use 1,500,000) and read `AquaFill` / `AquaSkipped` from the receipt (D-20).
 - **The gas reserve was measured with one router.** `AQUA_GAS_RESERVE` was measured with v4-core's `PoolSwapTest` and a pool leg that crosses no initialised tick. A heavier swap router, or a pool leg that crosses ticks, may need more, and no test covers that. This is the main residual risk against "Aqua can never fail a swap" (D-20).
 - **A strategy can burn gas.** A registered strategy that burns all the gas forwarded to it costs the trader up to about 726,000 gas more than a pool-only swap. The forward is capped at 640,000 and the swap still passes.
