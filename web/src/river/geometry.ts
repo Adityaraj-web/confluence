@@ -116,3 +116,79 @@ export function flowFactor(tokens: number): number {
 export function controlPoints(geo: Geometry, flow: number): Geometry['points'] {
   return geo.points.map((p, i) => [p[0], p[1], i < 2 ? p[2] * flow : p[2]])
 }
+
+export interface Labels {
+  maker: { x: number; y: number }
+  pool: { x: number; y: number }
+  /** Still water under the two labels for the shader: x, y, radius, twice. */
+  calm: [number, number, number, number, number, number]
+}
+
+/** Where the two labels ride above the meeting point, in document pixels. */
+export function labels(geo: Geometry, share: number, flow: number): Labels {
+  const { small, y0, width } = geo
+  const y = y0 - (small ? 112 : y0 * 0.44)
+  const y2 = y0 - (small ? 112 : y0 * 0.34)
+  const dry = share < DRY
+  const maker = tributary(geo, y, 'maker', dry ? 0 : share, flow)
+  const pool = tributary(geo, y2, 'pool', share, flow)
+  if (dry) maker.x += at(geo, y0).w * flow * 0.45 - (small ? 0 : 26)
+  const radius = small ? 80 : 120
+  return {
+    maker: { x: maker.x, y },
+    pool: { x: Math.min(pool.x, width - (small ? 64 : 90)), y: y2 },
+    calm: [maker.x, y, radius, Math.min(pool.x, width - 90), y2, radius],
+  }
+}
+
+/** A share under this is no water at all, as in the shader. */
+export const DRY = 0.004
+
+type XY = [number, number]
+const path = (points: XY[]) => `M${points.map((p) => p.map((v) => v.toFixed(1)).join()).join('L')}Z`
+
+/** The river as flat shapes, for browsers without WebGL. */
+export function flatPaths(geo: Geometry, share: number, flow: number) {
+  const { y0, height, width, island } = geo
+  const left: XY[] = []
+  const right: XY[] = []
+  const seam: XY[] = []
+  for (let y = y0; y <= height; y += 24) {
+    const c = at(geo, y)
+    const w = c.w * (1 + (flow - 1) * Math.max(0, 1 - (y - y0) / 900))
+    left.push([c.x - w, y])
+    right.unshift([c.x + w, y])
+    seam.push([c.x + w * (2 * share - 1), y])
+  }
+  const sides = { maker: [[], []] as [XY[], XY[]], pool: [[], []] as [XY[], XY[]], bed: [[], []] as [XY[], XY[]] }
+  const half = at(geo, y0).w * flow
+  for (let y = (y0 % 16) + 2 - 16; y <= y0 + 2.5; y += 16) {
+    for (const who of ['maker', 'pool'] as const) {
+      const c = tributary(geo, y, who, share, flow)
+      sides[who][0].push([c.x - c.w, y])
+      sides[who][1].unshift([c.x + c.w, y])
+    }
+    // The dry bed of a maker that is out, where the shader hatches it.
+    const bed = tributary(geo, y, 'maker', 0, flow).x + half * 0.45
+    sides.bed[0].push([bed - half * 0.4, y])
+    sides.bed[1].unshift([bed + half * 0.4, y])
+  }
+  const isleLeft: XY[] = []
+  const isleRight: XY[] = []
+  for (let y = island.a; y <= island.b && y <= height; y += 20) {
+    const c = at(geo, y)
+    const gap = island.g * smooth(island.a, island.a + 260, y) * (1 - smooth(island.b - 260, island.b, y))
+    const middle = c.x + c.w * (2 * share - 1)
+    isleLeft.push([middle - gap, y])
+    isleRight.unshift([middle + gap, y])
+  }
+  return {
+    silt: path(left.concat(right)),
+    jade: path(left.concat([...seam].reverse())),
+    makerTributary: path(sides.maker[0].concat(sides.maker[1])),
+    poolTributary: path(sides.pool[0].concat(sides.pool[1])),
+    dryBed: share < DRY ? path(sides.bed[0].concat(sides.bed[1])) : '',
+    island: isleLeft.length ? path(isleLeft.concat(isleRight)) : '',
+    sea: `M0 ${geo.sea}H${width}V${height}H0Z`,
+  }
+}
