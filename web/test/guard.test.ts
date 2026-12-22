@@ -40,6 +40,19 @@ describe('test_P301_guardEdges', () => {
     assert.equal(priceAt(band, -BAND), 9587n)
   })
 
+  it('cuts both limits towards the centre where rounding would step outside', () => {
+    // reference/venues.sqrt_price_at_tick(276235): +2% is 10109.600…, −2% is 9713.145….
+    const ref = 78876293767703100956777070459843093n ** 2n
+    const band = bandAt(276235, BAND)
+    assert.equal(priceAt(band, BAND), 10109n)
+    assert.equal(priceAt(band, -BAND), 9714n)
+    const inside = (price: bigint) => {
+      const exec = (price * 10n ** 8n) << 192n
+      return (exec > ref ? exec - ref : ref - exec) <= (ref * 200n) / 10_000n
+    }
+    assert.deepEqual([10109n, 10110n, 9714n, 9713n].map(inside), [true, false, true, false])
+  })
+
   for (const zeroForOne of [true, false]) {
     const way = zeroForOne ? 'mUSDC in' : 'mMUMB in'
     it(`${way}: a fill at each displayed limit passes and one step outside fails`, () => {
