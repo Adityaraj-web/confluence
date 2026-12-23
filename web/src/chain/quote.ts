@@ -23,7 +23,7 @@ export interface QuoteInput {
 
 /** LegStatus codes (contracts/src/libraries, SplitterTypes). */
 const FILLED = 0
-const REASONS: Record<number, MakerOutReason> = { 2: 'band', 3: 'drift', 4: 'underfunded' }
+export const REASONS: Record<number, MakerOutReason> = { 2: 'band', 3: 'drift', 4: 'underfunded' }
 /** The plan ran out of gas inside the call: the answer says nothing about the pool. */
 const PLAN_SKIP_GAS = 6
 
@@ -67,4 +67,49 @@ export function makerShare(view: QuoteView): number | null {
 /** The largest ladder step that fills in full. */
 export function sliderEnd(rungs: { amount: bigint; lens: Pick<LensQuote, 'totalIn'> }[]): bigint {
   return rungs.reduce((end, r) => (r.lens.totalIn === r.amount && r.amount > end ? r.amount : end), 0n)
+}
+
+/** Exact output (P3-02): `amount` is what is asked for, `totalIn` what it costs. */
+export type ExactOutView = { amount: bigint; zeroForOne: boolean } & (
+  | { kind: 'normal'; totalIn: bigint; makerIn: bigint; poolIn: bigint; less: bigint; betterBps: bigint }
+  | { kind: 'makerOut'; totalIn: bigint; reason: MakerOutReason }
+  | { kind: 'noSplit'; totalIn: bigint }
+  | { kind: 'pastWalk'; totalIn: bigint }
+  | { kind: 'pastEnd'; upTo: bigint }
+)
+
+export interface OutInput {
+  amount: bigint
+  zeroForOne: boolean
+  lens: LensQuote
+  quoter: { ok: true; amount: bigint } | { ok: false; reason: 'notEnoughLiquidity' }
+  /** Of the token asked for. */
+  outDecimals: number
+}
+
+/** Null: keep the last numbers (the plan could not run). */
+export function toOutView({ amount, zeroForOne, lens, quoter, outDecimals }: OutInput): ExactOutView | null {
+  const base = { amount, zeroForOne }
+  if (!quoter.ok) {
+    // Past the pool's end. What the pool alone can still give, to a whole token.
+    const one = 10n ** BigInt(outDecimals)
+    return { ...base, kind: 'pastEnd', upTo: (lens.poolOnlyOut / one) * one }
+  }
+  if (lens.planCode === PLAN_SKIP_GAS) return null
+  const totalIn = quoter.amount
+  if (!lens.poolExact) return { ...base, kind: 'pastWalk', totalIn }
+  if (totalIn !== lens.totalIn)
+    return totalIn === lens.poolOnlyIn
+      ? { ...base, kind: 'makerOut', totalIn, reason: 'wouldFail' }
+      : { ...base, kind: 'noSplit', totalIn }
+
+  const filled = lens.legs.filter((l) => l.status === FILLED)
+  if (filled.length === 0)
+    return { ...base, kind: 'makerOut', totalIn, reason: REASONS[lens.legs[0]?.status ?? -1] ?? 'other' }
+  const makerIn = filled.reduce((sum, l) => sum + l.amountIn, 0n)
+  const less = lens.poolOnlyIn > totalIn ? lens.poolOnlyIn - totalIn : 0n
+  return {
+    ...base, kind: 'normal', totalIn, makerIn, poolIn: totalIn - makerIn, less,
+    betterBps: less === 0n ? 0n : (less * 10_000n) / lens.poolOnlyIn,
+  }
 }

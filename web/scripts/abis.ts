@@ -20,7 +20,9 @@ function read(path: string): string {
 
 /** The named fragments of one artifact, in the order named. Fails on a missing or ambiguous name. */
 function pick(artifact: string, type: 'function' | 'event', names: string[], inputs?: string[]): Fragment[] {
-  const abi = JSON.parse(read(`contracts/out/${artifact}.sol/${artifact}.json`)).abi as Fragment[]
+  // "File.s.sol/Name" for an interface declared inside another file.
+  const path = artifact.includes('/') ? artifact : `${artifact}.sol/${artifact}`
+  const abi = JSON.parse(read(`contracts/out/${path}.json`)).abi as Fragment[]
   return names.map((name) => {
     const found = abi.filter(
       (f) => f.type === type && f.name === name && (!inputs || f.inputs?.map((i) => i.type).join() === inputs.join()),
@@ -87,4 +89,17 @@ write('aqua', 'contracts/out/IAqua.sol', { aquaAbi: pick('IAqua', 'function', ['
 write('erc20', 'contracts/out/IERC20.sol', { erc20Abi: pick('IERC20', 'function', ['balanceOf', 'allowance']) })
 write('bandGuard', 'contracts/out/BandGuardV2.sol', {
   bandGuardAbi: pick('BandGuardV2', 'function', ['extruction', 'build']),
+})
+// For the swap page only, each in its own export so the home page's bundle does not grow.
+write('quoterOut', 'contracts/out/IV4Quoter.sol', {
+  quoterExactOutAbi: pick('IV4Quoter', 'function', ['quoteExactOutputSingle']),
+})
+write('universalRouter', 'contracts/out/DemoV2.s.sol (IUniversalRouter)', {
+  universalRouterAbi: pick('DemoV2.s.sol/IUniversalRouter', 'function', ['execute']),
+})
+write('permit2', 'contracts/out/IPermit2.sol', {
+  permit2Abi: pick('IPermit2', 'function', ['allowance', 'approve']),
+})
+write('erc20Write', 'contracts/out/IERC20.sol', {
+  erc20WriteAbi: pick('IERC20', 'function', ['approve']),
 })

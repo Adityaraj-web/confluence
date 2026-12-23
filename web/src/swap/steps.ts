@@ -1,0 +1,136 @@
+// State in, the one next step out. Pure: the main button is always this step.
+import { TOKENS } from '../chain/constants.ts'
+import { cut, trimmed } from '../chain/format.ts'
+import type { Line } from '../chain/status.ts'
+import type { Ask } from '../chain/swapReader.ts'
+import { noEthBelow, plentyWei } from './gas.ts'
+
+export interface Holding {
+  balance: bigint
+  toPermit2: bigint
+  toRouter: { amount: bigint; expiration: number; nonce: number }
+}
+export interface Account {
+  eth: bigint
+  baseFee: bigint
+  tip: bigint
+  tokens: [Holding, Holding]
+  faucet: null | { token: 0 | 1; amount: bigint; claimableAt: bigint; stocked: boolean }
+}
+export interface Pending { kind: 'rehearsal' | 'claim' | 'approve' | 'swap'; phase: 'running' | 'wallet' | 'sent'; since: bigint }
+export type Last =
+  | { kind: 'rehearsed'; baseFee: bigint; tip: bigint }
+  | { kind: 'swapped' }
+  | { kind: 'refused' }
+  | { kind: 'moved' }
+  | { kind: 'failed'; sentence: string }
+
+export interface StepInput {
+  wallet: null | { chainId: number }
+  ask: Ask | null
+  /** What the swap would take from the wallet: the amount, or the bound for exact output. */
+  paid: bigint
+  account: Account | null
+  /** Seconds. */
+  now: bigint
+  pending: Pending | null
+  last: Last | null
+}
+
+export type Step = 'rehearse' | 'switch' | 'claim' | 'approve' | 'swap' | 'wait'
+export interface NextStep {
+  step: Step
+  button: string
+  line: Line
+  alt?: 'connect' | 'rehearse'
+  disabled: boolean
+  bad: boolean
+  /** Where the wallet is on Tokens, Approve, Swap: 0 to 3. Absent without a wallet. */
+  on?: 0 | 1 | 2 | 3
+}
+
+const HELD_UP = 60n
+export const HOW_TO_GET_ETH = 'https://developers.uniswap.org/docs/unichain/getting-started/get-funds-on-unichain'
+
+const WHAT = 'A rehearsal runs the real transaction on Unichain’s latest block. It needs no wallet and sends nothing.'
+const eth = (wei: bigint) => trimmed(wei, 18, 6)
+
+const make = (step: Step, button: string, line: string | Line, more: Partial<NextStep> = {}): NextStep => ({
+  step, button, line: typeof line === 'string' ? (line ? [line] : []) : line, disabled: false, bad: false, ...more,
+})
+
+/** "14:05", with the date when it is not today. */
+function opensAt(at: bigint, now: bigint): string {
+  const date = new Date(Number(at) * 1000)
+  const time = date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+  return date.toDateString() === new Date(Number(now) * 1000).toDateString()
+    ? time
+    : `${time} on ${date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}`
+}
+
+function pendingStep({ pending, wallet, now }: StepInput & { pending: Pending }): NextStep {
+  const waited = now - pending.since
+  const on = wallet ? ({ on: pending.kind === 'claim' ? 0 : pending.kind === 'approve' ? 1 : 2 } as const) : {}
+  const off = { ...on, disabled: true }
+  if (pending.kind === 'rehearsal') return make('wait', 'Rehearsing', '', off)
+  if (pending.phase === 'running') return make('wait', 'Checking', '', off)
+  if (pending.phase === 'wallet')
+    return make('wait', 'Confirm in your wallet', waited >= HELD_UP ? 'Nothing showing? Open your wallet.' : '', off)
+  return make('wait', 'On its way', waited >= HELD_UP ? 'Still waiting.' : 'Sent. Waiting for the next block.', off)
+}
+
+export function nextStep(input: StepInput): NextStep {
+  const { wallet, ask, paid, account, now, pending, last } = input
+  if (pending) return pendingStep({ ...input, pending })
+  const idle = ask === null
+
+  if (!wallet) {
+    const rehearsed = last?.kind === 'rehearsed' ? last : null
+    return make('rehearse', rehearsed ? 'Rehearse it again' : 'Rehearse this swap',
+      rehearsed
+        ? `To swap for real, bring a wallet with a little ETH on Unichain. ${eth(plentyWei(rehearsed.baseFee, rehearsed.tip))} ETH is plenty.`
+        : WHAT,
+      { alt: 'connect', disabled: idle })
+  }
+  if (wallet.chainId !== 130) return make('switch', 'Switch to Unichain', 'Your wallet is on another network.', { on: 0 })
+  if (!account) return make('wait', 'Reading your wallet', '', { on: 0, disabled: true })
+
+  const rehearse = (line: string | Line) => make('rehearse', 'Rehearse this swap', line, { on: 0, disabled: idle })
+  if (account.eth < noEthBelow(account.baseFee, account.tip))
+    return rehearse([
+      `This wallet has no ETH on Unichain, so it can’t pay for gas. ${eth(plentyWei(account.baseFee, account.tip))} ETH is plenty. `,
+      { b: 'How to get it' },
+    ])
+
+  if (!ask) return make('swap', 'Swap', 'Type an amount.', { on: 2, disabled: true })
+  const pay = ask.zeroForOne ? 0 : 1
+  const holding = account.tokens[pay]
+  const symbol = TOKENS[pay].symbol
+
+  if (holding.balance < paid) {
+    const { faucet } = account
+    if (!faucet) return rehearse('This wallet holds less than that.')
+    if (faucet.claimableAt > now)
+      return rehearse(`You’ve had today’s test tokens. The faucet opens again at ${opensAt(faucet.claimableAt, now)}.`)
+    if (!faucet.stocked) return rehearse('The faucet is empty right now.')
+    const token = TOKENS[faucet.token]
+    return make('claim', `Get ${cut(faucet.amount, token.decimals, 0)} test ${token.symbol}`,
+      'Free, once a day. You pay only the gas.', { alt: 'rehearse', on: 0 })
+  }
+
+  const more = { alt: 'rehearse' as const }
+  if (holding.toPermit2 < paid)
+    return make('approve', `Approve ${symbol}`, 'Once for each token.', { ...more, on: 1 })
+
+  if (last?.kind === 'swapped') return make('swap', 'Swap again', '', { ...more, on: 3 })
+  if (last?.kind === 'refused') return make('swap', 'Swap', 'You turned it down in your wallet. Nothing was sent.', { ...more, on: 2 })
+  if (last?.kind === 'moved')
+    return make('swap', 'Swap at the new price',
+      'The price moved past your limit while you were signing. Nothing was sent.', { ...more, on: 2, bad: true })
+  if (last?.kind === 'failed') return make('swap', 'Swap', last.sentence, { ...more, on: 2, bad: true })
+
+  const permitted = holding.toRouter.amount >= paid && BigInt(holding.toRouter.expiration) > now
+  return make('swap', 'Swap',
+    permitted ? 'Your wallet asks once, for the swap.' : 'Your wallet asks for a signature, then the swap.',
+    { ...more, on: 2 })
+}

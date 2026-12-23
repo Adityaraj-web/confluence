@@ -49,3 +49,8 @@ export const HEAD_LAG = 2n
 export const LADDER_STEP = 50
 export const LADDER_RUNGS = 60
 export const LADDER_CHUNK = 30
+
+/** Uniswap's Universal Router and Permit2 on Unichain, as contracts/script/DemoV2.s.sol uses them (both live P2-03
+ *  swaps went through them). Only the swap page sends to them. */
+export const UNIVERSAL_ROUTER: Hex = '0xEf740bf23aCaE26f6492B10de645D6B98dC8Eaf3'
+export const PERMIT2: Hex = '0x000000000022D473030F116dDEE9F6B43aC78BA3'

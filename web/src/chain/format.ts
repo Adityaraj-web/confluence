@@ -29,3 +29,10 @@ export function parseAmount(text: string, decimals: number): bigint | null {
     BigInt(fraction.slice(0, decimals).padEnd(decimals, '0') || '0')
   return units === 0n ? null : units
 }
+
+/** `cut`, but a remainder rounds the last digit shown up: what is paid is never understated. */
+export function cutUp(value: bigint, decimals: number, places: number): string {
+  if (places >= decimals) return cut(value, decimals, places)
+  const step = 10n ** BigInt(decimals - places)
+  return cut(((value + step - 1n) / step) * step, decimals, places)
+}
