@@ -24,6 +24,16 @@ const deployments = JSON.parse(readFileSync(new URL('../../deployments/unichain.
 }
 const testFaucets = ['0xfafafafafafafafafafafafafafafafafafafafa'].filter((a) => a !== deployments.demo.faucet?.address)
 
+// Only `demo` of the history goes into a page (D-97): the record grows with every swap, the page must not.
+const history = JSON.parse(readFileSync(new URL('../src/data/history.json', import.meta.url), 'utf8')) as {
+  schema: string
+  events: { tx: string }[]
+  demo: Record<string, { tx: string }>
+}
+const recorded = readFileSync(new URL('../../deployments/unichain.json', import.meta.url), 'utf8')
+const shown = new Set(Object.values(history.demo).map((s) => s.tx))
+const unshown = [history.schema, ...history.events.map((e) => e.tx).filter((tx) => !shown.has(tx) && !recorded.includes(tx))]
+
 const problems: string[] = []
 let fonts = 0
 for (const file of files) {
@@ -34,6 +44,7 @@ for (const file of files) {
     if (text.includes(word.toLowerCase())) problems.push(`${file.name} contains ${word.length > 20 ? 'an anvil key' : word}`)
   for (const address of testFaucets)
     if (text.includes(address)) problems.push(`${file.name} holds a test faucet’s address`)
+  if (unshown.some((mark) => text.includes(mark.toLowerCase()))) problems.push(`${file.name} holds the history’s events`)
 }
 
 interface Chunk { file: string; imports?: string[]; dynamicImports?: string[] }

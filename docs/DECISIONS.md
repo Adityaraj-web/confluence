@@ -861,3 +861,7 @@ Adityaraj at C2: in one column the breakdown is below the fold, so the answer wa
 ## D-96 P3-02: a replaced or cancelled transaction (Dec 23, 2026)
 
 The pending record keeps the sender's nonce: the higher of the wallet's and a node's pending count, read before sending, then the transaction's own as soon as `eth_getTransactionByHash` shows it. With no receipt, the count is read at a named block, and if it has passed the nonce, the receipt is read again from the same endpoint. The form unlocks only when this still holds 10 blocks later, so a node whose receipts lag its count, or one that stands still, cannot trigger it. The line is "This was replaced or cancelled in your wallet. Check your wallet's activity.", at whatever step follows. It never says that nothing was sent: the replacement may be the same swap.
+
+## D-97 P3-02: the pages take only `demo` from the history (Dec 23, 2026)
+
+`web/src/data/history.json` stays the committed record of every hook event. A build takes only its `demo` block (the first filled swap of each kind), by a small plugin in `vite.config.ts`, so later swaps do not change the home page's size. `scripts/budget.ts` fails a build that holds the record's schema or an event the pages do not show. Home: 144,824 B before, 144,078 B after (limit 146,000).
