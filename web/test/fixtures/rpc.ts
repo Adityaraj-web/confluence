@@ -1,10 +1,12 @@
 // A scripted JSON-RPC node for the reader's tests and the browser tests. It decodes each call with the real ABIs and
 // fails on anything it was not told about, so a new read can't pass unnoticed.
-import { decodeFunctionData, encodeFunctionResult, multicall3Abi, numberToHex } from 'viem'
+import { decodeFunctionData, encodeFunctionResult, multicall3Abi, numberToHex, toFunctionSelector } from 'viem'
 import { hookReadAbi } from '../../src/abi/hook.ts'
 import { lensAbi } from '../../src/abi/lens.ts'
 import { quoterAbi } from '../../src/abi/quoter.ts'
-import { HOOK, LENS, QUOTER } from '../../src/chain/constants.ts'
+import { quoterExactOutAbi } from '../../src/abi/quoterOut.ts'
+import { poolManagerAbi } from '../../src/abi/poolManager.ts'
+import { HOOK, LENS, POOL_MANAGER, QUOTER } from '../../src/chain/constants.ts'
 import type { Hex } from '../../src/chain/reader.ts'
 import { HASH, MAKER } from './lens.ts'
 
@@ -14,6 +16,10 @@ export interface World {
   /** Encoded Lens answer for an exact-input amount. */
   lens(amount: bigint, zeroForOne: boolean): Hex
   quoter(amount: bigint, zeroForOne: boolean): { out: bigint } | { revert: Hex }
+  /** The swap page's reads. A world without them answers none. */
+  lensOut?(amount: bigint, zeroForOne: boolean): Hex
+  quoterOut?(amount: bigint, zeroForOne: boolean): { in: bigint } | { revert: Hex }
+  slot0?(): { sqrtPriceX96: bigint; tick: number }
 }
 
 export interface Seen { method: string; to?: string; block?: bigint; amounts: bigint[] }
@@ -34,8 +40,25 @@ function ethCall(world: World, to: string, data: Hex, seen: Seen): { data: Hex }
   const target = to.toLowerCase()
   if (target === LENS.toLowerCase()) {
     const [, zeroForOne, specified] = decodeFunctionData({ abi: lensAbi, data }).args as [unknown, boolean, bigint]
+    if (specified > 0n && world.lensOut) {
+      seen.amounts.push(specified)
+      return { data: world.lensOut(specified, zeroForOne) }
+    }
     seen.amounts.push(-specified)
     return { data: world.lens(-specified, zeroForOne) }
+  }
+  if (target === QUOTER.toLowerCase() && data.startsWith(toFunctionSelector(quoterExactOutAbi[0])) && world.quoterOut) {
+    const params = decodeFunctionData({ abi: quoterExactOutAbi, data }).args[0]
+    seen.amounts.push(params.exactAmount)
+    const answer = world.quoterOut(params.exactAmount, params.zeroForOne)
+    if ('revert' in answer) return answer
+    return { data: encodeFunctionResult({ abi: quoterExactOutAbi, functionName: 'quoteExactOutputSingle', result: [answer.in, 250_000n] }) }
+  }
+  if (target === POOL_MANAGER.toLowerCase() && world.slot0) {
+    decodeFunctionData({ abi: poolManagerAbi, data })
+    const { sqrtPriceX96, tick } = world.slot0()
+    const word = sqrtPriceX96 | (BigInt.asUintN(24, BigInt(tick)) << 160n) | (3000n << 208n)
+    return { data: numberToHex(word, { size: 32 }) }
   }
   if (target === QUOTER.toLowerCase()) {
     const params = decodeFunctionData({ abi: quoterAbi, data }).args![0] as { zeroForOne: boolean; exactAmount: bigint }
@@ -62,6 +85,9 @@ export function answer(world: World, head: bigint, method: string, params: unkno
   log.push(seen)
   if (method === 'eth_blockNumber') return { result: numberToHex(head) }
   if (method === 'eth_chainId') return { result: '0x82' }
+  if (method === 'eth_maxPriorityFeePerGas') return { result: numberToHex(1_000_000n) }
+  if (method === 'eth_getBlockByNumber')
+    return { result: { number: params[0], timestamp: numberToHex(1_797_900_000n), baseFeePerGas: numberToHex(500_000n) } }
   if (method !== 'eth_call') throw new Error(`unknown method ${method}`)
   const [call, tag] = params as [{ to: string; data: Hex }, Hex]
   seen.to = call.to.toLowerCase()

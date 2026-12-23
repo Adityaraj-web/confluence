@@ -98,7 +98,7 @@ async function readQuoter(client: Client, amount: bigint, zeroForOne: boolean, b
   }
 }
 
-function revertData(error: unknown): Hex | undefined {
+export function revertData(error: unknown): Hex | undefined {
   if (!(error instanceof BaseError)) return undefined
   const { data } = error.walk() as { data?: Hex | { data?: Hex } }
   return typeof data === 'object' ? data.data : data
