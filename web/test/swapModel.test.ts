@@ -118,7 +118,8 @@ describe('test_P302_staleQuote: the answer on screen is for another amount than 
     assert.equal(m.slip.head, 'Swapped')
     assert.equal(m.slip.stamp, 'In block 67,228,041.')
     assert.equal(m.slip.link, `https://uniscan.xyz/tx/${hash}`)
-    assert.equal(m.brief, null)
+    // Under the button too, for one column.
+    assert.deepEqual(m.brief, { text: 'You got 991.5498 mMUMB.', link: `https://uniscan.xyz/tx/${hash}` })
   })
 
   it('while the wallet is open the form is locked; once sent there is a link', () => {
@@ -133,7 +134,8 @@ describe('test_P302_staleQuote: the answer on screen is for another amount than 
     const choices = [{ uuid: 'a', name: 'One', rdns: 'io.one' }]
     assert.deepEqual(model(input({ choices })).choices, choices)
     assert.equal(model(input()).choices, null)
-    assert.equal(plain(model(input({ noWallet: 'No wallet in this browser.' })).step.line), 'No wallet in this browser.')
+    const none = model(input({ noWallet: 'No wallet in this browser.' }))
+    assert.deepEqual([plain(none.alert), plain(none.step.line)], ['No wallet in this browser.', ''])
   })
 
   it('test_P302_staleQuote: Swap never takes its limit from the recorded quote', () => {

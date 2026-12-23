@@ -865,3 +865,9 @@ The pending record keeps the sender's nonce: the higher of the wallet's and a no
 ## D-97 P3-02: the pages take only `demo` from the history (Dec 23, 2026)
 
 `web/src/data/history.json` stays the committed record of every hook event. A build takes only its `demo` block (the first filled swap of each kind), by a small plugin in `vite.config.ts`, so later swaps do not change the home page's size. `scripts/budget.ts` fails a build that holds the record's schema or an event the pages do not show. Home: 144,824 B before, 144,078 B after (limit 146,000).
+
+## D-98 P3-02: outcomes and blockers above the button; the line after a swap (Dec 23, 2026)
+
+Adityaraj. The line under the steps ended below the first screen at 1520x730 and at 390x844. Outcomes and blockers (turned down, price moved, failed, replaced, no ETH, wrong network, faucet empty or claimed, holds less than asked, no wallet found) now take the gain sentence's place above the button. Explanations and progress stay below. The alert is laid over the hidden gain sentence, anchored above the button, so the button cannot move. After a sent swap, in one column, the line under the button says what was received and links to Uniscan (as D-92 does for a rehearsal). This departs from `docs/design/p3-02-swap.html`, which is not edited.
+
+Also: a wallet's `accountsChanged` with the same address (any case) or `chainChanged` with the same chain is ignored, so a repeat on unlock does not drop a press.

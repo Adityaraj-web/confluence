@@ -136,3 +136,31 @@ describe('test_P302_wallets', () => {
     assert.deepEqual(t.heard.at(-1), null)
   })
 })
+
+describe('test_P302_repeats', () => {
+  const connect = async () => {
+    const one = fake('io.one')
+    const t = setup([one.found])
+    t.store.start()
+    await t.store.connect()
+    t.heard.length = 0
+    return { ...t, one }
+  }
+
+  it('the same account and the same chain again, as some wallets send on unlock: nothing is heard', async () => {
+    const t = await connect()
+    for (const account of [OWNER, OWNER.toLowerCase(), `0x${OWNER.slice(2).toUpperCase()}`]) t.one.handlers.accountsChanged!([account])
+    for (const chain of ['0x82', '0x0082']) t.one.handlers.chainChanged!(chain)
+    assert.deepEqual(t.heard, [])
+    assert.equal(t.store.get().owner, OWNER)
+  })
+
+  it('a real change is still heard', async () => {
+    const t = await connect()
+    t.one.handlers.chainChanged!('0x1')
+    t.one.handlers.chainChanged!('0x82')
+    const other = `0x${'99'.repeat(20)}` as Hex
+    t.one.handlers.accountsChanged!([other])
+    assert.deepEqual(t.heard, [OWNER, OWNER, other])
+  })
+})

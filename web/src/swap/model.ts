@@ -59,8 +59,11 @@ export interface Model {
   held: string | null
   reach: { share: number; flow: number; makerOut: boolean; maker: string | null; pool: string | null; busy: boolean }
   gain: Line
-  /** A rehearsal's answer in one line, for under the button where the breakdown is out of view (D-92). */
-  brief: string | null
+  /** An outcome or a blocker, in the gain sentence's place above the button (D-98). */
+  alert: Line
+  /** The answer in one line, for under the button where the breakdown is out of view: a rehearsal's (D-92) or a sent
+   *  swap's, with its transaction. */
+  brief: { text: string; link?: string } | null
   /** `waiting`: the quote for what is typed is not here yet, so Rehearse and Swap can't be pressed. */
   step: NextStep & { waiting: boolean; link?: string }
   /** The wallet is open on something: the form can't change under it. */
@@ -223,12 +226,19 @@ export function model(input: ModelInput): Model {
     if (usable.baseFee > 0n) rows.push({ label: 'Gas', value: gasRow(usable.baseFee, usable.tip) })
   }
 
-  const brief = !outcome || outcome.sent ? null
-    : outcome.mode === 'in'
-      ? `You’d get ${amountOf(outcome.got, TOKENS[outcome.zeroForOne ? 1 : 0], cut)}. Nothing was sent.`
-      : `You’d pay ${amountOf(outcome.paid, TOKENS[outcome.zeroForOne ? 0 : 1], cutUp)}. Nothing was sent.`
+  const brief: Model['brief'] = !outcome ? null
+    : outcome.sent
+      ? { text: `You got ${amountOf(outcome.got, TOKENS[outcome.zeroForOne ? 1 : 0], cut)}.`, link: outcome.hash && `${UNISCAN}${outcome.hash}` }
+      : {
+          text: outcome.mode === 'in'
+            ? `You’d get ${amountOf(outcome.got, TOKENS[outcome.zeroForOne ? 1 : 0], cut)}. Nothing was sent.`
+            : `You’d pay ${amountOf(outcome.paid, TOKENS[outcome.zeroForOne ? 0 : 1], cutUp)}. Nothing was sent.`,
+        }
 
   const holding = wallet && account && wallet.chainId === 130 ? account.tokens[zeroForOne ? 0 : 1] : null
+  const blocked = !!input.noWallet && !wallet
+  const alert: Line = blocked ? [input.noWallet!] : next.alert ? next.line : []
+
   // Read with the quote, so it shows with no wallet.
   const faucet = answer?.faucet
   const note = faucet && faucet.stocked
@@ -249,10 +259,12 @@ export function model(input: ModelInput): Model {
       busy: pending !== null,
     },
     gain,
+    alert,
     brief,
     step: {
       ...next, waiting, disabled: next.disabled || waiting || (next.step === 'rehearse' && !fillable),
-      ...(input.noWallet && !wallet ? { line: [input.noWallet], bad: false } : {}),
+      ...(alert.length ? { line: [] } : {}),
+      ...(blocked ? { bad: false } : {}),
       ...(pending?.phase === 'sent' && input.hash ? { link: `${UNISCAN}${input.hash}` } : {}),
     },
     locked: pending?.phase === 'wallet',

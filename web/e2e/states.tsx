@@ -3,6 +3,7 @@
 import { createRoot } from 'react-dom/client'
 import dep from '../../deployments/unichain.json' with { type: 'json' }
 import type { Hex } from '../src/chain/reader.ts'
+import { MAKER_OUT } from '../src/chain/status.ts'
 import { useStill } from '../src/page/still.ts'
 import { model, type ModelInput, type Outcome } from '../src/swap/model.ts'
 import { decodeSwap, type Log } from '../src/swap/receipt.ts'
@@ -62,7 +63,7 @@ const INPUTS: Record<StateName, Partial<ModelInput>> = {
   'Wrong network': { wallet: { ...wallet, chainId: 1 }, account: account() },
   'No ETH': { wallet, account: account({ eth: 0n }) },
   'No tokens': { wallet, account: empty() },
-  'Claimed today': { wallet, account: { ...empty(), faucet: { token: 1, amount: 1000n * 10n ** 18n, claimableAt: NOW + 3600n, stocked: true } } },
+  'Claimed today': { wallet, account: { ...empty(), faucet: { token: 1, amount: 1000n * 10n ** 18n, claimableAt: NOW + 86_000n, stocked: true } } },
   'Faucet empty': { wallet, account: { ...empty(), faucet: { token: 1, amount: 1000n * 10n ** 18n, claimableAt: 0n, stocked: false } } },
   'Reading the wallet': { wallet },
   'Permitted': { wallet, account: account({ tokens: [permitted(1_000_000_000n), holding(0n, 0n)] }) },
@@ -78,6 +79,10 @@ const INPUTS: Record<StateName, Partial<ModelInput>> = {
   'Turned down': { ...connected, last: { kind: 'refused' } },
   'Price moved': { ...connected, last: { kind: 'moved' } },
   'Failed on chain': { ...connected, last: { kind: 'failed', sentence: 'The price moved past your limit.' } },
+  // The longest sentences the page has.
+  'Signature used': { ...connected, last: { kind: 'failed', sentence: 'Your signature was already used, and the router is permitted now. Press Swap again: your wallet asks only once. Nothing was sent.' } },
+  'Maker skipped': { ...connected, last: { kind: 'failed', sentence: `${MAKER_OUT.underfunded} Nothing was sent.` } },
+  'Holds less': { wallet, account: { ...empty(), faucet: null } },
   'Maker out': { quote: quoteShown('in', makerOut(AT_1000, 2)) },
   'Too much': { text: '5,000', quote: { ...quoteShown('in', tooBig, true, false), end: { true: 2_950_000_000n } } },
   'Exact output': { mode: 'out', text: '991.5499', quote: quoteShown('out') },

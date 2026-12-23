@@ -112,7 +112,7 @@ describe('test_P302_rehearsal', () => {
     const s = store.get()
     assert.equal(s.outcome, null)
     const m = model(input(s))
-    assert.equal(plain(m.step.line), 'The rehearsal failed at block 67,229,725. The price moved past your limit. Nothing was sent.')
+    assert.equal(plain(m.alert), 'The rehearsal failed at block 67,229,725. The price moved past your limit. Nothing was sent.')
     assert.equal(m.step.bad, true)
     assert.equal(m.slip.head, 'This swap')
   })

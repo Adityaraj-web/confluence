@@ -78,6 +78,8 @@ class Stop extends Error {
 }
 const stop = (sentence: string) => new Stop({ kind: 'failed', sentence: `${sentence} ${NOTHING}` })
 
+const sameAccount = (a: Hex, b: Hex | null) => a.toLowerCase() === b?.toLowerCase()
+
 const turnedDown = (error: unknown) => (error as { code?: number })?.code === 4001
 
 function claimSentence(data: Hex): string {
@@ -471,7 +473,7 @@ export function createFlow({ read, faucet, storage, clock, sleep }: FlowDeps) {
     },
     async connect(wallet: Provider, owner: Hex) {
       provider = wallet
-      if (owner !== state.owner) publish({ owner, account: null })
+      if (!sameAccount(owner, state.owner)) publish({ owner, account: null })
       await refresh()
     },
     disconnect() {
@@ -483,7 +485,7 @@ export function createFlow({ read, faucet, storage, clock, sleep }: FlowDeps) {
     walletChanged(owner: Hex | null) {
       drop('Your wallet changed.')
       if (!owner) return this.disconnect()
-      if (owner !== state.owner) publish({ owner, account: null, ...(state.pending ? {} : { last: null, outcome: null }) })
+      if (!sameAccount(owner, state.owner)) publish({ owner, account: null, ...(state.pending ? {} : { last: null, outcome: null }) })
       void refresh()
     },
     /** What is typed now. A result belongs to the amount it was for. */

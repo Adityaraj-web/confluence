@@ -249,3 +249,11 @@ Open `/swap?debug` with the trader wallet, after the record is committed and pus
 7. Lighthouse on the preview's `/swap` (accessibility 100).
 
 **Putting the pool back:** `pnpm --dir web pool` reads the chain and prints at most one swap, the `cast send … mint` command and the `/swap` link.
+
+## As run, Dec 23, 2026 (P3-02)
+| Step | What happened |
+| --- | --- |
+| Go gate | GO at block 67309124 (`docs/evidence/p3-02-faucet-gate.md`), total priced at 0.000001058720 ETH. |
+| Broadcast | Owner, from eacf5a5: faucet `0x7866cc42c076D44be8e25c505e2d0F275e14bbA4` at block 67309184 (nonce 22), mints at 67309186 and 67309188 (nonces 23, 24). Fees 0.000000325 ETH. |
+| Record | `demo.faucet`. Checked against the chain: receipts, creation input, runtime code equal to the local build, immutables, both balances. |
+| Blockscout | Not submitted by `verify.sh`: its API answered with a Cloudflare browser challenge (`docs/evidence/p3-02-faucet-verify.md`). |

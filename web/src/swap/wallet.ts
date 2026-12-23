@@ -80,10 +80,13 @@ export function createWallets({ target, storage, connected, changed, disconnecte
     const onAccounts = (accounts: Hex[]) => {
       const owner = accounts[0]
       if (!owner) return disconnect()
+      // Some wallets say it again on unlock. A repeat is no change, and must not drop a press.
+      if (owner.toLowerCase() === state.owner?.toLowerCase()) return
       publish({ owner })
       changed(owner)
     }
     const onChain = (chain: string) => {
+      if (Number(chain) === state.chainId) return
       publish({ chainId: Number(chain) })
       if (state.owner) changed(state.owner)
     }

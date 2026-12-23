@@ -19,6 +19,7 @@ async function open(page: Page, { chain = new Chain(), wallet = new MockWallet(c
 }
 const go = (page: Page) => page.locator('.go')
 const say = (page: Page) => page.locator('.say')
+const alert = (page: Page) => page.locator('.alert')
 
 /** Connected on Unichain with the tokens and the token approval, ready to swap 1,000 mUSDC. */
 async function ready(page: Page, chain = new Chain()) {
@@ -59,10 +60,11 @@ test('test_P302_path: connect, switch, claim, approve, sign, swap, with the butt
   await expect(slip.locator('h2')).toHaveText('Swapped')
   // The whole claim is spent and today's is taken: there is nothing to swap again with.
   await expect(go(page)).toHaveText('Rehearse this swap')
-  await expect(say(page)).toContainText('You’ve had today’s test tokens.')
+  await expect(alert(page)).toContainText('You’ve had today’s test tokens.')
   await expect(slip.locator('dt').first()).toHaveText('You got')
   await expect(slip.locator('a')).toHaveAttribute('href', `https://uniscan.xyz/tx/${wallet.sent[2]!.hash}`)
-  await expect(page.locator('.brief')).toHaveCount(0)
+  // In two columns the slip is beside the form, so the line under the button stays hidden (D-92).
+  await expect(page.locator('.brief')).toBeHidden()
 
   expect(wallet.sent.map((t) => t.to.toLowerCase())).toEqual(
     [TEST_FAUCET, TOKENS[1].address, UNIVERSAL_ROUTER].map((a) => a.toLowerCase()))
@@ -138,6 +140,28 @@ test('test_P302_pending: asked, sent, and a reload that keeps waiting and offers
   expect(wallet.sent).toHaveLength(1)
 })
 
+test('test_P302_swappedResult: in one column the line under the button says what was received, with the link', async ({ page }) => {
+  const chain = new Chain()
+  const wallet = new MockWallet(chain)
+  wallet.chainId = '0x82'
+  chain.wallet.balance = [5_000_000_000n, 0n]
+  chain.wallet.toPermit2 = [1n << 255n, 0n]
+  await open(page, { chain, wallet, size: { width: 390, height: 844 } })
+  await page.locator('#wallet').click()
+  await expect(go(page)).toHaveText('Swap')
+  await go(page).click()
+  const brief = page.locator('.brief')
+  await expect(brief).toHaveText('You got 975.0000 mMUMB. See it on Uniscan')
+  await expect(brief.getByRole('link')).toHaveAttribute('href', `https://uniscan.xyz/tx/${wallet.sent[0]!.hash}`)
+  expect(await page.evaluate(() => scrollY)).toBe(0)
+  const [at, button] = [(await brief.boundingBox())!, (await go(page).boundingBox())!]
+  expect(at.y).toBeGreaterThanOrEqual(button.y + button.height)
+  expect(at.y + at.height).toBeLessThanOrEqual(844)
+  // Another amount: the result goes.
+  await page.locator('#a').fill('500')
+  await expect(brief).toHaveCount(0)
+})
+
 test('test_P302_replaced: cancelled in the wallet after a reload, the form unlocks and says so', async ({ page }) => {
   const { chain, wallet } = await ready(page)
   wallet.slow = true
@@ -150,7 +174,7 @@ test('test_P302_replaced: cancelled in the wallet after a reload, the form unloc
   chain.wallet.balance = [1_000_000n, 0n]
   await expect(async () => {
     chain.head += 5n
-    await expect(say(page)).toHaveText('This was replaced or cancelled in your wallet. Check your wallet’s activity.', { timeout: 500 })
+    await expect(alert(page)).toHaveText('This was replaced or cancelled in your wallet. Check your wallet’s activity.', { timeout: 500 })
   }).toPass({ timeout: 30_000 })
   await expect(page.locator('#pay .held')).toContainText('You hold 1 mUSDC.')
   await expect(go(page)).not.toHaveText('On its way')
@@ -162,7 +186,7 @@ test('test_P302_nothingSent: the signature turned down', async ({ page }) => {
   const { wallet } = await ready(page)
   wallet.refuse = 'eth_signTypedData_v4'
   await go(page).click()
-  await expect(say(page)).toHaveText('You turned it down in your wallet. Nothing was sent.')
+  await expect(alert(page)).toHaveText('You turned it down in your wallet. Nothing was sent.')
   expect(wallet.sent).toEqual([])
 })
 
@@ -172,7 +196,7 @@ test('test_P302_nothingSent: the price moved while signing', async ({ page }) =>
   chain.change(() => ({ quoter: 960n * 10n ** 18n }))
   await go(page).click()
   await expect(go(page)).toHaveText('Swap at the new price')
-  await expect(say(page)).toContainText('Nothing was sent.')
+  await expect(alert(page)).toContainText('Nothing was sent.')
   expect(wallet.sent).toEqual([])
 })
 
@@ -184,7 +208,7 @@ test('test_P302_nothingSent: the rehearsal drops the maker', async ({ page }) =>
   await expect.poll(() => chain.log.filter((r) => r.method === 'eth_estimateGas').length).toBe(1)
   chain.change(() => ({ ...out(2, 1_000_000_000n), quoter: 975n * 10n ** 18n }))
   release()
-  await expect(say(page)).toContainText('Nothing was sent.')
+  await expect(alert(page)).toContainText('Nothing was sent.')
   expect(wallet.sent).toEqual([])
 })
 
@@ -195,7 +219,7 @@ test('test_P302_nothingSent: the wallet on another network at the last moment', 
   await expect(go(page)).toHaveText('Checking')
   wallet.chainId = '0x1'
   release()
-  await expect(say(page)).toContainText('Your wallet is on another network. Nothing was sent.')
+  await expect(alert(page)).toContainText('Your wallet is on another network. Nothing was sent.')
   expect(wallet.sent).toEqual([])
 })
 
@@ -218,7 +242,7 @@ test('test_P302_wallets: one button each when there are several, and a line when
   await chain.attach(page)
   await page.goto('/swap')
   await page.locator('#wallet').click()
-  await expect(say(page)).toHaveText('No wallet in this browser.')
+  await expect(alert(page)).toHaveText('No wallet in this browser.')
   await new MockWallet(chain).attach(page, { name: 'One', rdns: 'test.one' })
   await second.attach(page, { name: 'Two', rdns: 'test.two' })
   await page.reload()

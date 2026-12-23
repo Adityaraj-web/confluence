@@ -13,6 +13,7 @@ import { TOKENS, UNIVERSAL_ROUTER } from '../src/chain/constants.ts'
 import type { Hex } from '../src/chain/reader.ts'
 import type { Ask } from '../src/chain/swapReader.ts'
 import { createFlow, PENDING_KEY } from '../src/swap/flow.ts'
+import { createWallets } from '../src/swap/wallet.ts'
 import { AT_1000, encodeLens } from './fixtures/lens.ts'
 import {
   answer, BLOCK_TIME, TEST_FAUCET, walletState, type Seen, type WalletState, type World,
@@ -445,5 +446,66 @@ describe('test_P302_replaced', () => {
     await blocks(t, 30)
     assert.equal(t.flow.get().pending?.phase, 'sent')
     assert.equal(JSON.parse(t.storage.get(PENDING_KEY)!).nonce, 9)
+  })
+})
+
+describe('test_P302_repeats', () => {
+  /** The wallet's events through wallet.ts into the flow, wired as SwapPage wires them. */
+  async function wired() {
+    const t = setup()
+    const handlers: Record<string, (value: unknown) => void> = {}
+    const window = new EventTarget()
+    const wallets = createWallets({
+      target: window, storage: null,
+      connected: (provider, owner) => void t.flow.connect(provider, owner),
+      changed: (owner) => t.flow.walletChanged(owner),
+      disconnected: () => t.flow.disconnect(),
+    })
+    const { request } = t.provider
+    let whileSigning = () => {}
+    const provider = {
+      request: async (args: { method: string; params?: unknown[] }) => {
+        if (args.method === 'eth_requestAccounts') return t.s.accounts
+        if (args.method === 'eth_signTypedData_v4') whileSigning()
+        return request(args)
+      },
+      on: (event: string, handler: (value: never) => void) => void (handlers[event] = handler as (value: unknown) => void),
+    }
+    window.addEventListener('eip6963:requestProvider', () => window.dispatchEvent(Object.assign(
+      new Event('eip6963:announceProvider'), { detail: { info: { uuid: '1', name: 'One', rdns: 'io.one' }, provider } })))
+    wallets.start()
+    await wallets.connect()
+    await t.until(() => t.flow.get().account !== null)
+    return { ...t, handlers, signing: (run: () => void) => (whileSigning = run) }
+  }
+
+  it('repeats while the wallet signs: the signature is kept and the swap is sent', async () => {
+    const t = await wired()
+    t.signing(() => {
+      t.handlers.accountsChanged!([OWNER.toLowerCase()])
+      t.handlers.chainChanged!('0x82')
+    })
+    void swap(t)
+    await t.until(() => t.s.sent.length === 1)
+    assert.equal(t.s.signed.length, 1)
+  })
+
+  it('a real change while the wallet signs still drops the press', async () => {
+    for (const change of [['chainChanged', '0x1'], ['accountsChanged', [`0x${'99'.repeat(20)}`]]] as const) {
+      const t = await wired()
+      t.signing(() => t.handlers[change[0]]!(change[1]))
+      await swap(t)
+      assert.equal(t.s.sent.length, 0, change[0])
+      assert.equal(t.flow.get().pending, null)
+    }
+  })
+
+  it('the flow takes the same address in another case as the same account', async () => {
+    const t = await connected()
+    const lower = OWNER.toLowerCase() as Hex
+    t.flow.walletChanged(lower)
+    assert.ok(t.flow.get().account, 'the reading was thrown away')
+    await t.flow.connect(t.provider, lower)
+    assert.equal(t.flow.get().owner, OWNER)
   })
 })

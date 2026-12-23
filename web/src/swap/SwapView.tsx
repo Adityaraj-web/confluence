@@ -83,7 +83,11 @@ export default function SwapView({ m, still, paused, on, onStats }: {
               onChange={(e) => on.onGet(e.target.value)} onBlur={on.onTidy} />
             <span className="unit">{m.get.symbol}</span>
           </div>
-          <p className="gain" id="gain">{sentence(m.gain)}</p>
+          <div className="told">
+            {/* Kept in place, only unseen: the alert takes its room and the button does not move. */}
+            <p className={m.alert.length ? 'gain unseen' : 'gain'} id="gain">{sentence(m.gain)}</p>
+            <p className={m.step.bad ? 'alert bad' : 'alert'} role="status">{stepLine(m.alert)}</p>
+          </div>
           <div className="act" id="act">
             {m.choices ? (
               <div className="wallets" role="group" aria-label="Choose a wallet">
@@ -97,7 +101,12 @@ export default function SwapView({ m, still, paused, on, onStats }: {
                 aria-disabled={m.step.waiting || undefined} onClick={m.step.waiting ? undefined : on.onStep}>
                 {m.step.button}
               </button>
-              {m.brief && <p className="brief">{m.brief} <a href="#slip">See the breakdown</a></p>}
+              {m.brief && (
+                <p className="brief">
+                  {m.brief.text}{' '}
+                  {m.brief.link ? <a href={m.brief.link}>See it on Uniscan</a> : <a href="#slip">See the breakdown</a>}
+                </p>
+              )}
               {m.step.alt && (
                 <button type="button" className="alt" onClick={on.onAlt}>
                   {m.step.alt === 'connect' ? 'Connect a wallet' : 'Rehearse'}

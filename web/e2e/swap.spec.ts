@@ -114,7 +114,7 @@ test('test_P302_staleQuote: typed, then pressed before the new quote arrives: no
 })
 
 const simulations = (chain: Chain) => chain.log.filter((r) => r.method === 'eth_simulateV1')
-const line = (page: Page) => page.locator('.say')
+const line = (page: Page) => page.locator('.alert:not(:empty), .say:not(:empty)')
 
 test('test_P302_rehearsal: with no wallet, what you would get, at which block, and that nothing was sent', async ({ page }) => {
   const chain = await open(page)
@@ -170,6 +170,32 @@ test('test_P302_phoneResult: not in two columns, where the breakdown is beside t
   await page.locator('.go').click()
   await expect(page.locator('#slip h2')).toHaveText('Rehearsed')
   await expect(page.locator('.brief')).toBeHidden()
+})
+
+test('test_P302_alert: an outcome or a blocker is above the button, on the first screen, and the button stays put', async ({ page }) => {
+  test.setTimeout(200_000)
+  const ALERTS = ['Turned down', 'Price moved', 'Failed on chain', 'Signature used', 'Maker skipped', 'Replaced',
+    'No ETH', 'Wrong network', 'Faucet empty', 'Claimed today', 'Holds less', 'No wallet found'] as const
+  for (const size of [LAPTOP, PHONE]) {
+    await state(page, 'Ready', size)
+    const usual = (await page.locator('.go').boundingBox())!
+    await expect(page.locator('.alert')).toBeEmpty()
+    await expect(page.locator('.gain')).toBeVisible()
+    for (const name of ALERTS) {
+      const where = `${name} at ${size.width}x${size.height}`
+      await state(page, name, size)
+      const alert = page.locator('.alert')
+      await expect(alert, where).not.toBeEmpty()
+      await expect(page.locator('.gain'), where).toBeHidden()
+      await expect(page.locator('.say'), where).toBeEmpty()
+      const [at, go, above] = [(await alert.boundingBox())!, (await page.locator('.go').boundingBox())!,
+        (await page.locator('#b').boundingBox())!]
+      expect(go.y, `${where}: the button moved`).toBe(usual.y)
+      expect(at.y + at.height, `${where}: over the button`).toBeLessThanOrEqual(go.y)
+      expect(at.y, `${where}: over the amount`).toBeGreaterThanOrEqual(above.y + above.height - 1)
+      expect(at.y + at.height, where).toBeLessThanOrEqual(size.height)
+    }
+  }
 })
 
 test('test_P302_rehearsal: exact output, and the other direction', async ({ page }) => {

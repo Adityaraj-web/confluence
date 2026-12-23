@@ -50,6 +50,8 @@ export interface NextStep {
   alt?: 'connect' | 'rehearse'
   disabled: boolean
   bad: boolean
+  /** The line is an outcome or a blocker, not an explanation: it is shown above the button (D-98). */
+  alert?: boolean
   /** Where the wallet is on Tokens, Approve, Swap: 0 to 3. Absent without a wallet. */
   on?: 0 | 1 | 2 | 3
 }
@@ -65,14 +67,15 @@ const make = (step: Step, button: string, line: string | Line, more: Partial<Nex
 })
 
 const REFUSED = 'You turned it down in your wallet. Nothing was sent.'
+const alert = true
 
 /** Never "nothing was sent": the replacement may be the same swap. */
 const REPLACED = 'This was replaced or cancelled in your wallet. Check your wallet’s activity.'
 
 /** A step, saying what became of the last press at it, if it did not go through. */
 function after(last: Last | null, next: NextStep): NextStep {
-  if (last?.kind === 'refused') return { ...next, line: [REFUSED] }
-  if (last?.kind === 'failed') return { ...next, line: [last.sentence], bad: true }
+  if (last?.kind === 'refused') return { ...next, line: [REFUSED], alert }
+  if (last?.kind === 'failed') return { ...next, line: [last.sentence], bad: true, alert }
   return next
 }
 
@@ -99,7 +102,7 @@ function pendingStep({ pending, wallet, now }: StepInput & { pending: Pending })
 export function nextStep(input: StepInput): NextStep {
   const next = stepFor(input)
   // Said at every step, unlike the other outcomes: a replaced claim may leave the wallet with nothing to do today.
-  return !input.pending && input.last?.kind === 'replaced' ? { ...next, line: [REPLACED], bad: true } : next
+  return !input.pending && input.last?.kind === 'replaced' ? { ...next, line: [REPLACED], bad: true, alert } : next
 }
 
 function stepFor(input: StepInput): NextStep {
@@ -109,7 +112,7 @@ function stepFor(input: StepInput): NextStep {
 
   if (!wallet) {
     if (last?.kind === 'failed')
-      return make('rehearse', 'Rehearse this swap', last.sentence, { alt: 'connect', disabled: idle, bad: true })
+      return make('rehearse', 'Rehearse this swap', last.sentence, { alt: 'connect', disabled: idle, bad: true, alert })
     const rehearsed = last?.kind === 'rehearsed' ? last : null
     return make('rehearse', rehearsed ? 'Rehearse it again' : 'Rehearse this swap',
       rehearsed
@@ -117,10 +120,10 @@ function stepFor(input: StepInput): NextStep {
         : WHAT,
       { alt: 'connect', disabled: idle })
   }
-  if (wallet.chainId !== 130) return make('switch', 'Switch to Unichain', 'Your wallet is on another network.', { on: 0 })
+  if (wallet.chainId !== 130) return make('switch', 'Switch to Unichain', 'Your wallet is on another network.', { on: 0, alert })
   if (!account) return make('wait', 'Reading your wallet', '', { on: 0, disabled: true })
 
-  const rehearse = (line: string | Line) => make('rehearse', 'Rehearse this swap', line, { on: 0, disabled: idle })
+  const rehearse = (line: string | Line) => make('rehearse', 'Rehearse this swap', line, { on: 0, disabled: idle, alert })
   if (account.eth < noEthBelow(account.baseFee, account.tip))
     return rehearse([
       `This wallet has no ETH on Unichain, so it can’t pay for gas. ${eth(plentyWei(account.baseFee, account.tip))} ETH is plenty. `,
@@ -148,11 +151,11 @@ function stepFor(input: StepInput): NextStep {
     return after(last, make('approve', `Approve ${symbol}`, 'Once for each token.', { ...more, on: 1 }))
 
   if (last?.kind === 'swapped') return make('swap', 'Swap again', '', { ...more, on: 3 })
-  if (last?.kind === 'refused') return make('swap', 'Swap', REFUSED, { ...more, on: 2 })
+  if (last?.kind === 'refused') return make('swap', 'Swap', REFUSED, { ...more, on: 2, alert })
   if (last?.kind === 'moved')
     return make('swap', 'Swap at the new price',
-      'The price moved past your limit while you were signing. Nothing was sent.', { ...more, on: 2, bad: true })
-  if (last?.kind === 'failed') return make('swap', 'Swap', last.sentence, { ...more, on: 2, bad: true })
+      'The price moved past your limit while you were signing. Nothing was sent.', { ...more, on: 2, bad: true, alert })
+  if (last?.kind === 'failed') return make('swap', 'Swap', last.sentence, { ...more, on: 2, bad: true, alert })
 
   const permitted = holding.toRouter.amount >= paid && BigInt(holding.toRouter.expiration) > account.time
   return make('swap', 'Swap',

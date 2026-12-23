@@ -116,3 +116,9 @@ dl.slip dd { padding-left: 12px }
 .brief { display: none; flex: 1 1 100%; margin: 0; max-width: none; font-weight: 650; line-height: 1.4 }
 @media (max-width: 1140px) { .brief { display: block } }
 .limit { position: fixed; right: 8px; bottom: 8px; z-index: 5; margin: 0; padding: 10px 14px; font-size: 14px; font-variant-numeric: tabular-nums; background: var(--foam); border: 1.5px solid var(--ink); border-radius: 3px }
+/* An outcome or a blocker lies over the gain sentence, anchored above the button, so it can't push it down (D-98). */
+.told { position: relative }
+.gain.unseen { visibility: hidden }
+.alert { position: absolute; left: 0; right: 0; bottom: calc(3px - clamp(12px, 2vh, 20px)); margin: 0; max-width: none; font-size: 15px; font-weight: 650; line-height: 1.28; text-wrap: pretty }
+.alert.bad { color: var(--stake) }
+@media (max-height: 740px) { .alert { bottom: -5px } }
