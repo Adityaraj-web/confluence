@@ -12,6 +12,7 @@
     "test": "node --import tsx --test test/*.test.ts",
     "test:live": "node --import tsx --test --test-concurrency=1 test/live/*.test.ts",
     "e2e": "playwright test",
+    "test:fork": "playwright test -c playwright.fork.config.ts",
     "abis": "tsx scripts/abis.ts",
     "record": "tsx scripts/record.ts",
     "history": "tsx scripts/history.ts",
