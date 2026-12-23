@@ -234,4 +234,18 @@ If `forge script` stops part way, do not run `--resume` first (D-56): check the 
 
 `record.py` reads the three transactions back from the chain and writes `demo.faucet` into `deployments/unichain.json`; the site shows the faucet once that is committed.
 
+**Then verify the source** (Claude Code, after the record is committed): `faucet/verify.sh` submits to Blockscout and writes `docs/evidence/p3-02-faucet-verify.md`; it prints the Uniscan command, for your own Etherscan key. `faucet/verify.sh --print` shows both and sends nothing.
+
+## C4: the live swaps, on the preview
+
+Open `/swap?debug` with the trader wallet, after the record is committed and pushed. On every swap compare the wallet's gas limit with "G sent to the wallet". **If they differ, do not confirm**: note the wallet and both numbers.
+
+1. **Claim:** press Reverse so you pay mMUMB, type **2000** (more than the 1,983.10 held), press "Get 1,000 test mMUMB".
+2. **Set the amount to 1,000** before anything else. The page does it itself when the claim lands; check the field, and type 1,000 if it still says 2,000. The first live swap is 1,000, not 2,000.
+3. **Swap it:** "Approve mMUMB", then "Swap" (a signature, then the transaction).
+4. **Swap back:** press Reverse, leave 1,000, press "Swap" (approve mUSDC first if asked). Do not press "Use all", which takes all the mUSDC.
+5. **Exact output:** press Reverse, type **100** in "You get", press "Swap". It should ask only once.
+6. Send Claude Code the transaction hashes, for `docs/evidence/p3-02-live.md` and `pnpm --dir web history`.
+7. Lighthouse on the preview's `/swap` (accessibility 100).
+
 **Putting the pool back:** `pnpm --dir web pool` reads the chain and prints at most one swap, the `cast send … mint` command and the `/swap` link.
