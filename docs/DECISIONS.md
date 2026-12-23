@@ -830,3 +830,10 @@ The spec wants the main button in view at 1520x730. With a two-line gain line ("
 ## D-90 P3-02: an amount too big to fill shows no split (Dec 23, 2026)
 
 The approved reference's "Too much" state draws both streams with a figure on each. The Lens gives no such split: for 5,000 and 20,000 mUSDC it returned status 8 for the maker's leg, with 0 in and 0 out (read at block 67,269,157). A figure with no source in the chain is not shown (spec, stop rules), so the reach draws the pool's stream, the dry bed and no labels.
+
+## D-91 P3-02: C2, acting only on a fresh quote, and what a rehearsal says (Dec 23, 2026)
+
+- **A quote is acted on only if its amount, mode and direction are what is typed** (Adityaraj, at C1). Until then Rehearse and Swap can't be pressed (`aria-disabled`, so focus stays). The button dims only after 400 ms, so a fast answer does not flicker. The reach's labels split the answer's own total, never the newly typed one.
+- **A rehearsal reads its own quote and runs on that endpoint and block** (D-87), so its block can be later than the one on screen. The screen is read again afterwards.
+- **A result belongs to the amount it was run for.** A new amount or a reversal drops it, and drops an answer still on its way.
+- **A rehearsal that does not produce a result** leaves the slip on the quote and says so under the button, ending "Nothing was sent", with the block when there is one. With no endpoint answering there is no block to give.

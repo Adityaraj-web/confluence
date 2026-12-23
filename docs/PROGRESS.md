@@ -499,3 +499,10 @@ Entry format:
 - **Not checked:** `/swap` opened directly on a Vercel preview and its header; the frame rate on real hardware; where `forge script` writes the faucet's records (auto mode blocks it, so the go gate will check both broadcast folders).
 - **Next:** Adityaraj pushes `p3/02-swap` and looks at C1. Then C2, the rehearsal.
 - **Open, for C3:** the reference shows "It's short of mMUMB…" with no wallet; the build shows it only once an account is read. No faucet is deployed, so it shows nowhere live yet.
+
+## 2026-12-23 · P3-02 · Adityaraj · C2 built, waiting for review
+- **C1 accepted** by Adityaraj on the Vercel preview, laptop and phone: median 16.7 ms at pixel ratio 1.25; D-88 to D-90 accepted.
+- **Changed:** `web/` only, plus D-91. From the C1 review: nothing acts on a quote for another amount than the one typed (red test first). The rehearsal: `web/src/swap/{rehearse,rehearsals}.ts`.
+- **Verified:** live `test:live`, four rehearsals on each of three endpoints: quoter, Lens and rehearsed amount equal in all twelve, maker's leg FILLED, gas 407,501 to 425,152. Mutation: a late answer kept, one test failed.
+- **Next:** Adityaraj looks at C2. Then C3: faucet, wallet, fork.
+- **Open, for C3:** the faucet line is to be read from `next()` and shown without a wallet, only when `demo.faucet` exists (today it hangs off `account`). A connected wallet with tokens and approval is rehearsed on its real state, without the mint and approvals.

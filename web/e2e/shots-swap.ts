@@ -38,6 +38,16 @@ for (const size of SIZES) {
     await page.locator('#b').fill('975')
     await page.locator('.slip').filter({ hasText: 'You pay at most' }).waitFor({ timeout: 30_000 })
   })
+  // The four rehearsals, pressed on the built page against Unichain.
+  for (const [name, pay, mode] of [['pay-musdc', 'mUSDC', 'in'], ['pay-mmumb', 'mMUMB', 'in'], ['get-mmumb', 'mUSDC', 'out'], ['get-musdc', 'mMUMB', 'out']] as const) {
+    await page.goto(`http://localhost:4176/swap?pay=${pay}&amount=1000`)
+    await page.locator('.stamp').filter({ hasText: 'Read from the contract' }).waitFor({ timeout: 30_000 })
+    if (mode === 'out') await page.locator('#b').fill('1000')
+    await page.locator('.go:not([aria-disabled])').click()
+    await page.locator('aside h2').filter({ hasText: 'Rehearsed' }).waitFor({ timeout: 30_000 })
+    console.log(size.width, name, '|', (await page.locator('dl.slip dd').allTextContents()).join(' · '), '|', await page.locator('.stamp').textContent())
+    await shot(`live rehearsed ${name}`)
+  }
   for (const state of STATES) {
     await page.goto(`http://localhost:4176/e2e/states.html?s=${encodeURIComponent(state)}`)
     await page.locator('.go').waitFor()
