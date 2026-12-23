@@ -2,9 +2,13 @@
 // three endpoints' addresses. It can hold an answer back, fail an endpoint and change under the page. Nothing else
 // leaves the machine.
 import type { Page } from '@playwright/test'
+import { decodeAbiParameters, decodeFunctionData, parseAbiParameters } from 'viem'
+import { universalRouterAbi } from '../src/abi/universalRouter.ts'
+import type { Hex } from '../src/chain/reader.ts'
 import { ENDPOINTS } from '../src/chain/constants.ts'
 import { encodeLens, quoterTooBig, type Fill } from '../test/fixtures/lens.ts'
 import { answer, type Seen, type World } from '../test/fixtures/rpc.ts'
+import { swapLogs } from '../test/fixtures/swapLogs.ts'
 
 export const HEAD = 67_200_000n
 /** What the page shows for a read at HEAD: two blocks behind it. */
@@ -54,6 +58,15 @@ function outFill(ask: bigint, zeroForOne: boolean, shapes: Shapes): Fill & { quo
   return { ...fill, quoter: quoter ?? fill.totalIn }
 }
 
+/** The amount and direction in the router's calldata. */
+function askOfCall(data: Hex): { amount: bigint; zeroForOne: boolean; exactIn: boolean } {
+  const [, inputs] = decodeFunctionData({ abi: universalRouterAbi, data }).args
+  const [actions, params] = decodeAbiParameters(parseAbiParameters('bytes,bytes[]'), inputs.at(-1)!)
+  const [swap] = decodeAbiParameters(parseAbiParameters(
+    '((address,address,uint24,int24,address) poolKey,bool zeroForOne,uint128 amount,uint128 bound,bytes hookData)'), params[0]!)
+  return { amount: swap.amount, zeroForOne: swap.zeroForOne, exactIn: actions === '0x060c0f' }
+}
+
 function world(shapes: Shapes): World {
   const at = (amount: bigint, zeroForOne: boolean) =>
     fill(amount, zeroForOne, shapes(Number(amount / unit(zeroForOne).in), zeroForOne))
@@ -70,6 +83,19 @@ function world(shapes: Shapes): World {
       return f.quoter === 'tooBig' ? { revert: quoterTooBig() } : { in: f.quoter }
     },
     slot0: () => ({ sqrtPriceX96: 78361599562334048374370274547203943n, tick: 276104 }),
+    slot0After: () => ({ sqrtPriceX96: 77970000000000000000000000000000000n, tick: 275995 }),
+    // The router's swap inside a rehearsal: the same figures the quote gave.
+    swap: (data, from) => {
+      const { amount, zeroForOne, exactIn } = askOfCall(data)
+      const f = exactIn ? fill(amount, zeroForOne, shapes(Number(amount / unit(zeroForOne).in), zeroForOne))
+        : outFill(amount, zeroForOne, shapes)
+      return {
+        logs: swapLogs({
+          trader: from as Hex, zeroForOne, paid: f.totalIn, got: f.totalOut, legIn: f.legIn, legOut: f.legOut, status: f.status,
+        }),
+        gasUsed: 407_501n,
+      }
+    },
   }
 }
 

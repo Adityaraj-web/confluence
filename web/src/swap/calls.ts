@@ -2,6 +2,7 @@
 // the wallet or a node's answer can change where a call goes.
 import { encodeAbiParameters, encodeFunctionData, parseAbiParameters } from 'viem'
 import { erc20WriteAbi } from '../abi/erc20Write.ts'
+import { permit2Abi } from '../abi/permit2.ts'
 import { universalRouterAbi } from '../abi/universalRouter.ts'
 import { CHAIN_ID, PERMIT2, POOL_KEY, UNIVERSAL_ROUTER } from '../chain/constants.ts'
 import type { Hex } from '../chain/reader.ts'
@@ -110,4 +111,18 @@ export function routerCall({ mode, zeroForOne, amount, bound, deadline, permit }
 export const approveCall = (token: Hex): { to: Hex; data: Hex } => ({
   to: token,
   data: encodeFunctionData({ abi: erc20WriteAbi, functionName: 'approve', args: [PERMIT2, MAX_UINT256] }),
+})
+
+/** A rehearsal's stand-ins for what a wallet would already have: tokens, and the two approvals for exactly `amount`. */
+export const mintCall = (token: Hex, to: Hex, amount: bigint): { to: Hex; data: Hex } => ({
+  to: token,
+  data: encodeFunctionData({ abi: erc20WriteAbi, functionName: 'mint', args: [to, amount] }),
+})
+export const exactApproveCall = (token: Hex, amount: bigint): { to: Hex; data: Hex } => ({
+  to: token,
+  data: encodeFunctionData({ abi: erc20WriteAbi, functionName: 'approve', args: [PERMIT2, amount] }),
+})
+export const routerAllowanceCall = (token: Hex, amount: bigint, deadline: bigint): { to: Hex; data: Hex } => ({
+  to: PERMIT2,
+  data: encodeFunctionData({ abi: permit2Abi, functionName: 'approve', args: [token, UNIVERSAL_ROUTER, amount, Number(deadline)] }),
 })

@@ -1,9 +1,10 @@
 // The swap page's look and its live quote (C1): the reach, every state from fixtures, keyboard, widths, no WebGL and no
-// motion. The rehearsal and the wallet are C2 and C3.
+// motion (C1); the rehearsal (C2). The wallet is C3.
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { fileURLToPath } from 'node:url'
 import { createServer, type ViteDevServer } from 'vite'
+import { ENDPOINTS } from '../src/chain/constants.ts'
 import { Chain, out, type Shapes } from './chain.ts'
 import { STATES, type StateName } from './stateNames.ts'
 
@@ -110,6 +111,100 @@ test('test_P302_staleQuote: typed, then pressed before the new quote arrives: no
   release()
   await expect(go).not.toHaveAttribute('aria-disabled', 'true')
   await expect(page.locator('#tj b')).toHaveText('1,100.00')
+})
+
+const simulations = (chain: Chain) => chain.log.filter((r) => r.method === 'eth_simulateV1')
+const line = (page: Page) => page.locator('.say')
+
+test('test_P302_rehearsal: with no wallet, what you would get, at which block, and that nothing was sent', async ({ page }) => {
+  const chain = await open(page)
+  await expect(page.locator('[data-pin=rehearsed]')).toHaveCount(0)
+  await page.locator('.go').click()
+  const slip = page.locator('aside section').first()
+  await expect(slip.locator('h2')).toHaveText('Rehearsed')
+  await expect(slip.locator('dt')).toHaveText(['You would get', 'from the maker', 'from the pool', 'Difference from the quote', 'Gas used'])
+  await expect(slip.locator('dd')).toHaveText(['975.0000 mMUMB', '536.2500', '438.7500', '0', '407,501'])
+  await expect(slip.locator('.stamp')).toHaveText('Run at block 67,199,998. Nothing was sent.')
+  // Nothing about it looks like a sent transaction.
+  await expect(slip.locator('a')).toHaveCount(0)
+  await expect(page.locator('main')).not.toContainText(/Swapped|You got|Uniscan/)
+  await expect(page.locator('.go')).toHaveText('Rehearse it again')
+  // The faint second marker: where the pool would stand.
+  const x = async (pin: string) => (await page.locator(`[data-pin=${pin}]`).boundingBox())!.x
+  expect(await x('rehearsed')).toBeLessThan(await x('now'))
+  await expect(page.locator('.ruler')).toHaveAttribute('aria-label', /The rehearsal would leave it at/)
+  expect(simulations(chain)).toHaveLength(1)
+  expect(chain.log.filter((r) => /send|sign|Accounts/.test(r.method))).toEqual([])
+})
+
+test('test_P302_rehearsal: exact output, and the other direction', async ({ page }) => {
+  await open(page)
+  await page.locator('#b').fill('975')
+  await expect(page.locator('#a')).toHaveValue('1,000.0000')
+  await page.locator('.go').click()
+  const slip = page.locator('aside section').first()
+  await expect(slip.locator('h2')).toHaveText('Rehearsed')
+  await expect(slip).toContainText('You would pay1,000.0000 mUSDC')
+  await page.getByRole('button', { name: 'Reverse direction' }).click()
+  // Another swap: the last result is gone.
+  await expect(slip.locator('h2')).toHaveText('This swap')
+  await expect(page.locator('[data-pin=rehearsed]')).toHaveCount(0)
+  await expect(page.locator('.go')).not.toHaveAttribute('aria-disabled', 'true')
+  await page.locator('.go').click()
+  await expect(slip.locator('h2')).toHaveText('Rehearsed')
+  await expect(slip.locator('dd').first()).toContainText('mUSDC')
+  await expect(slip).toContainText('You would pay')
+})
+
+test('test_P302_lateAnswer: a rehearsal that answers after the amount changed is dropped', async ({ page }) => {
+  const chain = await open(page)
+  const release = chain.hold((r) => r.method === 'eth_simulateV1')
+  await page.locator('.go').click()
+  await expect(page.locator('.go')).toHaveText('Rehearsing')
+  await expect(page.locator('.go')).toBeDisabled()
+  await page.locator('#a').fill('2000')
+  await expect(page.locator('#b')).toHaveValue('1,950.0000')
+  release()
+  await page.waitForTimeout(800)
+  await expect(page.locator('aside h2').first()).toHaveText('This swap')
+  await expect(page.locator('[data-pin=rehearsed]')).toHaveCount(0)
+  await expect(page.locator('.go')).toHaveText('Rehearse this swap')
+})
+
+test('test_P302_noAnswer: no endpoint answering leaves the numbers and says nothing was sent', async ({ page }) => {
+  test.setTimeout(60_000)
+  const chain = await open(page)
+  for (const url of ENDPOINTS) chain.down.add(url)
+  await page.locator('.go').click()
+  await expect(line(page)).toHaveText('Unichain didn’t answer, so nothing was rehearsed. Nothing was sent.')
+  await expect(page.locator('#b')).toHaveValue('975.0000')
+  await expect(page.locator('aside h2').first()).toHaveText('This swap')
+  // It works again when they answer again.
+  chain.down.clear()
+  await page.locator('.go').click()
+  await expect(page.locator('aside h2').first()).toHaveText('Rehearsed')
+})
+
+test('test_P302_skippedMaker: the pool fills it all, and the result says why', async ({ page }) => {
+  // The quote has the maker; by the time of the run it is out for its band.
+  const chain = await open(page)
+  await page.locator('.go').waitFor()
+  chain.change(() => out(2, 1_000_000_000n))
+  await page.locator('.go').click()
+  const slip = page.locator('aside section').first()
+  await expect(slip.locator('dd').nth(1)).toHaveText('0.0000')
+  await expect(slip.locator('.stamp')).toHaveText(
+    'Run at block 67,199,998. Nothing was sent. The price is outside the maker’s limit, so the pool fills all of it.')
+})
+
+test('test_P302_pastEnd: an amount past the pool’s end can’t be rehearsed, and says how much can', async ({ page }) => {
+  const shapes: Shapes = (tokens) => (tokens > 1600 ? { quoter: 'tooBig', maker: 0, status: 8, poolExact: false, poolOnlyOut: 1609n * 10n ** 18n } : {})
+  const chain = await open(page, { chain: new Chain(shapes) })
+  await page.locator('#b').fill('1700')
+  await expect(page.locator('.gain')).toHaveText('You can ask for up to 1,609 mMUMB. To get more, type what you pay.')
+  await expect(page.locator('.go')).toBeDisabled()
+  await page.locator('.go').click({ force: true })
+  expect(simulations(chain)).toHaveLength(0)
 })
 
 test('test_P302_noWallet: the page is complete with no wallet in the browser', async ({ page }) => {

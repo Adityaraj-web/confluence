@@ -1,5 +1,5 @@
-// The swap page's state: what was last typed, the live quote and whether the water is still. The wallet and the
-// rehearsal are C2 and C3: until then their buttons are drawn and do nothing.
+// The swap page's state: what was last typed, the live quote, the rehearsal and whether the water is still. The wallet
+// is C3: until then its buttons are drawn and do nothing.
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { trimmed } from '../chain/format.ts'
 import { TOKENS } from '../chain/constants.ts'
@@ -11,6 +11,8 @@ import type { RiverStats } from '../river/River.tsx'
 import { askOf, model } from './model.ts'
 import { parseQuery } from './query.ts'
 import { createSwapStore, type Answer } from './quoteStore.ts'
+import { createRehearser } from './rehearse.ts'
+import { createRehearsals } from './rehearsals.ts'
 import type { Mode } from './calls.ts'
 import SwapView from './SwapView.tsx'
 
@@ -36,6 +38,8 @@ export default function SwapPage() {
   const [first] = useState(recordedAnswer)
   const [store] = useState(() => createSwapStore(createSwapReader(), {}, first))
   const quote = useSyncExternalStore(store.subscribe, store.get)
+  const [rehearsals] = useState(() => createRehearsals(createRehearser()))
+  const rehearsal = useSyncExternalStore(rehearsals.subscribe, rehearsals.get)
   const { still, paused, toggle } = useStill()
   const [stats, setStats] = useState<RiverStats | null>(null)
 
@@ -54,15 +58,23 @@ export default function SwapPage() {
   }, [store])
 
   useEffect(() => {
-    store.ask(askOf(zeroForOne, mode, text))
-  }, [store, zeroForOne, mode, text])
+    const ask = askOf(zeroForOne, mode, text)
+    store.ask(ask)
+    rehearsals.changed(ask)
+  }, [store, rehearsals, zeroForOne, mode, text])
 
   // The first answer about what was asked is live once it did not come from the record.
   const recordedAt = quote.answer === first && first ? recorded.timestamp : null
 
   const m = model({
-    ...typed, quote, recordedAt, wallet: null, account: null, pending: null, last: null, outcome: null, now,
+    ...typed, quote, recordedAt, wallet: null, account: null, ...rehearsal, now,
   })
+  // The buttons that call this are only live when the quote on screen is for what is typed.
+  const rehearse = () => {
+    const ask = askOf(zeroForOne, mode, text)
+    // The rehearsal reads its own block; the screen catches up with it.
+    if (ask && !m.step.waiting) void rehearsals.press(ask).then(store.refresh)
+  }
   /** The token of the last typed field. */
   const token = TOKENS[(mode === 'in') === zeroForOne ? 0 : 1]
 
@@ -83,8 +95,8 @@ export default function SwapPage() {
           },
           // The last one typed keeps its value.
           onFlip: () => setTyped({ zeroForOne: !zeroForOne, mode, text }),
-          onStep: () => {},
-          onAlt: () => {},
+          onStep: m.step.step === 'rehearse' ? rehearse : () => {},
+          onAlt: m.step.alt === 'rehearse' ? rehearse : () => {},
           onConnect: () => {},
           onUseAll: () => {},
           onPause: toggle,

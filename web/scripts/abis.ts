@@ -101,5 +101,5 @@ write('permit2', 'contracts/out/IPermit2.sol', {
   permit2Abi: pick('IPermit2', 'function', ['allowance', 'approve']),
 })
 write('erc20Write', 'contracts/out/IERC20.sol', {
-  erc20WriteAbi: pick('IERC20', 'function', ['approve']),
+  erc20WriteAbi: [...pick('IERC20', 'function', ['approve']), ...pick('ConfluenceTestToken', 'function', ['mint'])],
 })

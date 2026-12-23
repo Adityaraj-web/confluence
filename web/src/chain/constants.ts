@@ -11,6 +11,8 @@ export const LENS = contracts.lens.address as Hex
 export const GUARD = contracts.bandGuard.address as Hex
 export const POOL_ID = demo.pool.id as Hex
 export const MAKER = demo.maker.address as Hex
+/** Deployed the test tokens and is the only account that may mint them. A rehearsal mints as it, in simulation only. */
+export const TOKEN_DEPLOYER = deployments.deployer as Hex
 export const STRATEGY = demo.maker.strategyHash as Hex
 
 /** The price the pool was opened at, which the faucet and the ruler call its centre. */

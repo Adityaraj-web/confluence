@@ -85,6 +85,8 @@ export function nextStep(input: StepInput): NextStep {
   const idle = ask === null
 
   if (!wallet) {
+    if (last?.kind === 'failed')
+      return make('rehearse', 'Rehearse this swap', last.sentence, { alt: 'connect', disabled: idle, bad: true })
     const rehearsed = last?.kind === 'rehearsed' ? last : null
     return make('rehearse', rehearsed ? 'Rehearse it again' : 'Rehearse this swap',
       rehearsed

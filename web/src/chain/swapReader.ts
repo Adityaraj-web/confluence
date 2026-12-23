@@ -34,7 +34,9 @@ export interface SwapReader {
 }
 
 /** v4-core StateLibrary: `pools` is slot 6 of the PoolManager, and slot0 is the pool's first word. */
-const SLOT0 = keccak256(encodePacked(['bytes32', 'uint256'], [POOL_ID, 6n]))
+export const SLOT0 = keccak256(encodePacked(['bytes32', 'uint256'], [POOL_ID, 6n]))
+/** The pool's tick in slot0's word. */
+export const tickOf = (word: `0x${string}`) => Number(BigInt.asIntN(24, BigInt(word) >> 160n))
 
 async function readQuoter(client: Client, { amount, mode, zeroForOne }: Ask, blockNumber: bigint): Promise<QuoterAmount> {
   const exactIn = mode === 'in'
@@ -57,29 +59,34 @@ async function readQuoter(client: Client, { amount, mode, zeroForOne }: Ask, blo
   }
 }
 
+/** Everything a quote reads, at `blockNumber` on `client`, with that block's timestamp. The rehearsal uses it so its
+ *  quote and its run are one endpoint and one block. */
+export async function readSwapAt(client: Client, blockNumber: bigint, ask: Ask) {
+  const specified = ask.mode === 'in' ? -ask.amount : ask.amount
+  const [breakdown, quoter, word, header, tip] = await Promise.all([
+    readContract(client, { address: LENS, abi: lensAbi, functionName: 'quote', args: [POOL_KEY, ask.zeroForOne, specified], blockNumber }),
+    readQuoter(client, ask, blockNumber),
+    readContract(client, { address: POOL_MANAGER, abi: poolManagerAbi, functionName: 'extsload', args: [SLOT0], blockNumber }),
+    client.request({ method: 'eth_getBlockByNumber', params: [numberToHex(blockNumber), false] }),
+    client.request({ method: 'eth_maxPriorityFeePerGas' }),
+  ])
+  const slot0 = BigInt(word)
+  return {
+    lens: { ...toLensQuote(breakdown), minHookGas: breakdown.minHookGas },
+    quoter,
+    sqrtPriceX96: slot0 & ((1n << 160n) - 1n),
+    tick: tickOf(word),
+    baseFee: BigInt(header!.baseFeePerGas!),
+    tip: BigInt(tip),
+    timestamp: BigInt(header!.timestamp),
+  }
+}
+
 export function createSwapReader(options: Options = {}): SwapReader {
   const read = atOneBlock(options)
   return {
     async quote(ask) {
-      const specified = ask.mode === 'in' ? -ask.amount : ask.amount
-      const { value, block, url } = await read(async (client, blockNumber) => {
-        const [breakdown, quoter, word, header, tip] = await Promise.all([
-          readContract(client, { address: LENS, abi: lensAbi, functionName: 'quote', args: [POOL_KEY, ask.zeroForOne, specified], blockNumber }),
-          readQuoter(client, ask, blockNumber),
-          readContract(client, { address: POOL_MANAGER, abi: poolManagerAbi, functionName: 'extsload', args: [SLOT0], blockNumber }),
-          client.request({ method: 'eth_getBlockByNumber', params: [numberToHex(blockNumber), false] }),
-          client.request({ method: 'eth_maxPriorityFeePerGas' }),
-        ])
-        const slot0 = BigInt(word)
-        return {
-          lens: { ...toLensQuote(breakdown), minHookGas: breakdown.minHookGas },
-          quoter,
-          sqrtPriceX96: slot0 & ((1n << 160n) - 1n),
-          tick: Number(BigInt.asIntN(24, slot0 >> 160n)),
-          baseFee: BigInt(header!.baseFeePerGas!),
-          tip: BigInt(tip),
-        }
-      })
+      const { value: { timestamp: _, ...value }, block, url } = await read((client, at) => readSwapAt(client, at, ask))
       return { block, url, ...value }
     },
     async ladder(zeroForOne) {

@@ -6,7 +6,7 @@ import { lensAbi } from '../../src/abi/lens.ts'
 import { quoterAbi } from '../../src/abi/quoter.ts'
 import { quoterExactOutAbi } from '../../src/abi/quoterOut.ts'
 import { poolManagerAbi } from '../../src/abi/poolManager.ts'
-import { HOOK, LENS, POOL_MANAGER, QUOTER } from '../../src/chain/constants.ts'
+import { HOOK, LENS, PERMIT2, POOL_MANAGER, QUOTER, TOKENS, UNIVERSAL_ROUTER } from '../../src/chain/constants.ts'
 import type { Hex } from '../../src/chain/reader.ts'
 import { HASH, MAKER } from './lens.ts'
 
@@ -20,6 +20,32 @@ export interface World {
   lensOut?(amount: bigint, zeroForOne: boolean): Hex
   quoterOut?(amount: bigint, zeroForOne: boolean): { in: bigint } | { revert: Hex }
   slot0?(): { sqrtPriceX96: bigint; tick: number }
+  /** What the router does inside `eth_simulateV1`, given its calldata. */
+  swap?(data: Hex, from: string): { logs: unknown[]; gasUsed: bigint } | { revert: Hex }
+  /** slot0 as the simulation reads it after the swap; without it, `slot0`. */
+  slot0After?(): { sqrtPriceX96: bigint; tick: number }
+}
+
+/** One call of an `eth_simulateV1` request. */
+export interface SimCall { from: string; to: string; data: Hex; gas?: Hex }
+
+/** Lens, quoter and extsload answer as they do to `eth_call`; the token and Permit2 calls succeed; the router's is `world.swap`. */
+function simulate(world: World, calls: SimCall[], seen: Seen) {
+  return calls.map((c) => {
+    const to = c.to.toLowerCase()
+    const done = (returnData: Hex, logs: unknown[] = [], gasUsed = 50_000n) =>
+      ({ status: '0x1', returnData, logs, gasUsed: numberToHex(gasUsed) })
+    const failed = (data: Hex) =>
+      ({ status: '0x0', returnData: data, logs: [], gasUsed: '0x1', error: { code: 3, message: 'execution reverted', data } })
+    if (to === UNIVERSAL_ROUTER.toLowerCase()) {
+      const r = world.swap!(c.data, c.from)
+      return 'revert' in r ? failed(r.revert) : done('0x', r.logs, r.gasUsed)
+    }
+    if ([PERMIT2, ...TOKENS.map((t) => t.address)].some((a) => a.toLowerCase() === to)) return done('0x')
+    const after = to === POOL_MANAGER.toLowerCase() && world.slot0After ? { ...world, slot0: world.slot0After } : world
+    const r = ethCall(after, c.to, c.data, seen)
+    return 'data' in r ? done(r.data) : failed(r.revert)
+  })
 }
 
 export interface Seen { method: string; to?: string; block?: bigint; amounts: bigint[] }
@@ -88,6 +114,11 @@ export function answer(world: World, head: bigint, method: string, params: unkno
   if (method === 'eth_maxPriorityFeePerGas') return { result: numberToHex(1_000_000n) }
   if (method === 'eth_getBlockByNumber')
     return { result: { number: params[0], timestamp: numberToHex(1_797_900_000n), baseFeePerGas: numberToHex(500_000n) } }
+  if (method === 'eth_simulateV1') {
+    const [{ blockStateCalls: [{ calls }] }, tag] = params as [{ blockStateCalls: [{ calls: SimCall[] }] }, Hex]
+    seen.block = BigInt(tag)
+    return { result: [{ calls: simulate(world, calls, seen) }] }
+  }
   if (method !== 'eth_call') throw new Error(`unknown method ${method}`)
   const [call, tag] = params as [{ to: string; data: Hex }, Hex]
   seen.to = call.to.toLowerCase()
