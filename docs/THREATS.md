@@ -54,3 +54,13 @@ Pinned tests: `test_V210_pinned_feeOnTransferOutputReverts`, `test_V210_pinned_f
 
 - **v1 comment and spec premise:** see D-38 (scenario 9, `ConfluenceHookV1.sol:207`).
 - **Sandwiching:** an attacker can sandwich a trader's slippage on this pool as on any AMM. The hook does not make it worse for the trader (never worse than pool-only from the same state) and it is not a maker loss.
+
+## The swap page and the faucet (P3-02)
+
+The demo pool is open to anyone and its tokens are worthless. What is at risk is the demo's state and a visitor's gas.
+
+- **A signature can be submitted by someone else.** The permit inside a swap is signed for the Universal Router and passes through a public endpoint in the estimates and the rehearsal before the wallet sends. Anyone who sees it can submit it to Permit2 first; that uses its nonce, and the visitor's swap reverts. It cannot move tokens: the router only takes them for a swap the owner sends. After such a failure the page reads the allowance again, and if it is there, the next press needs no signature (`test_P302_permitRetry`).
+- **A dishonest endpoint** could show a worse quote, so a looser 0.5% bound. The rehearsal uses the same endpoint and would not notice. With worthless tokens this is recorded, not defended with a second quorum of reads.
+- **The pool can be run to the floor** by one large swap with no price limit; every quote then reads 0. One swap of a computed amount puts it back (`pnpm --dir web pool`, `test_P302_floorAndBack`), and the maker returns once the EMA has caught up.
+- **The faucet's daily limit is per address.** Someone with many addresses can empty it or push the pool about. It has no owner and no withdrawal; refilling is one `mint` per token.
+- **A transaction replaced in the wallet** (sped up or cancelled) is not followed: the page keeps waiting for the hash it was given until the tab is closed.

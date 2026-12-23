@@ -212,3 +212,26 @@ needs your free Etherscan API key in `ETHERSCAN_API_KEY`, in your own shell; the
 | L10 | `p203-record.sh`, then the P203 suite (5 of 5) and the P202 suite (3 of 3) against live; `p203-verify.sh`: both tokens verified on Blockscout (partial match). Uniscan answered "already verified. Skipping verification" for both and shows an exact match; Sourcify's two jobs ended `already_verified` (D-56). |
 
 Fees for all 22 transactions: 0.000001816 ETH (`docs/evidence/p2-03-cost.md`). Deployer after: nonce 22, 0.000338 ETH; trader: nonce 4, 0.0000295 ETH.
+
+# P3-02: the faucet
+
+Three transactions from the deployer, nonces 22 to 24: the faucet, then 1,000,000 of each test token minted to it. It builds under its own profile, so nothing here compiles the protocol or touches `contracts/broadcast/` records of earlier runs.
+
+```bash
+cd contracts && set -a && . ../.env && set +a && export FOUNDRY_PROFILE=faucet
+forge build                                   # only faucet/ and forge-std: stop it if it starts on src/
+faucet/go-gate.sh                             # must print GO
+mkdir -p broadcast-faucet/logs
+forge script faucet/DeployFaucet.s.sol:DeployFaucet --rpc-url "$UNICHAIN_RPC_URL" \
+  --account confluence-deployer --sender "$DEPLOYER_ADDRESS" --broadcast --slow \
+  2>&1 | tee -a broadcast-faucet/logs/deploy.log
+faucet/check-log.sh                           # before pasting the log anywhere
+python3 -I faucet/record.py <deploy tx> <mUSDC mint tx> <mMUMB mint tx>
+unset FOUNDRY_PROFILE
+```
+
+If `forge script` stops part way, do not run `--resume` first (D-56): check the deployer's nonce and what landed.
+
+`record.py` reads the three transactions back from the chain and writes `demo.faucet` into `deployments/unichain.json`; the site shows the faucet once that is committed.
+
+**Putting the pool back:** `pnpm --dir web pool` reads the chain and prints at most one swap, the `cast send … mint` command and the `/swap` link.

@@ -506,3 +506,11 @@ Entry format:
 - **Verified:** live `test:live`, four rehearsals on each of three endpoints: quoter, Lens and rehearsed amount equal in all twelve, maker's leg FILLED, gas 407,501 to 425,152. Mutation: a late answer kept, one test failed.
 - **Next:** Adityaraj looks at C2. Then C3: faucet, wallet, fork.
 - **Open, for C3:** the faucet line is to be read from `next()` and shown without a wallet, only when `demo.faucet` exists (today it hangs off `account`). A connected wallet with tokens and approval is rehearsed on its real state, without the mint and approvals.
+
+## 2026-12-23 · P3-02 · Adityaraj · C3 built, waiting for review
+- **C2 accepted** by Adityaraj on the preview, laptop and phone; D-91 included. Phone fix first: the rehearsal's answer under the button (D-92).
+- **Changed:** `contracts/faucet/` (faucet, tests, deploy script, go gate, record, log check), `[profile.faucet]`, `web/` (wallet, presses, faucet line, `pool.ts`, fork path). `contracts/src`, `script`, `test` and `scripts/` untouched. Nothing signed or sent on a live network.
+- **Verified:** faucet tests on a fork pinned at block 67,292,800, 11 of 11. The path on an anvil fork at the same block: claim, approve, sign, swap, swap back, one exact output; G equal to the limit sent on all three swaps, every leg FILLED. Mutations caught and restored: the faucet's comparison reversed, the ticket check after the signature removed, the last chain read removed. The go gate said GO on live state at 0.0000011 ETH.
+- **Next:** Adityaraj looks at C3, then C4 from his terminal (`docs/DEPLOY.md`, "P3-02").
+- **Watch at C4:** the home page is 144,824 B of 146,000. The recorded faucet takes it to about 145,361, and three more swaps in `history.json` to about 145,865.
+- **Not done yet:** `docs/evidence/p3-02-live.md`, README and CLAUDE.md lines, Lighthouse on the preview, the `spec-reviewer` pass.

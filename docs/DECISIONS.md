@@ -841,3 +841,19 @@ The approved reference's "Too much" state draws both streams with a figure on ea
 ## D-92 P3-02: the rehearsal's answer under the button in one column (Dec 23, 2026)
 
 Adityaraj at C2: in one column the breakdown is below the fold, so the answer was out of view. At 1140 px and narrower, one line stands between the main button and "Connect a wallet": "You’d get 975 mMUMB. Nothing was sent.", or what you'd pay for exact output, with a link to the breakdown. The page never scrolls itself. It is not in the approved reference, which is left as it is. Tested inside the first screen at 390x844 (`test_P302_phoneResult`).
+
+## D-93 P3-02: the faucet is recorded from its transactions (Dec 23, 2026)
+
+`faucet/record.py` takes the three transaction hashes and reads everything else from the chain: the creation code and arguments, the nonces, both mints, `next()`. It does not depend on where forge writes its broadcast files under a profile, which could not be checked (`forge script` is blocked for Claude Code), and it was rehearsed on a local fork. `faucet/check-log.sh` removes the RPC URL from a deploy log before it is pasted or kept.
+
+## D-94 P3-02: what the spec left open about the wallet (Dec 23, 2026)
+
+- **Claim and approve leave the gas limit to the wallet;** only the swap carries G.
+- **Several wallets:** one button each where the main button was. The address button disconnects.
+- **A connected wallet is rehearsed as itself** only with the tokens, the token approval and the router's permission all in place; otherwise it is the visitor's run.
+- **Swap waits for a live quote:** it never takes its 0.5% limit from the recorded one.
+- **After a swap that spends everything** the next step is whatever the state table gives (usually "Claimed today", so "Rehearse this swap"), not "Swap again": there is nothing to swap again with. The way back is Reverse and "Use all".
+
+## D-95 P3-02: the pool's advice goes by price before status (Dec 23, 2026)
+
+`pnpm --dir web pool` compares the maker's own price with the pool's: more than the band apart, it gives the swap that ends at the maker's price, whatever the status code says (at the floor it is 3, drift). Within the band, status 3 means wait, and a pool more than 300 ticks from the centre gets the swap whose pool share ends there. Unknown status, or active liquidity that is neither the recorded figure nor 0, is printed and nothing is advised.
