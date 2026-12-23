@@ -88,6 +88,22 @@ test('test_P302_path: connect, switch, claim, approve, sign, swap, with the butt
   expect(wallet.sent).toHaveLength(5)
 })
 
+test('test_P302_claimAmount: asking for more than is held, then claiming, leaves 1,000 in the field', async ({ page }) => {
+  const chain = new Chain()
+  const wallet = new MockWallet(chain)
+  wallet.chainId = '0x82'
+  chain.wallet.balance = [0n, 1_983_099_719_739_438_346_466n]
+  await open(page, { chain, wallet })
+  await page.locator('#wallet').click()
+  await page.getByRole('button', { name: 'Reverse direction' }).click()
+  await page.locator('#a').fill('2000')
+  await expect(go(page)).toHaveText('Get 1,000 test mMUMB')
+  await go(page).click()
+  await expect(go(page)).toHaveText('Approve mMUMB')
+  await expect(page.locator('#a')).toHaveValue('1,000')
+  await expect(page.locator('#pay .unit')).toHaveText('mMUMB')
+})
+
 test('test_P302_limit: ?debug shows the G handed to the wallet, to compare with what the wallet says', async ({ page }) => {
   const chain = new Chain()
   const wallet = new MockWallet(chain)

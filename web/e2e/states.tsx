@@ -24,6 +24,8 @@ const account = (over: Partial<Account> = {}): Account => ({
   faucet: { token: 1, amount: 1000n * 10n ** 18n, claimableAt: 0n, stocked: true },
   ...over,
 })
+const permitted = (balance: bigint): Holding =>
+  ({ balance, toPermit2: 1n << 200n, toRouter: { amount: 1n << 159n, expiration: Number(NOW) + 86_400, nonce: 1 } })
 const empty = () => account({ tokens: [holding(0n, 0n), holding(0n, 0n)] })
 
 const swapped = decodeSwap({ logs: receipts.exactIn.receipt.logs as Log[], trader: dep.demo.trader as Hex, zeroForOne: true })!
@@ -61,6 +63,12 @@ const INPUTS: Record<StateName, Partial<ModelInput>> = {
   'No ETH': { wallet, account: account({ eth: 0n }) },
   'No tokens': { wallet, account: empty() },
   'Claimed today': { wallet, account: { ...empty(), faucet: { token: 1, amount: 1000n * 10n ** 18n, claimableAt: NOW + 3600n, stocked: true } } },
+  'Faucet empty': { wallet, account: { ...empty(), faucet: { token: 1, amount: 1000n * 10n ** 18n, claimableAt: 0n, stocked: false } } },
+  'Reading the wallet': { wallet },
+  'Permitted': { wallet, account: account({ tokens: [permitted(1_000_000_000n), holding(0n, 0n)] }) },
+  'Checking': { ...connected, pending: { kind: 'swap', phase: 'running', since } },
+  'Wallet not answering': { ...connected, pending: { kind: 'swap', phase: 'wallet', since }, now: since + 60n },
+  'Still waiting': { ...connected, pending: { kind: 'swap', phase: 'sent', since }, now: since + 60n, hash: dep.demo.swaps.exactIn.tx },
   'Approve': { wallet, account: account({ tokens: [holding(1_000_000_000n, 0n), holding(0n, 0n)] }) },
   'Ready': connected,
   'In the wallet': { ...connected, pending: { kind: 'swap', phase: 'wallet', since } },
