@@ -112,9 +112,12 @@ export function model(input: ModelInput): Model {
       const tryAtMost = quote.end[`${zeroForOne}`]
       const view = toView({ amount, zeroForOne, lens: usable.lens, quoter, tryAtMost: tryAtMost ?? 0n })
       if (view) {
-        gain = view.kind === 'tooBig' && tryAtMost === undefined
-          ? ['That is more than the pool and the maker can fill right now.']
-          : gainLine(view, pay, out.decimals)
+        // The reference sets the figure to try in bold; the home page's line is plain.
+        gain = view.kind !== 'tooBig'
+          ? gainLine(view, pay, out.decimals)
+          : ['That is more than the pool and the maker can fill right now.', ...(tryAtMost === undefined
+            ? []
+            : [' Try ', { b: trimmed(tryAtMost, pay.decimals, 0) }, ' or less.'])]
         if (view.kind !== 'tooBig') {
           fillable = true
           paid = amount

@@ -92,6 +92,8 @@ footer button{margin-left:auto;min-height:40px;padding:11px 12px 8px;font-size:1
 @media (max-width:420px){.side input{font-size:min(42px,10.6vw)} .side .unit{font-size:19px;padding-bottom:4px} .tag b{font-size:17px} .tag i{font-size:15.5px} #flip{font-size:14px;padding:12px 9px 9px} dl.slip{font-size:16px} dl.slip .sum{font-size:19px} #wallet{padding-inline:10px;font-size:15px}}
 
 /* ---- the build's additions ---- */
+/* At 390 px the price row's label and value met. On the value, so the row's rule stays unbroken. */
+dl.slip dd { padding-left: 12px }
 .reach svg.flat { z-index: 0 }
 .reach canvas, .reach svg.flat { z-index: 0 }
 .tag, #flip { z-index: 1 }
@@ -102,3 +104,5 @@ footer button{margin-left:auto;min-height:40px;padding:11px 12px 8px;font-size:1
   background: var(--foam); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 3px;
 }
 .debug dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
+/* A two-line gain line put the button 4 px under a 730 px screen, in the reference too (D-89). */
+@media (max-height: 740px) { .act { margin-top: 8px } }

@@ -822,3 +822,11 @@ Measured on Dec 22, read-only.
 ## D-88 P3-02: two hero margins shrink at 380 px and narrower (Dec 23, 2026)
 
 The spec's "Swap this amount" link adds 38 px to the hero. At 360 x 800 that pushed the river off the first screen (measured: the first water row went from 781 to none), and `test_P301_geometry` refused it. At 380 px and narrower `.lede` and `.quote` now have a 20 px top margin (were 34 px and about 37 px). The spec says nothing else changes on the home page; this does, for those screens only. The alternative is to leave the first screen there without water.
+
+## D-89 P3-02: less space above the button on short screens (Dec 23, 2026)
+
+The spec wants the main button in view at 1520x730. With a two-line gain line ("That is more than the pool and the maker can fill…") it ended at 734, in the approved reference as in the build (both measured). At 740 px high or less the margin above the buttons is 8 px instead of about 15. The reference file is unchanged.
+
+## D-90 P3-02: an amount too big to fill shows no split (Dec 23, 2026)
+
+The approved reference's "Too much" state draws both streams with a figure on each. The Lens gives no such split: for 5,000 and 20,000 mUSDC it returned status 8 for the maker's leg, with 0 in and 0 out (read at block 67,269,157). A figure with no source in the chain is not shown (spec, stop rules), so the reach draws the pool's stream, the dry bed and no labels.

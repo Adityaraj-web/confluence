@@ -54,7 +54,7 @@ export default function SwapView({ m, still, paused, on, onStats }: {
           <a href="/swap" className="keep" aria-current="page">Swap</a>
           <a href={REPO}>GitHub</a>
         </nav>
-        <button type="button" id="wallet" className={m.held ? 'on num' : ''} onClick={on.onConnect}>{m.walletLabel}</button>
+        <button type="button" id="wallet" className={m.walletLabel.startsWith('0x') ? 'on num' : ''} onClick={on.onConnect}>{m.walletLabel}</button>
       </header>
       <main>
         <form onSubmit={(e) => e.preventDefault()}>

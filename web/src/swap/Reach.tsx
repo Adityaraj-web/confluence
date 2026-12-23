@@ -175,7 +175,7 @@ export default function Reach({ share, flow, makerOut, maker, pool, busy, still,
           <rect width="10" height="10" fill="#D9DAC7" />
           <rect width="3" height="10" fill="#A58A63" />
         </pattern>
-        {shape && makerOut && <path data-bed="" fill="url(#hatch)" d={bedPoints(shape)} />}
+        {shape?.dry && <path data-bed="" fill="url(#hatch)" d={bedPoints(shape)} />}
       </svg>
       <div id="tj" ref={tagJ} {...tag(0, 'j')}>
         {makerOut ? <i>the maker<br />is out</i> : maker !== null && <><b>{maker}</b><i>to a maker</i></>}
