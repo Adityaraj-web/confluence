@@ -17,11 +17,22 @@ function swapPath(): Plugin {
   }
 }
 
+/** Tests only: build against another deployments file, one with a faucet in it (D-86). `scripts/budget.ts` fails a
+ *  build that holds a faucet the real file does not record. */
+function deploymentsFrom(path: string): Plugin {
+  return {
+    name: 'deployments-from',
+    enforce: 'pre',
+    resolveId: (source) => (source.endsWith('deployments/unichain.json') ? path : null),
+  }
+}
+const otherDeployments = process.env.CONFLUENCE_DEPLOYMENTS
+
 const page = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss(), swapPath()],
+  plugins: [react(), tailwindcss(), swapPath(), ...(otherDeployments ? [deploymentsFrom(otherDeployments)] : [])],
   // Two pages and no router (D-74): no fallback to the home page for unknown paths.
   appType: 'mpa',
   // The manifest is what scripts/budget.ts counts each page's files from.

@@ -35,7 +35,7 @@ async function state(page: Page, name: StateName, size = DESKTOP) {
   await page.setViewportSize(size)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto(`${GALLERY}/e2e/states.html?s=${encodeURIComponent(name)}`)
-  await expect(page.locator('.go')).toBeVisible()
+  await expect(page.locator('.go').first()).toBeVisible()
   await page.evaluate(() => document.fonts.ready.then(() => undefined))
   await page.waitForTimeout(300)
 }
@@ -323,8 +323,11 @@ test('test_P302_buttonInView: the main button without scrolling at 1520x730 and 
   for (const size of [LAPTOP, DESKTOP])
     for (const name of STATES) {
       await state(page, name, size)
-      const box = (await page.locator('.go').boundingBox())!
-      expect(box.y + box.height, `${name} at ${size.width}x${size.height}`).toBeLessThanOrEqual(size.height)
+      // Several wallets give several buttons in the one's place.
+      for (const button of await page.locator('.go').all()) {
+        const box = (await button.boundingBox())!
+        expect(box.y + box.height, `${name} at ${size.width}x${size.height}`).toBeLessThanOrEqual(size.height)
+      }
     }
 })
 

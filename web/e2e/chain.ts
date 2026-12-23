@@ -7,7 +7,7 @@ import { universalRouterAbi } from '../src/abi/universalRouter.ts'
 import type { Hex } from '../src/chain/reader.ts'
 import { ENDPOINTS } from '../src/chain/constants.ts'
 import { encodeLens, quoterTooBig, type Fill } from '../test/fixtures/lens.ts'
-import { answer, type Seen, type World } from '../test/fixtures/rpc.ts'
+import { answer, walletState, type Seen, type WalletState, type World } from '../test/fixtures/rpc.ts'
 import { swapLogs } from '../test/fixtures/swapLogs.ts'
 
 export const HEAD = 67_200_000n
@@ -67,10 +67,11 @@ function askOfCall(data: Hex): { amount: bigint; zeroForOne: boolean; exactIn: b
   return { amount: swap.amount, zeroForOne: swap.zeroForOne, exactIn: actions === '0x060c0f' }
 }
 
-function world(shapes: Shapes): World {
+function world(shapes: Shapes, wallet: () => WalletState): World {
   const at = (amount: bigint, zeroForOne: boolean) =>
     fill(amount, zeroForOne, shapes(Number(amount / unit(zeroForOne).in), zeroForOne))
   return {
+    wallet,
     lens: (amount, zeroForOne) => encodeLens(at(amount, zeroForOne)),
     quoter: (amount, zeroForOne) => {
       const q = at(amount, zeroForOne).quoter
@@ -108,11 +109,24 @@ export class Chain {
   down = new Set<string>()
   /** Endpoints that never answer. */
   silent = new Set<string>()
+  /** What a connected wallet's reads find, the faucet's included. */
+  wallet: WalletState = walletState({ estimate: () => 1_448_072n })
   private shapes: Shapes
   private held: { match: (r: Request) => boolean; released: Promise<void> }[] = []
 
   constructor(shapes: Shapes = () => ({})) {
     this.shapes = shapes
+  }
+
+  /** What the router's call does: its logs and what moved. */
+  run(data: Hex, from: Hex) {
+    const { amount, zeroForOne, exactIn } = askOfCall(data)
+    const f = exactIn ? fill(amount, zeroForOne, this.shapes(Number(amount / unit(zeroForOne).in), zeroForOne))
+      : outFill(amount, zeroForOne, this.shapes)
+    const logs = swapLogs({
+      trader: from, zeroForOne, paid: f.totalIn, got: f.totalOut, legIn: f.legIn, legOut: f.legOut, status: f.status,
+    })
+    return { logs, zeroForOne, paid: f.totalIn, got: f.totalOut }
   }
 
   change(shapes: Shapes) {
@@ -143,7 +157,7 @@ export class Chain {
       if (this.down.has(url)) return route.fulfill({ status: 502, body: 'down', headers })
       const { id, method, params } = route.request().postDataJSON()
       const seen: Seen[] = []
-      const reply = answer(world(this.shapes), this.head, method, params ?? [], seen)
+      const reply = answer(world(this.shapes, () => this.wallet), this.head, method, params ?? [], seen)
       const request: Request = { ...seen[0]!, url }
       this.log.push(request)
       await Promise.all(this.held.filter((h) => h.match(request)).map((h) => h.released))

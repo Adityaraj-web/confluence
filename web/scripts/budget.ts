@@ -18,6 +18,12 @@ const keys = readFileSync(new URL('../../.env.example', import.meta.url), 'utf8'
   .match(/(?<==0x)[0-9a-fA-F]{64}/g) ?? []
 const banned = ['alchemy', '__TRADER_KEY__', 'PRIVATE_KEY', ...keys]
 
+// A faucet in the bundle must be the recorded one: a test build with its own never passes for the real one.
+const deployments = JSON.parse(readFileSync(new URL('../../deployments/unichain.json', import.meta.url), 'utf8')) as {
+  demo: { faucet?: { address: string } }
+}
+const testFaucets = ['0xfafafafafafafafafafafafafafafafafafafafa'].filter((a) => a !== deployments.demo.faucet?.address)
+
 const problems: string[] = []
 let fonts = 0
 for (const file of files) {
@@ -26,6 +32,8 @@ for (const file of files) {
   const text = bytes.toString('latin1').toLowerCase()
   for (const word of banned)
     if (text.includes(word.toLowerCase())) problems.push(`${file.name} contains ${word.length > 20 ? 'an anvil key' : word}`)
+  for (const address of testFaucets)
+    if (text.includes(address)) problems.push(`${file.name} holds a test faucet’s address`)
 }
 
 interface Chunk { file: string; imports?: string[]; dynamicImports?: string[] }

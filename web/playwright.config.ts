@@ -1,5 +1,7 @@
 import { defineConfig } from '@playwright/test'
 import { SOFTWARE_GL } from './e2e/browser.ts'
+import { testDeployments } from './e2e/deployments.ts'
+import { TEST_FAUCET } from './test/fixtures/rpc.ts'
 
 // Built into dist-e2e and served on its own port, so a `pnpm preview` that is running is left alone.
 const URL = 'http://localhost:4178'
@@ -14,6 +16,8 @@ export default defineConfig({
     // Ready when vite says so. With `url`, Playwright first probes the port, and under WSL a closed port times out
     // instead of refusing: two minutes a run.
     wait: { stdout: /Local/ },
+    // No faucet is recorded yet: the build under test has one of its own.
+    env: { CONFLUENCE_DEPLOYMENTS: testDeployments(TEST_FAUCET, 'e2e') },
     timeout: 120_000,
   },
 })
