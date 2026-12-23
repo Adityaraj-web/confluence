@@ -92,6 +92,11 @@ footer button{margin-left:auto;min-height:40px;padding:11px 12px 8px;font-size:1
 @media (max-width:420px){.side input{font-size:min(42px,10.6vw)} .side .unit{font-size:19px;padding-bottom:4px} .tag b{font-size:17px} .tag i{font-size:15.5px} #flip{font-size:14px;padding:12px 9px 9px} dl.slip{font-size:16px} dl.slip .sum{font-size:19px} #wallet{padding-inline:10px;font-size:15px}}
 
 /* ---- the build's additions ---- */
+/* Waiting for the quote of what is typed: it can't be pressed at once, and looks so only if the wait is long. */
+.go[aria-disabled="true"], .go[aria-disabled="true"]:hover {
+  background: var(--ink); border-color: var(--ink); color: var(--land); opacity: .55; cursor: progress;
+  transition: opacity 0s linear .4s;
+}
 /* At 390 px the price row's label and value met. On the value, so the row's rule stays unbroken. */
 dl.slip dd { padding-left: 12px }
 .reach svg.flat { z-index: 0 }

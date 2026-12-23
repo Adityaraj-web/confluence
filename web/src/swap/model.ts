@@ -50,7 +50,8 @@ export interface Model {
   held: string | null
   reach: { share: number; flow: number; makerOut: boolean; maker: string | null; pool: string | null; busy: boolean }
   gain: Line
-  step: NextStep
+  /** `waiting`: the quote for what is typed is not here yet, so Rehearse and Swap can't be pressed. */
+  step: NextStep & { waiting: boolean }
   slip: { head: string; rows: Row[]; stamp: string; link?: string }
   ruler: { tick: number | null; rehearsed: number | null }
   note: string | null
@@ -94,6 +95,9 @@ export function model(input: ModelInput): Model {
   const answer = quote.answer
   // The last answer stays on screen while the next is read, as long as it is about the same side and direction.
   const usable = answer && ask && answer.ask.mode === mode && answer.ask.zeroForOne === zeroForOne ? answer : null
+
+  // Only an answer about exactly what is typed may be acted on.
+  const fresh = usable !== null && usable.ask.amount === ask!.amount
 
   let gain: Line = []
   let computed = ''
@@ -148,11 +152,17 @@ export function model(input: ModelInput): Model {
   const getText = mode === 'in' ? computed : text
   const split = fillable && paid > 0n && (makerOut || makerIn > 0n)
   const share = makerOut || !split ? 0 : Number((makerIn * 1_000_000n) / paid) / 1_000_000
-  const labels = split && !makerOut ? parts(payText.replaceAll(',', ''), makerIn, pay.decimals) : null
-  const wholePay = split && makerOut ? parts(payText.replaceAll(',', ''), 0n, pay.decimals).pool : null
+  // The total the labels split is the answer's own: while the next is read, the typed amount is a different one.
+  const total = (mode === 'out' || fresh ? payText : trimmed(paid, pay.decimals, pay.decimals)).replaceAll(',', '')
+  const labels = split && !makerOut ? parts(total, makerIn, pay.decimals) : null
+  const wholePay = split && makerOut ? parts(total, 0n, pay.decimals).pool : null
 
   const paidWith = fillable ? (mode === 'in' ? paid : boundFor('out', paid)) : 0n
-  const step = nextStep({ wallet, ask: fillable ? ask : null, paid: paidWith, account, now, pending, last })
+  const next = nextStep({
+    wallet, ask: fillable || !fresh ? ask : null, paid: mode === 'in' && ask ? ask.amount : paidWith,
+    account, now, pending, last,
+  })
+  const waiting = ask !== null && !fresh && (next.step === 'rehearse' || next.step === 'swap')
 
   const rows: Row[] = []
   let head = 'This swap'
@@ -213,7 +223,7 @@ export function model(input: ModelInput): Model {
       busy: pending !== null,
     },
     gain,
-    step: { ...step, disabled: step.disabled || (step.step === 'rehearse' && !fillable) },
+    step: { ...next, waiting, disabled: next.disabled || waiting || (next.step === 'rehearse' && !fillable) },
     slip: { head, rows, stamp, link },
     ruler: {
       tick: outcome?.sent ? outcome.tickAfter : (answer?.tick ?? null),

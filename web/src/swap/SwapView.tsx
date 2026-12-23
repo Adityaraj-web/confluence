@@ -80,7 +80,10 @@ export default function SwapView({ m, still, paused, on, onStats }: {
           </div>
           <p className="gain" id="gain">{sentence(m.gain)}</p>
           <div className="act" id="act">
-            <button type="button" className="go" disabled={m.step.disabled} onClick={on.onStep}>{m.step.button}</button>
+            <button type="button" className="go" disabled={m.step.disabled && !m.step.waiting}
+              aria-disabled={m.step.waiting || undefined} onClick={m.step.waiting ? undefined : on.onStep}>
+              {m.step.button}
+            </button>
             {m.step.alt && (
               <button type="button" className="alt" onClick={on.onAlt}>
                 {m.step.alt === 'connect' ? 'Connect a wallet' : 'Rehearse'}

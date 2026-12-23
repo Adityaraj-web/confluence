@@ -69,3 +69,33 @@ describe('what the swap page shows', () => {
     assert.deepEqual([sent.ruler.tick, sent.ruler.rehearsed], [275995, null])
   })
 })
+
+describe('test_P302_staleQuote: the answer on screen is for another amount than the one typed', () => {
+  const stale = () => model(input({ text: '2,000' }))
+
+  it('Rehearse waits: same label, nothing may be pressed, and it is not drawn as refused', () => {
+    const m = stale()
+    assert.equal(m.step.button, 'Rehearse this swap')
+    assert.equal(m.step.waiting, true)
+    assert.equal(m.step.disabled, true)
+    assert.equal(model(input()).step.waiting, false)
+  })
+
+  it('the two labels stay the old amount’s split: never a new amount with an old maker’s part', () => {
+    const m = stale()
+    assert.deepEqual([m.reach.maker, m.reach.pool], ['550.94', '449.06'])
+  })
+
+  it('Swap waits too, for a connected wallet', () => {
+    const holding = { balance: 10n ** 24n, toPermit2: 1n << 200n, toRouter: { amount: 0n, expiration: 0, nonce: 0 } }
+    const account = { eth: 10n ** 16n, baseFee: 500_000n, tip: 1_000_000n, tokens: [holding, holding] as [typeof holding, typeof holding], faucet: null }
+    const m = model(input({ text: '2,000', wallet: { chainId: 130, account: dep.demo.trader }, account }))
+    assert.equal(m.step.button, 'Swap')
+    assert.equal(m.step.waiting, true)
+  })
+
+  it('after a reversal, until the other direction is answered, it waits and does not look refused', () => {
+    const m = model(input({ zeroForOne: false }))
+    assert.equal(m.step.waiting, true)
+  })
+})

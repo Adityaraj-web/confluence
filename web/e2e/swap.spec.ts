@@ -94,6 +94,24 @@ test('test_P302_reach: an amount too big to fill shows no share and no figure on
   expect((await midReach(page)).jade).toBeLessThan(20)
 })
 
+test('test_P302_staleQuote: typed, then pressed before the new quote arrives: nothing is rehearsed', async ({ page }) => {
+  const chain = await open(page)
+  const go = page.locator('.go')
+  const release = chain.hold((r) => r.method === 'eth_call')
+  await page.locator('#a').fill('2000')
+  await expect(go).toHaveAttribute('aria-disabled', 'true')
+  await expect(go).toHaveText('Rehearse this swap')
+  await go.click({ force: true })
+  // The old split under the old total.
+  await expect(page.locator('#tj b')).toHaveText('550.00')
+  await expect(page.locator('#ts b')).toHaveText('450.00')
+  await page.waitForTimeout(600)
+  expect(chain.log.filter((r) => r.method === 'eth_simulateV1')).toHaveLength(0)
+  release()
+  await expect(go).not.toHaveAttribute('aria-disabled', 'true')
+  await expect(page.locator('#tj b')).toHaveText('1,100.00')
+})
+
 test('test_P302_noWallet: the page is complete with no wallet in the browser', async ({ page }) => {
   await open(page)
   await expect(page.locator('h1')).toHaveText('Swap on the live pool')
