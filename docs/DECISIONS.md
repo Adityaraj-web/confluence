@@ -781,3 +781,105 @@ Both are Adityaraj's, at C2.
 
 **What follows.** A machine that is slow for another reason than pixels now keeps animating, where it stepped to 0.75 and stopped before. Refreshes quantise frame times, so a gain too small to reach the next refresh reads as none: a frame of 28 ms at 1.25 and 18 ms at 1 both take two refreshes, and the ratio goes back though 0.75 would have helped. A slow second that ends just after a step-down reads as a gain.
 
+
+## D-71 to D-77 P3-02: the spec's seven decisions (Dec 23, 2026; approved by Adityaraj)
+
+Reasons and measurements are in `docs/specs/P3-02-swap.md`.
+
+- **D-71 Rehearsal is the main path.** The first button needs no wallet: almost no visitor has ETH on Unichain.
+- **D-72 A faucet that gives the token the pool is short of.** Ownerless, one claim per address per day. The limit slows people down; it does not stop many addresses.
+- **D-73 No wallet library.** EIP-6963 and viem. No WalletConnect.
+- **D-74 Two HTML pages, no router.** Wallet code cannot reach the home page's bundle, and each page has its own size limit.
+- **D-75 Permit2 by signature.** One approval per token, then a signed permit inside the swap (command `0x0a` before `0x10`).
+- **D-76 Slippage is fixed at 0.5%** and shown as an amount.
+- **D-77 Every live swap is rehearsed first** with the exact bytes, sender and gas limit. If that fails or the maker drops out, the wallet does not open.
+
+## D-78 to D-86 P3-02: what the plan found wrong in the spec (Dec 23, 2026; all nine accepted by Adityaraj)
+
+Measured on Dec 22, read-only.
+
+- **D-78 The ETH figures follow the live fee.** Unichain's base fee read 500,000 wei from 7 days to 15 minutes before the check, then up to 56.7M. So the "no ETH" threshold is 3,000,000 × (2 × base fee + tip), and the "plenty" figure and the slip's gas row come from it ("0.00001 ETH" in normal conditions). The faucet's go gate keeps its 0.000005 ETH stop: in a spike it says NO GO.
+- **D-79 The rehearsal's gas limit is max(3,000,000, minHookGas + 500,000).** With 2 or 3 maker legs `minHookGas` alone is 2,957,790 or 3,754,847, and the registry is open.
+- **D-80 The rehearsal is compared with the Lens and V4Quoter run inside the same simulation.** `eth_simulateV1` on block N runs as N+1, with a new snapshot if N held a swap. The `eth_call` values at N are printed too.
+- **D-81 `/swap` needs a rewrite.** Vite's dev server and preview answered it with the home page. A small plugin there and a rewrite in `web/vercel.json`.
+- **D-82 Home's 146,000 B limit is tight.** Both pages share a chunk, and a full-featured second page took home from 142,716 to 145,747 B. The swap page imports only viem's codecs and sends new RPC methods through `client.request`; `budget.ts` counts each page.
+- **D-83 "Claimed today" has one button**, "Rehearse this swap". The line gives the time.
+- **D-84 More of P3-01's fixtures change than the hero's geometry:** the header's focus order in `test_P301_keyboard`.
+- **D-85 No deployments file has a faucet before C4.** E2E and the local fork point at a test file through `CONFLUENCE_DEPLOYMENTS`; the build check refuses a faucet address that is not in `deployments/unichain.json`.
+- **D-86 `forge script` is blocked for Claude Code in auto mode.** The go gate does not use it, the deploy script is tested through `forge test`, and the live run is Adityaraj's.
+
+## D-87 P3-02: changes made when the plan was approved (Dec 23, 2026; Adityaraj)
+
+1. The deadline is computed after the signature, from a fresh block timestamp. It is not part of the permit.
+2. The fresh quote, both estimates and the rehearsal use one endpoint and one block. After a claim, approve or swap, the next step waits until the read block is at or past that receipt's. All three endpoints accept `eth_estimateGas` at a block (checked Dec 23).
+3. Claim and approve use the swap's ticket and last-moment `eth_chainId` and `eth_accounts` check, and are simulated before the wallet opens. `TooSoon` and `Empty` have their own sentences. The live approval to Permit2 is for the maximum.
+4. A pending transaction's hash, account and kind are kept in `sessionStorage`, so a reload resumes polling. After 60 s with no answer from the wallet: "Nothing showing? Open your wallet." The form stays locked.
+5. A permit can be submitted first by anyone who sees it. On a permit failure the allowance is read again.
+6. The faucet's tests pin one recorded block where the deployer's nonce is 22.
+7. `pool.ts` advises nothing if the pool's active liquidity is neither the recorded L nor 0.
+8. Nothing Adityaraj is asked to paste may contain the RPC URL, and that is checked.
+
+## D-88 P3-02: two hero margins shrink at 380 px and narrower (Dec 23, 2026)
+
+The spec's "Swap this amount" link adds 38 px to the hero. At 360 x 800 that pushed the river off the first screen (measured: the first water row went from 781 to none), and `test_P301_geometry` refused it. At 380 px and narrower `.lede` and `.quote` now have a 20 px top margin (were 34 px and about 37 px). The spec says nothing else changes on the home page; this does, for those screens only. The alternative is to leave the first screen there without water.
+
+## D-89 P3-02: less space above the button on short screens (Dec 23, 2026)
+
+The spec wants the main button in view at 1520x730. With a two-line gain line ("That is more than the pool and the maker can fill…") it ended at 734, in the approved reference as in the build (both measured). At 740 px high or less the margin above the buttons is 8 px instead of about 15. The reference file is unchanged.
+
+## D-90 P3-02: an amount too big to fill shows no split (Dec 23, 2026)
+
+The approved reference's "Too much" state draws both streams with a figure on each. The Lens gives no such split: for 5,000 and 20,000 mUSDC it returned status 8 for the maker's leg, with 0 in and 0 out (read at block 67,269,157). A figure with no source in the chain is not shown (spec, stop rules), so the reach draws the pool's stream, the dry bed and no labels.
+
+## D-91 P3-02: C2, acting only on a fresh quote, and what a rehearsal says (Dec 23, 2026)
+
+- **A quote is acted on only if its amount, mode and direction are what is typed** (Adityaraj, at C1). Until then Rehearse and Swap can't be pressed (`aria-disabled`, so focus stays). The button dims only after 400 ms, so a fast answer does not flicker. The reach's labels split the answer's own total, never the newly typed one.
+- **A rehearsal reads its own quote and runs on that endpoint and block** (D-87), so its block can be later than the one on screen. The screen is read again afterwards.
+- **A result belongs to the amount it was run for.** A new amount or a reversal drops it, and drops an answer still on its way.
+- **A rehearsal that does not produce a result** leaves the slip on the quote and says so under the button, ending "Nothing was sent", with the block when there is one. With no endpoint answering there is no block to give.
+
+## D-92 P3-02: the rehearsal's answer under the button in one column (Dec 23, 2026)
+
+Adityaraj at C2: in one column the breakdown is below the fold, so the answer was out of view. At 1140 px and narrower, one line stands between the main button and "Connect a wallet": "You’d get 975 mMUMB. Nothing was sent.", or what you'd pay for exact output, with a link to the breakdown. The page never scrolls itself. It is not in the approved reference, which is left as it is. Tested inside the first screen at 390x844 (`test_P302_phoneResult`).
+
+## D-93 P3-02: the faucet is recorded from its transactions (Dec 23, 2026)
+
+`faucet/record.py` takes the three transaction hashes and reads everything else from the chain: the creation code and arguments, the nonces, both mints, `next()`. It does not depend on where forge writes its broadcast files under a profile, which could not be checked (`forge script` is blocked for Claude Code), and it was rehearsed on a local fork. `faucet/check-log.sh` removes the RPC URL from a deploy log before it is pasted or kept.
+
+## D-94 P3-02: what the spec left open about the wallet (Dec 23, 2026)
+
+- **Claim and approve leave the gas limit to the wallet;** only the swap carries G.
+- **Several wallets:** one button each where the main button was. The address button disconnects.
+- **A connected wallet is rehearsed as itself** only with the tokens, the token approval and the router's permission all in place; otherwise it is the visitor's run.
+- **Swap waits for a live quote:** it never takes its 0.5% limit from the recorded one.
+- **After a swap that spends everything** the next step is whatever the state table gives (usually "Claimed today", so "Rehearse this swap"), not "Swap again": there is nothing to swap again with. The way back is Reverse and "Use all".
+
+## D-95 P3-02: the pool's advice goes by price before status (Dec 23, 2026)
+
+`pnpm --dir web pool` compares the maker's own price with the pool's: more than the band apart, it gives the swap that ends at the maker's price, whatever the status code says (at the floor it is 3, drift). Within the band, status 3 means wait, and a pool more than 300 ticks from the centre gets the swap whose pool share ends there. Unknown status, or active liquidity that is neither the recorded figure nor 0, is printed and nothing is advised.
+
+## D-96 P3-02: a replaced or cancelled transaction (Dec 23, 2026)
+
+The pending record keeps the sender's nonce: the higher of the wallet's and a node's pending count, read before sending, then the transaction's own as soon as `eth_getTransactionByHash` shows it. With no receipt, the count is read at a named block, and if it has passed the nonce, the receipt is read again from the same endpoint. The form unlocks only when this still holds 10 blocks later, so a node whose receipts lag its count, or one that stands still, cannot trigger it. The line is "This was replaced or cancelled in your wallet. Check your wallet's activity.", at whatever step follows. It never says that nothing was sent: the replacement may be the same swap.
+
+## D-97 P3-02: the pages take only `demo` from the history (Dec 23, 2026)
+
+`web/src/data/history.json` stays the committed record of every hook event. A build takes only its `demo` block (the first filled swap of each kind), by a small plugin in `vite.config.ts`, so later swaps do not change the home page's size. `scripts/budget.ts` fails a build that holds the record's schema or an event the pages do not show. Home: 144,824 B before, 144,078 B after (limit 146,000).
+
+## D-98 P3-02: outcomes and blockers above the button; the line after a swap (Dec 23, 2026)
+
+Adityaraj. The line under the steps ended below the first screen at 1520x730 and at 390x844. Outcomes and blockers (turned down, price moved, failed, replaced, no ETH, wrong network, faucet empty or claimed, holds less than asked, no wallet found) now take the gain sentence's place above the button. Explanations and progress stay below. The alert is laid over the hidden gain sentence, anchored above the button, so the button cannot move. After a sent swap, in one column, the line under the button says what was received and links to Uniscan (as D-92 does for a rehearsal). This departs from `docs/design/p3-02-swap.html`, which is not edited.
+
+Also: a wallet's `accountsChanged` with the same address (any case) or `chainChanged` with the same chain is ignored, so a repeat on unlock does not drop a press.
+
+## D-99 P3-02: history.ts lists the hook's logs from the RPC (Dec 23, 2026)
+
+Changes D-58's listing source. Blockscout's API now answers scripts with a Cloudflare browser challenge (403), which we do not try to get past. `web/scripts/history.ts` lists the logs with `eth_getLogs` from the hook's deploy block (`deployments/unichain.json`), 1,000 blocks a request, the most `mainnet.unichain.org` serves, paced under its rate limit. Each log is still checked against its transaction's receipt. The run after C4 gave the earlier 7 events unchanged and the 6 of the three new swaps. It grows by about one request per 17 minutes of chain; P3-03's indexer replaces it.
+
+## D-100 P3-02: what the review changed (Dec 23, 2026)
+
+(1) A swap is not sent when the maker had a leg in the quote on screen **or** in the fresh quote, and has none in the rehearsal (D-77 checked only the fresh one). (2) After a press that stops as "price moved" or fails, the quote is read again at once and Swap waits for it. (3) A transaction that failed on chain keeps its hash: the line under the button links it on Uniscan. (4) A failure also takes the line where the next step is a rehearsal (no ETH, claimed today, faucet empty, holds less), as D-91 and D-98 already said elsewhere.
+
+## D-101 P3-02: two sentences that could be untrue (Dec 23, 2026)
+
+Adityaraj's change to the approved look, made in the build and in `docs/design/p3-02-swap.html`. A stopped press says "The price moved past your limit. Nothing was sent." whether or not anything was signed (before: "while you were signing"). A wallet under the gas threshold is told "This wallet doesn’t have enough ETH on Unichain to pay for gas.", whether it holds some or none (before: "has no ETH").

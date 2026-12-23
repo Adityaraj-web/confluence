@@ -26,6 +26,8 @@ const both = <T>(of: (direction: 'zeroForOne' | 'oneForZero') => T) =>
 
 export const recorded = {
   block: BigInt(raw.block),
+  /** The two ends of the pool's one position. */
+  range: [raw.ticks[0]!.tick, raw.ticks[1]!.tick] as const,
   timestamp: Number(raw.timestamp),
   strategies: raw.strategies as Strategy[],
   /** Keyed by `zeroForOne`. */

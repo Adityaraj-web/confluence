@@ -13,3 +13,8 @@ web/screenshots/
 
 # Python bytecode (reference/ tests)
 __pycache__/
+
+# P3-02: the faucet profile's output
+contracts/out-faucet/
+contracts/cache-faucet/
+contracts/broadcast-faucet/

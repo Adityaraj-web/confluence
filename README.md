@@ -4,7 +4,7 @@
 
 *A v4 pool with almost no locked liquidity that trades deep, because its depth sits in makers' own wallets via Aqua.*
 
-The [site](https://confluence-app.vercel.app/) quotes a swap on the live Unichain contracts, with no wallet. The v1 demo runs on a local fork (see [Run it](#5-run-it)).
+The [site](https://confluence-app.vercel.app/) quotes a swap on the live Unichain contracts, with no wallet. Its [swap page](https://confluence-app.vercel.app/swap) rehearses the real transaction with no wallet, or sends it from yours with free test tokens. The v1 demo runs on a local fork (see [Run it](#5-run-it)).
 
 ![The site: one swap, fed by two waters](docs/site-home.png)
 
@@ -44,6 +44,14 @@ One pool on the hook, **made only of two test tokens that have no value** (`mUSD
 - Each result equals the on-chain `ConfluenceLens` quote and the Uniswap V4Quoter at the state the swap saw (tests `P203Live.t.sol`, run against the live chain). Both swaps set an explicit gas limit of about 2.5M, because the hook skips its makers when less than 1,290,000 gas is left (`docs/GAS.md` section 5, D-55). The whole demo, 22 transactions, cost 0.000001816 ETH.
 - Receipts decoded: [`docs/evidence/p2-03-live-run.txt`](docs/evidence/p2-03-live-run.txt); cost and balance identities: [`docs/evidence/p2-03-cost.md`](docs/evidence/p2-03-cost.md). Blockscout shows the tokens verified (partial match); Uniscan shows an exact match for both.
 
+### The swap page and its faucet (Dec 23, 2026)
+
+[`/swap`](https://confluence-app.vercel.app/swap) runs the same swap, exact input or exact output. Without a wallet it is a **rehearsal**: the real Universal Router call, run by the node on Unichain's latest block and sent nowhere. With a wallet it is live, in up to three steps: test tokens, approve, swap. It always sets the gas limit of D-55.
+
+The faucet, [`0x7866cc42c076D44be8e25c505e2d0F275e14bbA4`](https://uniscan.xyz/address/0x7866cc42c076D44be8e25c505e2d0F275e14bbA4), gives 1,000 of whichever test token the pool is short of, once a day for each address. It has no owner and no withdrawal. Its source is in [`contracts/faucet/`](contracts/faucet/) and is not yet verified on an explorer.
+
+The first claim and swaps through the page, from the trader's wallet (Rabby): each swap's gas limit was the page's to the unit, each had a FILLED maker leg, and each amount equalled the quoter's at the state the swap saw. Five transactions cost 0.000002 ETH: [`docs/evidence/p3-02-live.md`](docs/evidence/p3-02-live.md).
+
 Transactions, constructor arguments and compiler settings are in [`deployments/unichain.json`](deployments/unichain.json); the runbook is [`docs/DEPLOY.md`](docs/DEPLOY.md). Blockscout shows a partial match: the code is identical, the metadata hash is not reproducible there (D-54).
 
 ## v2 (Phase 1: the protocol)
@@ -55,7 +63,7 @@ A Uniswap v4 pool that blends its own liquidity with makers' 1inch Aqua strategi
 - Makers carry their own guard: fills are pinned to a block-start price no single transaction can move (`BandGuardV2`).
 - The hook is immutable and ownerless. Aqua can never make a swap fail where the same swap pool-only passes, if the pool's own path fits the walk bound ([`docs/GAS.md`](docs/GAS.md) section 6).
 - Design: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) (v2 in sections 1 to 8, v1 in Appendix A). Attacks and residual risks: [`docs/THREATS.md`](docs/THREATS.md). Gas: [`docs/GAS.md`](docs/GAS.md). Why things are as they are: [`docs/DECISIONS.md`](docs/DECISIONS.md) (D-27 onward is v2). Status: [`docs/FEATURES.md`](docs/FEATURES.md).
-- Phase 1 (specs V2-00 to V2-12) is the protocol. The contracts are deployed (above); a mainnet pool is not done. The site is read-only; swapping from it is not built yet. The sections below describe v1 and its demo.
+- Phase 1 (specs V2-00 to V2-12) is the protocol. The contracts are deployed (above), with a pool of test tokens only. The site and its swap page are Phase 3 (P3-01, P3-02). The sections below describe v1 and its demo.
 
 ---
 
@@ -221,7 +229,7 @@ Notes you will want:
 
 **Web app**
 
-The site in `web/` quotes a swap on the live Unichain contracts and draws the split. It is read-only: no wallet, no key, no fork needed.
+The site in `web/` quotes a swap on the live Unichain contracts and draws the split; `/swap` rehearses it or sends it from a browser wallet. Neither page needs a key or a fork.
 
 ```bash
 pnpm --dir web dev                                # local development
@@ -246,9 +254,11 @@ pnpm --dir scripts run test:int                          # 12 live tests; needs 
 pnpm --dir scripts run typecheck
 
 # web
-pnpm --dir web test                                      # 77 unit tests, no chain
-pnpm --dir web e2e                                       # 58 browser tests, every RPC answer mocked
-pnpm --dir web run test:live                             # 2 read-only checks against Unichain
+pnpm --dir web test                                      # 201 unit tests, no chain
+pnpm --dir web e2e                                       # 100 browser tests, every RPC answer and wallet mocked
+pnpm --dir web run test:live                             # 14 read-only checks against Unichain
+pnpm --dir web run test:fork                             # the wallet's path on a local anvil fork (needs UNICHAIN_RPC_URL)
+(cd contracts && FOUNDRY_PROFILE=faucet forge test)      # 11 faucet tests on a fork of Unichain
 python3 -m unittest reference/test_live_quote.py         # the recorded state against the reference model
 ```
 

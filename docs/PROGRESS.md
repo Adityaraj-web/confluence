@@ -486,3 +486,51 @@ Entry format:
 - **Easing:** the "about 400 ms" is tested on the formula (`easeFactor`), not on screen: software WebGL draws too few frames to time it.
 - **Open:** the reference file does not carry D-67's layout changes.
 - **For P3-02:** `web/src/chain/reader.ts` reads at one block per call; a swap needs the gas limit of D-55, which the page does not compute. `history.json` is a committed file: run `pnpm --dir web history` after any new hook event.
+
+## 2026-12-23 · P3-01 · Adityaraj · Merged
+- **Merged** to `main` by Adityaraj (PR #16, `f04ac16`). The entry above was written before the merge.
+- **Lighthouse on the live site** (Adityaraj; the scores are in the order the spec commit gives them): mobile 90/100/100, desktop 98/100/100.
+
+## 2026-12-23 · P3-02 · Adityaraj · C1 built, waiting for review
+- **Changed:** `web/` only, plus DECISIONS D-71 to D-90. New page `/swap` (`web/swap/index.html`, `web/src/swap/`, `web/src/chain/swapReader.ts`, `web/vercel.json`); the water's WebGL setup moved to `river/gl.ts`; the home page has its two links.
+- **Verified:** unit 127/127; typecheck, lint, build clean (home 144,236 B of 146,000, swap 147,207 B of 185,000, fonts 81,140 B of 90,000); e2e 76/76; home river parity 0 differing pixels; `git diff main` empty for `contracts/src`, `script`, `test` and `scripts`. Mutations: streams swapped (the three reach tests failed), pay cut instead of rounded up (two unit tests failed).
+- **Not wired yet:** "Rehearse this swap" (C2), "Connect a wallet", "Use all" and the path's actions (C3). Wallet states exist as fixtures only (`web/e2e/states.html`).
+- **Beyond the spec or the reference:** D-88 (hero margins at 380 px and narrower), D-89 (short screens), D-90 (no split for a too-big amount). Colours and fonts moved to `web/src/tokens.css` so the swap page does not import the home page's rules.
+- **Not checked:** `/swap` opened directly on a Vercel preview and its header; the frame rate on real hardware; where `forge script` writes the faucet's records (auto mode blocks it, so the go gate will check both broadcast folders).
+- **Next:** Adityaraj pushes `p3/02-swap` and looks at C1. Then C2, the rehearsal.
+- **Open, for C3:** the reference shows "It's short of mMUMB…" with no wallet; the build shows it only once an account is read. No faucet is deployed, so it shows nowhere live yet.
+
+## 2026-12-23 · P3-02 · Adityaraj · C2 built, waiting for review
+- **C1 accepted** by Adityaraj on the Vercel preview, laptop and phone: median 16.7 ms at pixel ratio 1.25; D-88 to D-90 accepted.
+- **Changed:** `web/` only, plus D-91. From the C1 review: nothing acts on a quote for another amount than the one typed (red test first). The rehearsal: `web/src/swap/{rehearse,rehearsals}.ts`.
+- **Verified:** live `test:live`, four rehearsals on each of three endpoints: quoter, Lens and rehearsed amount equal in all twelve, maker's leg FILLED, gas 407,501 to 425,152. Mutation: a late answer kept, one test failed.
+- **Next:** Adityaraj looks at C2. Then C3: faucet, wallet, fork.
+- **Open, for C3:** the faucet line is to be read from `next()` and shown without a wallet, only when `demo.faucet` exists (today it hangs off `account`). A connected wallet with tokens and approval is rehearsed on its real state, without the mint and approvals.
+
+## 2026-12-23 · P3-02 · Adityaraj · C3 built, waiting for review
+- **C2 accepted** by Adityaraj on the preview, laptop and phone; D-91 included. Phone fix first: the rehearsal's answer under the button (D-92).
+- **Changed:** `contracts/faucet/` (faucet, tests, deploy script, go gate, record, log check), `[profile.faucet]`, `web/` (wallet, presses, faucet line, `pool.ts`, fork path). `contracts/src`, `script`, `test` and `scripts/` untouched. Nothing signed or sent on a live network.
+- **Verified:** faucet tests on a fork pinned at block 67,292,800, 11 of 11. The path on an anvil fork at the same block: claim, approve, sign, swap, swap back, one exact output; G equal to the limit sent on all three swaps, every leg FILLED. Mutations caught and restored: the faucet's comparison reversed, the ticket check after the signature removed, the last chain read removed. The go gate said GO on live state at 0.0000011 ETH.
+- **Next:** Adityaraj looks at C3, then C4 from his terminal (`docs/DEPLOY.md`, "P3-02").
+- **Watch at C4:** the home page is 144,824 B of 146,000. The recorded faucet takes it to about 145,361, and three more swaps in `history.json` to about 145,865.
+- **Not done yet:** `docs/evidence/p3-02-live.md`, README and CLAUDE.md lines, Lighthouse on the preview, the `spec-reviewer` pass.
+
+## 2026-12-23 · P3-02 · Adityaraj · C3 accepted; the fixes before the live deploy
+- **Done:** a replaced or cancelled transaction unlocks the form (D-96); the pages take only `demo` from the history (D-97), home 144,078 B; two breaks in wallet discovery caught and restored; `faucet/verify.sh`; the C4 list in `docs/DEPLOY.md`; screenshots of every wallet state (`web/screenshots/wallet/`, git-ignored).
+- **Open, for Adityaraj:** the line under the buttons ends below the first screen in many states at 1520x730 and several at 390x844, the replaced and failed sentences among them. Not changed: it is the approved layout.
+- **Next:** C4 (the live deploy).
+
+## 2026-12-23 · P3-02 · Adityaraj · the faucet is live; fixes before the live swaps
+- **Deployed:** the faucet, `0x7866cc42c076D44be8e25c505e2d0F275e14bbA4`; checked against the chain and recorded (`demo.faucet`). Home 144,614 B with it.
+- **Done:** D-98 (outcomes and blockers above the button, the line after a swap, repeated wallet events ignored). Unit 197, browser 98.
+- **Open:** the faucet's source is not verified on Blockscout (Cloudflare challenge on its API); upload `contracts/out-faucet/standard-input.json` in a browser. Progress lines (sent, still waiting, wallet not answering) are still below the fold at 1520x730.
+- **Next:** C4, the live claim and swaps (`docs/DEPLOY.md`).
+
+## 2026-12-23 · P3-02 · Adityaraj · C4: the live swaps, and the wrap-up
+- **Done:** Adityaraj claimed, approved and swapped three times on the preview with Rabby. All five transactions (trader nonces 4 to 8) checked against the chain: `docs/evidence/p3-02-live.md`. Each swap's gas limit is G at the block the page read, every leg FILLED, each amount the quoter's at the state the swap saw. `history.json` has 13 events (D-99); home stays 144,614 B.
+- **Hidden-tab river test (P3-01):** it failed once in a full run. Alone it passed 20 of 20. With all 8 cores kept busy it failed 3 of 11, each in the setup: the first mocked quote had not arrived within 5 s, likely because the moving river under software GL holds the page's thread. With that one wait lengthened it passed 12 of 12 under the same load. Not changed.
+- **Review (spec-reviewer):** no wrong target, limit, account or chain found; faucet clean. Fixed its four page gaps, red first (D-100), and added the tests it found weak: a failed receipt, the random states' outcomes, sideways scroll in every gallery state, each reach label on its own water or on land. The mutation not yet on record, `est_bounded` alone as the limit, is caught (3 unit tests).
+- **Wording:** two sentences of the approved reference could be untrue; Adityaraj had both changed, in the build and the reference (D-101).
+- **Before the merge, Adityaraj's, on the preview:** Lighthouse on `/swap` (accessibility 100) and its `frame-ancestors` header.
+- **Follow-ups:** the faucet's source on Blockscout, uploaded by hand (`contracts/out-faucet/standard-input.json`); progress lines sit below the fold at 1520x730.
+- **Next:** P3-03. The merge of this branch makes swapping public.

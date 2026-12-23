@@ -2,9 +2,13 @@
 // three endpoints' addresses. It can hold an answer back, fail an endpoint and change under the page. Nothing else
 // leaves the machine.
 import type { Page } from '@playwright/test'
+import { decodeAbiParameters, decodeFunctionData, parseAbiParameters } from 'viem'
+import { universalRouterAbi } from '../src/abi/universalRouter.ts'
+import type { Hex } from '../src/chain/reader.ts'
 import { ENDPOINTS } from '../src/chain/constants.ts'
 import { encodeLens, quoterTooBig, type Fill } from '../test/fixtures/lens.ts'
-import { answer, type Seen, type World } from '../test/fixtures/rpc.ts'
+import { answer, walletState, type Seen, type WalletState, type World } from '../test/fixtures/rpc.ts'
+import { swapLogs } from '../test/fixtures/swapLogs.ts'
 
 export const HEAD = 67_200_000n
 /** What the page shows for a read at HEAD: two blocks behind it. */
@@ -39,14 +43,59 @@ function fill(amount: bigint, zeroForOne: boolean, { maker = 55, quoter, ...over
 export const out = (status: number, amount: bigint): Shape =>
   ({ status, legIn: 0n, legOut: 0n, totalOut: (((amount * 10n ** 12n) * 965n) / 1000n) })
 
-function world(shapes: Shapes): World {
+/** Asking for `ask`: what it costs at 0.975 out per token in, and 0.965 alone. */
+function outFill(ask: bigint, zeroForOne: boolean, shapes: Shapes): Fill & { quoter: bigint | 'tooBig' } {
+  const u = unit(zeroForOne)
+  const tokens = Number(ask / u.out)
+  const { maker = 55, quoter, ...over } = shapes(tokens, zeroForOne)
+  const even = (ask * u.in) / u.out
+  const totalIn = over.totalIn ?? (even * 1000n) / 975n
+  const fill: Fill = {
+    status: 0, poolOnlyIn: (even * 1000n) / 965n, poolOnlyOut: ask, poolExact: true, planCode: 0, totalIn,
+    legIn: (totalIn * BigInt(maker)) / 100n, legOut: (ask * BigInt(maker)) / 100n,
+    ...over, amount: ask, totalOut: over.totalOut ?? ask,
+  }
+  return { ...fill, quoter: quoter ?? fill.totalIn }
+}
+
+/** The amount and direction in the router's calldata. */
+function askOfCall(data: Hex): { amount: bigint; zeroForOne: boolean; exactIn: boolean } {
+  const [, inputs] = decodeFunctionData({ abi: universalRouterAbi, data }).args
+  const [actions, params] = decodeAbiParameters(parseAbiParameters('bytes,bytes[]'), inputs.at(-1)!)
+  const [swap] = decodeAbiParameters(parseAbiParameters(
+    '((address,address,uint24,int24,address) poolKey,bool zeroForOne,uint128 amount,uint128 bound,bytes hookData)'), params[0]!)
+  return { amount: swap.amount, zeroForOne: swap.zeroForOne, exactIn: actions === '0x060c0f' }
+}
+
+function world(shapes: Shapes, wallet: () => WalletState): World {
   const at = (amount: bigint, zeroForOne: boolean) =>
     fill(amount, zeroForOne, shapes(Number(amount / unit(zeroForOne).in), zeroForOne))
   return {
+    wallet,
     lens: (amount, zeroForOne) => encodeLens(at(amount, zeroForOne)),
     quoter: (amount, zeroForOne) => {
       const q = at(amount, zeroForOne).quoter
       return q === 'tooBig' ? { revert: quoterTooBig() } : { out: q }
+    },
+    // The swap page: exact output at the same price, and where the pool stands.
+    lensOut: (ask, zeroForOne) => encodeLens(outFill(ask, zeroForOne, shapes)),
+    quoterOut: (ask, zeroForOne) => {
+      const f = outFill(ask, zeroForOne, shapes)
+      return f.quoter === 'tooBig' ? { revert: quoterTooBig() } : { in: f.quoter }
+    },
+    slot0: () => ({ sqrtPriceX96: 78361599562334048374370274547203943n, tick: 276104 }),
+    slot0After: () => ({ sqrtPriceX96: 77970000000000000000000000000000000n, tick: 275995 }),
+    // The router's swap inside a rehearsal: the same figures the quote gave.
+    swap: (data, from) => {
+      const { amount, zeroForOne, exactIn } = askOfCall(data)
+      const f = exactIn ? fill(amount, zeroForOne, shapes(Number(amount / unit(zeroForOne).in), zeroForOne))
+        : outFill(amount, zeroForOne, shapes)
+      return {
+        logs: swapLogs({
+          trader: from as Hex, zeroForOne, paid: f.totalIn, got: f.totalOut, legIn: f.legIn, legOut: f.legOut, status: f.status,
+        }),
+        gasUsed: 407_501n,
+      }
     },
   }
 }
@@ -60,11 +109,24 @@ export class Chain {
   down = new Set<string>()
   /** Endpoints that never answer. */
   silent = new Set<string>()
+  /** What a connected wallet's reads find, the faucet's included. */
+  wallet: WalletState = walletState({ estimate: () => 1_448_072n })
   private shapes: Shapes
   private held: { match: (r: Request) => boolean; released: Promise<void> }[] = []
 
   constructor(shapes: Shapes = () => ({})) {
     this.shapes = shapes
+  }
+
+  /** What the router's call does: its logs and what moved. */
+  run(data: Hex, from: Hex) {
+    const { amount, zeroForOne, exactIn } = askOfCall(data)
+    const f = exactIn ? fill(amount, zeroForOne, this.shapes(Number(amount / unit(zeroForOne).in), zeroForOne))
+      : outFill(amount, zeroForOne, this.shapes)
+    const logs = swapLogs({
+      trader: from, zeroForOne, paid: f.totalIn, got: f.totalOut, legIn: f.legIn, legOut: f.legOut, status: f.status,
+    })
+    return { logs, zeroForOne, paid: f.totalIn, got: f.totalOut }
   }
 
   change(shapes: Shapes) {
@@ -95,7 +157,7 @@ export class Chain {
       if (this.down.has(url)) return route.fulfill({ status: 502, body: 'down', headers })
       const { id, method, params } = route.request().postDataJSON()
       const seen: Seen[] = []
-      const reply = answer(world(this.shapes), this.head, method, params ?? [], seen)
+      const reply = answer(world(this.shapes, () => this.wallet), this.head, method, params ?? [], seen)
       const request: Request = { ...seen[0]!, url }
       this.log.push(request)
       await Promise.all(this.held.filter((h) => h.match(request)).map((h) => h.released))

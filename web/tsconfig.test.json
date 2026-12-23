@@ -5,5 +5,5 @@
     "types": ["node", "vite/client"],
     "jsx": "react-jsx"
   },
-  "include": ["test", "e2e", "src", "playwright.config.ts"]
+  "include": ["test", "e2e", "src", "playwright.config.ts", "playwright.fork.config.ts"]
 }

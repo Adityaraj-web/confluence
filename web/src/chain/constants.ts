@@ -11,7 +11,13 @@ export const LENS = contracts.lens.address as Hex
 export const GUARD = contracts.bandGuard.address as Hex
 export const POOL_ID = demo.pool.id as Hex
 export const MAKER = demo.maker.address as Hex
+/** Deployed the test tokens and is the only account that may mint them. A rehearsal mints as it, in simulation only. */
+export const TOKEN_DEPLOYER = deployments.deployer as Hex
 export const STRATEGY = demo.maker.strategyHash as Hex
+
+/** The price the pool was opened at, which the faucet and the ruler call its centre. */
+export const CENTRE_SQRT_PRICE = Number(demo.pool.sqrtPriceX96)
+export const FAUCET = (demo as { faucet?: { address: string } }).faucet?.address as Hex | undefined
 
 export const TOKENS = [
   { symbol: 'mUSDC', decimals: 6, address: demo.pool.currency0 as Hex },
@@ -49,3 +55,8 @@ export const HEAD_LAG = 2n
 export const LADDER_STEP = 50
 export const LADDER_RUNGS = 60
 export const LADDER_CHUNK = 30
+
+/** Uniswap's Universal Router and Permit2 on Unichain, as contracts/script/DemoV2.s.sol uses them (both live P2-03
+ *  swaps went through them). Only the swap page sends to them. */
+export const UNIVERSAL_ROUTER: Hex = '0xEf740bf23aCaE26f6492B10de645D6B98dC8Eaf3'
+export const PERMIT2: Hex = '0x000000000022D473030F116dDEE9F6B43aC78BA3'

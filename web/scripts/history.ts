@@ -1,51 +1,55 @@
 // Writes src/data/history.json: the hook's events and, for the two live swaps with a maker's leg, what the trader
-// paid and got and what the Lens said one block before. The explorer only lists the logs; every log is checked
-// against its transaction's receipt from an RPC, which has no range limit (D-58). Read-only: nothing is signed or
-// sent. The site never calls the explorer.
-// Run: pnpm --dir web history   (UNICHAIN_RPC_URL from the shell if set; the RPC must serve the swaps' old blocks)
+// paid and got and what the Lens said one block before. The logs are listed by `eth_getLogs` from the hook's deploy
+// block, and every one is checked against its transaction's receipt (D-99). Read-only: nothing is signed or sent.
+// Run: pnpm --dir web history   (UNICHAIN_RPC_URL from the shell if set; it must serve old blocks and 1,000 of logs)
 import { writeFileSync } from 'node:fs'
 import { createClient, decodeEventLog, http, toEventSelector } from 'viem'
-import { getBlock, getTransaction, getTransactionReceipt, readContract } from 'viem/actions'
+import { getBlock, getLogs, getTransaction, getTransactionReceipt, readContract } from 'viem/actions'
 import { unichain } from 'viem/chains'
+import dep from '../../deployments/unichain.json' with { type: 'json' }
 import { hookEventsAbi } from '../src/abi/hook.ts'
 import { lensAbi } from '../src/abi/lens.ts'
 import { CHAIN_ID, HOOK, LENS, POOL_KEY, TOKENS } from '../src/chain/constants.ts'
 import type { Hex } from '../src/chain/reader.ts'
 
-const EXPLORER = `https://unichain.blockscout.com/api/v2/addresses/${HOOK}/logs`
+const deployed = dep.contracts.hook.block
 const rpc = process.env.UNICHAIN_RPC_URL || 'https://mainnet.unichain.org'
-const client = createClient({ chain: unichain, transport: http(rpc, { retryCount: 3, timeout: 20_000 }) })
+const client = createClient({ chain: unichain, transport: http(rpc, { retryCount: 7, retryDelay: 500, timeout: 20_000 }) })
 const TRANSFER = toEventSelector('Transfer(address,address,uint256)')
-
-interface Listed { block_number: number; index: number; transaction_hash: Hex }
 
 function fail(why: string): never {
   console.error(why)
   process.exit(1)
 }
 
-async function listed(): Promise<Listed[]> {
-  const all: Listed[] = []
-  let query = ''
-  for (let page = 0; page < 20; page++) {
-    const response = await fetch(EXPLORER + query)
-    if (!response.ok) fail(`the explorer answered ${response.status}`)
-    const { items, next_page_params } = (await response.json()) as { items: Listed[]; next_page_params: Record<string, string> | null }
-    all.push(...items)
-    if (!next_page_params) return all.sort((a, b) => a.block_number - b.block_number || a.index - b.index)
-    query = `?${new URLSearchParams(next_page_params)}`
+/** The endpoint serves 1,000 blocks of logs a request and limits the rate: the hook's whole life, four ranges at a
+ *  time with a pause between. */
+const SPAN = 1_000n
+const head = await getBlock(client)
+
+async function listed() {
+  const starts: bigint[] = []
+  for (let from = BigInt(deployed); from <= head.number; from += SPAN) starts.push(from)
+  const all: { blockNumber: bigint; logIndex: number; transactionHash: Hex }[] = []
+  for (let i = 0; i < starts.length; i += 4) {
+    await new Promise((done) => setTimeout(done, 400))
+    const pages = await Promise.all(starts.slice(i, i + 4).map((fromBlock) => {
+      const last = fromBlock + SPAN - 1n
+      return getLogs(client, { address: HOOK, fromBlock, toBlock: last < head.number ? last : head.number })
+    }))
+    all.push(...pages.flat())
   }
-  return fail('more than 20 pages of logs: history.ts needs another look')
+  return all.sort((a, b) => Number(a.blockNumber - b.blockNumber) || a.logIndex - b.logIndex)
 }
 
 const events: { name: string; block: number; logIndex: number; tx: Hex; args: unknown }[] = []
 for (const entry of await listed()) {
-  const receipt = await getTransactionReceipt(client, { hash: entry.transaction_hash })
-  const log = receipt.logs.find((l) => l.logIndex === entry.index)
-  if (!log || log.address.toLowerCase() !== HOOK.toLowerCase() || Number(receipt.blockNumber) !== entry.block_number)
-    fail(`${entry.transaction_hash} log ${entry.index}: the receipt does not have the explorer's log`)
+  const receipt = await getTransactionReceipt(client, { hash: entry.transactionHash })
+  const log = receipt.logs.find((l) => l.logIndex === entry.logIndex)
+  if (!log || log.address.toLowerCase() !== HOOK.toLowerCase() || receipt.blockNumber !== entry.blockNumber)
+    fail(`${entry.transactionHash} log ${entry.logIndex}: the receipt does not have the listed log`)
   const { eventName, args } = decodeEventLog({ abi: hookEventsAbi, data: log.data, topics: log.topics, strict: true })
-  events.push({ name: eventName, block: entry.block_number, logIndex: entry.index, tx: entry.transaction_hash, args })
+  events.push({ name: eventName, block: Number(entry.blockNumber), logIndex: entry.logIndex, tx: entry.transactionHash, args })
 }
 
 /** The first swap of this kind with a maker's leg filled. */
@@ -91,7 +95,6 @@ async function swap(exactIn: boolean) {
 }
 
 const demo = { exactIn: await swap(true), exactOut: await swap(false) }
-const head = await getBlock(client)
 const history = {
   schema: 'confluence-web-history/1',
   chainId: CHAIN_ID,

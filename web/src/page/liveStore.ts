@@ -9,9 +9,9 @@ import type { ChainReader, LegQuote, LensQuote, QuoterResult, Strategy } from '.
 import { TOKENS } from '../chain/constants.ts'
 import { makerShare, sliderEnd, toView, type QuoteView } from '../chain/quote.ts'
 import { flowFactor } from '../river/geometry.ts'
+import { EVERY_MS, REST_MS } from './timing.ts'
 
-export const REST_MS = 250
-export const EVERY_MS = 30_000
+export { EVERY_MS, REST_MS }
 
 type Way = 'true' | 'false'
 const way = (zeroForOne: boolean) => `${zeroForOne}` as Way

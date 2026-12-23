@@ -212,3 +212,48 @@ needs your free Etherscan API key in `ETHERSCAN_API_KEY`, in your own shell; the
 | L10 | `p203-record.sh`, then the P203 suite (5 of 5) and the P202 suite (3 of 3) against live; `p203-verify.sh`: both tokens verified on Blockscout (partial match). Uniscan answered "already verified. Skipping verification" for both and shows an exact match; Sourcify's two jobs ended `already_verified` (D-56). |
 
 Fees for all 22 transactions: 0.000001816 ETH (`docs/evidence/p2-03-cost.md`). Deployer after: nonce 22, 0.000338 ETH; trader: nonce 4, 0.0000295 ETH.
+
+# P3-02: the faucet
+
+Three transactions from the deployer, nonces 22 to 24: the faucet, then 1,000,000 of each test token minted to it. It builds under its own profile, so nothing here compiles the protocol or touches `contracts/broadcast/` records of earlier runs.
+
+```bash
+cd contracts && set -a && . ../.env && set +a && export FOUNDRY_PROFILE=faucet
+forge build                                   # only faucet/ and forge-std: stop it if it starts on src/
+faucet/go-gate.sh                             # must print GO
+mkdir -p broadcast-faucet/logs
+forge script faucet/DeployFaucet.s.sol:DeployFaucet --rpc-url "$UNICHAIN_RPC_URL" \
+  --account confluence-deployer --sender "$DEPLOYER_ADDRESS" --broadcast --slow \
+  2>&1 | tee -a broadcast-faucet/logs/deploy.log
+faucet/check-log.sh                           # before pasting the log anywhere
+python3 -I faucet/record.py <deploy tx> <mUSDC mint tx> <mMUMB mint tx>
+unset FOUNDRY_PROFILE
+```
+
+If `forge script` stops part way, do not run `--resume` first (D-56): check the deployer's nonce and what landed.
+
+`record.py` reads the three transactions back from the chain and writes `demo.faucet` into `deployments/unichain.json`; the site shows the faucet once that is committed.
+
+**Then verify the source** (Claude Code, after the record is committed): `faucet/verify.sh` submits to Blockscout and writes `docs/evidence/p3-02-faucet-verify.md`; it prints the Uniscan command, for your own Etherscan key. `faucet/verify.sh --print` shows both and sends nothing.
+
+## C4: the live swaps, on the preview
+
+Open `/swap?debug` with the trader wallet, after the record is committed and pushed. On every swap compare the wallet's gas limit with "G sent to the wallet". **If they differ, do not confirm**: note the wallet and both numbers.
+
+1. **Claim:** press Reverse so you pay mMUMB, type **2000** (more than the 1,983.10 held), press "Get 1,000 test mMUMB".
+2. **Set the amount to 1,000** before anything else. The page does it itself when the claim lands; check the field, and type 1,000 if it still says 2,000. The first live swap is 1,000, not 2,000.
+3. **Swap it:** "Approve mMUMB", then "Swap" (a signature, then the transaction).
+4. **Swap back:** press Reverse, leave 1,000, press "Swap" (approve mUSDC first if asked). Do not press "Use all", which takes all the mUSDC.
+5. **Exact output:** press Reverse, type **100** in "You get", press "Swap". It should ask only once.
+6. Send Claude Code the transaction hashes, for `docs/evidence/p3-02-live.md` and `pnpm --dir web history`.
+7. Lighthouse on the preview's `/swap` (accessibility 100).
+
+**Putting the pool back:** `pnpm --dir web pool` reads the chain and prints at most one swap, the `cast send … mint` command and the `/swap` link.
+
+## As run, Dec 23, 2026 (P3-02)
+| Step | What happened |
+| --- | --- |
+| Go gate | GO at block 67309124 (`docs/evidence/p3-02-faucet-gate.md`), total priced at 0.000001058720 ETH. |
+| Broadcast | Owner, from eacf5a5: faucet `0x7866cc42c076D44be8e25c505e2d0F275e14bbA4` at block 67309184 (nonce 22), mints at 67309186 and 67309188 (nonces 23, 24). Fees 0.000000325 ETH. |
+| Record | `demo.faucet`. Checked against the chain: receipts, creation input, runtime code equal to the local build, immutables, both balances. |
+| Blockscout | Not submitted by `verify.sh`: its API answered with a Cloudflare browser challenge (`docs/evidence/p3-02-faucet-verify.md`). |

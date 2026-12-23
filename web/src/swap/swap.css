@@ -1,0 +1,124 @@
+/* The swap page's rules, from docs/design/p3-02-swap.html. */
+@import "./../tokens.css";
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--land);color:var(--ink);font:400 18px/1.55 var(--road);overflow-x:hidden}
+h1,h2{font-family:var(--water);font-style:italic;font-weight:480;margin:0;letter-spacing:-.012em;text-wrap:balance}
+p{margin:0;max-width:34em}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em} a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:2px}
+.num{font-variant-numeric:tabular-nums lining-nums}
+button{font:600 16px/1 var(--road);color:var(--ink);background:none;border:1.5px solid var(--ink);border-radius:3px;padding:13px 14px 10px;cursor:pointer;min-height:44px}
+button:hover{background:var(--ink);color:var(--land)}
+button:disabled{opacity:.45;cursor:default;background:none;color:var(--ink)}
+
+header{max-width:1600px;margin:0 auto;display:flex;align-items:center;gap:clamp(16px,2.4vw,34px);padding:20px var(--gut) 0}
+.mark{display:block;line-height:0;border-radius:50%;margin-right:4px}
+header nav{display:flex;gap:clamp(14px,1.8vw,26px);font-size:16px}
+header nav a{text-decoration:none;padding:6px 0} header nav a:hover{text-decoration:underline}
+header nav a[aria-current]{border-bottom:2px solid var(--ink)}
+#wallet{margin-left:auto}
+#wallet.on{border-color:var(--line);font-weight:500}
+#wallet.on:hover{border-color:var(--ink)}
+
+main{display:grid;grid-template-columns:minmax(0,580px) minmax(0,460px);justify-content:space-between;gap:0 clamp(40px,7vw,120px);padding:clamp(18px,4vh,44px) var(--gut) 56px;max-width:1600px;margin:0 auto}
+h1{font-size:clamp(38px,min(3.9vw,6.4vh),56px);line-height:1;margin-bottom:clamp(12px,2.2vh,20px)}
+
+/* the two amounts are the river's banks: the water runs from one line to the other */
+.side{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:0 14px}
+.side label{font-size:17px;color:var(--ink-2)}
+.side input{font:700 clamp(42px,min(4.4vw,7.2vh),62px)/1 var(--road);font-variant-numeric:tabular-nums;letter-spacing:-.025em;flex:1 1 0;min-width:60%;border:0;background:none;color:inherit;padding:4px 0 0;outline:0}
+.side .unit{font-size:22px;font-weight:600;padding-bottom:7px}
+.side .held{font-size:15px;color:var(--ink-2);text-align:right;align-self:center;flex:1 1 60%}
+#pay{padding-bottom:6px}
+.side .held button{border:0;padding:0;min-height:0;font:inherit;font-weight:650;text-decoration:underline;text-underline-offset:.2em}
+.side .held button:hover{background:none;color:var(--ink)}
+.bank{height:3px;background:var(--ink);position:relative;z-index:2}
+.side:focus-within + .bank,.bank:has(+ .side:focus-within){background:var(--jade);box-shadow:0 0 0 1.5px var(--jade)}
+.reach{position:relative;height:clamp(204px,31vh,300px);overflow:hidden}
+.reach canvas,.reach svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tag{position:absolute;transform:translate(-50%,-50%);text-align:center;pointer-events:none;white-space:nowrap;line-height:1.1}
+.tag b{display:block;font:700 23px/1 var(--road);font-variant-numeric:tabular-nums;margin-bottom:3px}
+.tag i{font:italic 560 21px/1.02 var(--water)}
+.tag.j{color:var(--foam)} .tag.s{color:#24150A} .tag.dry{color:var(--ink)}
+#flip{position:absolute;transform:translate(-50%,-50%);background:var(--land);font-size:15px;padding:12px 12px 9px}
+#flip:hover{background:var(--ink)}
+#flip:disabled{background:var(--land);color:var(--ink)}
+#get{padding-top:10px}
+.gain{margin-top:8px;font-size:18px;line-height:1.4;max-width:none;min-height:1.4em}
+.gain b{font-weight:700}
+
+.act{display:flex;gap:12px;flex-wrap:wrap;margin-top:clamp(12px,2vh,20px)}
+.go{background:var(--ink);color:var(--land);font-size:19px;padding:18px 26px 14px;min-height:56px;flex:1 1 auto}
+.go:hover{background:var(--jade);border-color:var(--jade)}
+.go:disabled{background:var(--ink);color:var(--land);opacity:.55}
+.act .alt{min-height:56px;padding:18px 18px 14px}
+.path{list-style:none;display:flex;gap:8px 22px;flex-wrap:wrap;margin:16px 0 0;padding:0;font-size:16px;color:var(--ink-2)}
+.path li::before{content:"";display:inline-block;width:11px;height:11px;border:1.5px solid var(--ink-2);border-radius:50%;margin-right:8px;vertical-align:-.5px}
+.path li.done::before{background:var(--jade);border-color:var(--jade)} .path li.now{color:var(--ink);font-weight:650} .path li.now::before{border-color:var(--ink);border-width:3.5px}
+.say{margin-top:14px;font-size:16px;color:var(--ink-2);min-height:1.5em} .say.bad{color:var(--stake);font-weight:600}
+
+/* the right column: what the swap did, and where it leaves the pool */
+aside h2{font-size:clamp(32px,2.9vw,42px);line-height:1.02}
+aside section+section{margin-top:46px}
+dl.slip{margin:18px 0 0;display:grid;grid-template-columns:1fr auto;font-size:17px}
+dl.slip dt,dl.slip dd{margin:0;padding:10px 0 7px;border-top:1px solid var(--line)}
+dl.slip dt{color:var(--ink-2)} dl.slip dd{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+dl.slip .j{color:var(--jade)} dl.slip .s{color:var(--silt-ink)}
+dl.slip .sum{font-size:22px;font-weight:700;color:var(--ink)}
+.stamp{margin-top:14px;font-size:16px;color:var(--ink-2)}
+.ruler{margin-top:18px;display:block;width:100%;height:auto;overflow:visible}
+.faucet{margin-top:10px;font-size:17px}
+
+footer{max-width:1600px;margin:0 auto;padding:0 var(--gut) 34px;display:flex;gap:8px 28px;flex-wrap:wrap;align-items:center;font-size:16px;color:var(--ink-2)}
+footer::before{content:"";flex:0 0 100%;border-top:1px solid var(--line);margin-bottom:12px}
+footer b{color:var(--ink);font-weight:650}
+footer button{margin-left:auto;min-height:40px;padding:11px 12px 8px;font-size:15px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+@media (max-width:1140px){main{grid-template-columns:minmax(0,580px);justify-content:start} aside{margin-top:54px}}
+@media (max-width:560px){
+  body{font-size:17px} header nav a:not(.keep){display:none}
+  .reach{height:224px} .gain{min-height:2.8em} .tag b{font-size:19px} .tag i{font-size:18px}
+  .go,.act .alt{flex:1 1 100%} footer button{margin-left:0}
+}
+@media (max-width:420px){.side input{font-size:min(42px,10.6vw)} .side .unit{font-size:19px;padding-bottom:4px} .tag b{font-size:17px} .tag i{font-size:15.5px} #flip{font-size:14px;padding:12px 9px 9px} dl.slip{font-size:16px} dl.slip .sum{font-size:19px} #wallet{padding-inline:10px;font-size:15px}}
+
+@media (max-width:1140px){main{grid-template-columns:minmax(0,580px);justify-content:start} aside{margin-top:54px}}
+@media (max-width:560px){
+  body{font-size:17px} header nav a:not(.keep){display:none}
+  .reach{height:224px} .gain{min-height:2.8em} .tag b{font-size:19px} .tag i{font-size:18px}
+  .go,.act .alt{flex:1 1 100%} footer button{margin-left:0}
+}
+@media (max-width:420px){.side input{font-size:min(42px,10.6vw)} .side .unit{font-size:19px;padding-bottom:4px} .tag b{font-size:17px} .tag i{font-size:15.5px} #flip{font-size:14px;padding:12px 9px 9px} dl.slip{font-size:16px} dl.slip .sum{font-size:19px} #wallet{padding-inline:10px;font-size:15px}}
+
+/* ---- the build's additions ---- */
+/* Waiting for the quote of what is typed: it can't be pressed at once, and looks so only if the wait is long. */
+.go[aria-disabled="true"], .go[aria-disabled="true"]:hover {
+  background: var(--ink); border-color: var(--ink); color: var(--land); opacity: .55; cursor: progress;
+  transition: opacity 0s linear .4s;
+}
+/* At 390 px the price row's label and value met. On the value, so the row's rule stays unbroken. */
+dl.slip dd { padding-left: 12px }
+.reach svg.flat { z-index: 0 }
+.reach canvas, .reach svg.flat { z-index: 0 }
+.tag, #flip { z-index: 1 }
+.wallets { display: flex; gap: 12px; flex-wrap: wrap; flex: 1 1 100% }
+.debug {
+  position: fixed; left: 8px; bottom: 8px; z-index: 5; margin: 0; padding: 10px 14px; max-width: min(92vw, 560px);
+  display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: 14px;
+  background: var(--foam); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 3px;
+}
+.debug dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
+/* A two-line gain line put the button 4 px under a 730 px screen, in the reference too (D-89). */
+@media (max-height: 740px) { .act { margin-top: 8px } }
+/* A rehearsal's answer under the button, where one column puts the breakdown below the fold (D-92). */
+.brief { display: none; flex: 1 1 100%; margin: 0; max-width: none; font-weight: 650; line-height: 1.4 }
+@media (max-width: 1140px) { .brief { display: block } }
+.limit { position: fixed; right: 8px; bottom: 8px; z-index: 5; margin: 0; padding: 10px 14px; font-size: 14px; font-variant-numeric: tabular-nums; background: var(--foam); border: 1.5px solid var(--ink); border-radius: 3px }
+/* An outcome or a blocker lies over the gain sentence, anchored above the button, so it can't push it down (D-98). */
+.told { position: relative }
+.gain.unseen { visibility: hidden }
+.alert { position: absolute; left: 0; right: 0; bottom: calc(3px - clamp(12px, 2vh, 20px)); margin: 0; max-width: none; font-size: 15px; font-weight: 650; line-height: 1.28; text-wrap: pretty }
+.alert.bad { color: var(--stake) }
+@media (max-height: 740px) { .alert { bottom: -5px } }
