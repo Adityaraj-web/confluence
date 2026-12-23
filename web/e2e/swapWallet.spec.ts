@@ -254,3 +254,27 @@ test('test_P302_wallets: one button each when there are several, and a line when
   await page.getByRole('button', { name: /Disconnect/ }).click()
   await expect(page.locator('#wallet')).toHaveText('Connect a wallet')
 })
+
+test('test_P302_failedOnChain: the sentence in the alert, and the transaction on Uniscan', async ({ page }) => {
+  const { wallet } = await ready(page)
+  wallet.slow = true
+  await go(page).click()
+  await expect.poll(() => wallet.sent.length).toBe(1)
+  wallet.land(wallet.sent[0]!.hash, '0x0')
+  await expect(alert(page)).not.toBeEmpty()
+  await expect(say(page).getByRole('link', { name: 'See it on Uniscan' }))
+    .toHaveAttribute('href', `https://uniscan.xyz/tx/${wallet.sent[0]!.hash}`)
+  await expect(page.locator('#slip h2')).not.toHaveText('Swapped')
+})
+
+test('test_P302_movedPrice: the quote is read again before the new price can be taken', async ({ page }) => {
+  const { chain, wallet } = await ready(page)
+  // The screen still has the old quote when the press reads the new one.
+  chain.change(() => out(2, 1_000_000_000n))
+  await go(page).click()
+  await expect(go(page)).toHaveText('Swap at the new price')
+  // Well inside the 30 s the page would otherwise take.
+  await expect(page.locator('#tj')).toContainText('is out', { timeout: 5_000 })
+  await expect(go(page)).not.toHaveAttribute('aria-disabled', 'true')
+  expect(wallet.sent).toEqual([])
+})

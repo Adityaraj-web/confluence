@@ -134,6 +134,11 @@ export default function SwapPage() {
     if (landed) store.refresh()
   }, [store, landed])
 
+  // A press that stopped before sending, or failed: the quote is read again before Swap can be pressed.
+  useEffect(() => {
+    if (sent.last?.kind === 'moved' || sent.last?.kind === 'failed') store.reread()
+  }, [store, sent.last])
+
   // The first answer about what was asked is live once it did not come from the record.
   const recordedAt = quote.answer === first && first ? recorded.timestamp : null
 
@@ -164,7 +169,7 @@ export default function SwapPage() {
     rehearsals.changed(null)
     if (m.step.step === 'claim') void flow.claim()
     if (m.step.step === 'approve') void flow.approve(zeroForOne)
-    if (m.step.step === 'swap' && ask && quote.answer?.quoter.ok) void flow.swap(ask, quote.answer.quoter.amount)
+    if (m.step.step === 'swap' && ask && quote.answer?.quoter.ok) void flow.swap(ask, quote.answer.quoter.amount, quote.answer.lens.legs.some((l) => l.status === 0))
   }
   /** The token of the last typed field. */
   const token = TOKENS[(mode === 'in') === zeroForOne ? 0 : 1]

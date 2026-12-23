@@ -2,6 +2,7 @@
 import { TOKENS } from '../chain/constants.ts'
 import { cut, trimmed } from '../chain/format.ts'
 import type { Line } from '../chain/status.ts'
+import type { Hex } from '../chain/reader.ts'
 import type { Ask } from '../chain/swapReader.ts'
 import { noEthBelow, plentyWei } from './gas.ts'
 
@@ -28,7 +29,8 @@ export type Last =
   | { kind: 'moved' }
   /** The account's nonce passed the transaction's and there is no receipt for its hash. */
   | { kind: 'replaced' }
-  | { kind: 'failed'; sentence: string }
+  /** `hash`: the transaction that failed on chain, which was sent and paid for. */
+  | { kind: 'failed'; sentence: string; hash?: Hex }
 
 export interface StepInput {
   wallet: null | { chainId: number }
@@ -123,7 +125,9 @@ function stepFor(input: StepInput): NextStep {
   if (wallet.chainId !== 130) return make('switch', 'Switch to Unichain', 'Your wallet is on another network.', { on: 0, alert })
   if (!account) return make('wait', 'Reading your wallet', '', { on: 0, disabled: true })
 
-  const rehearse = (line: string | Line) => make('rehearse', 'Rehearse this swap', line, { on: 0, disabled: idle, alert })
+  // A rehearsal or a transaction that failed is said here too, in the line's place.
+  const rehearse = (line: string | Line) =>
+    after(last, make('rehearse', 'Rehearse this swap', line, { on: 0, disabled: idle, alert }))
   if (account.eth < noEthBelow(account.baseFee, account.tip))
     return rehearse([
       `This wallet has no ETH on Unichain, so it can’t pay for gas. ${eth(plentyWei(account.baseFee, account.tip))} ETH is plenty. `,

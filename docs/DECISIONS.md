@@ -875,3 +875,7 @@ Also: a wallet's `accountsChanged` with the same address (any case) or `chainCha
 ## D-99 P3-02: history.ts lists the hook's logs from the RPC (Dec 23, 2026)
 
 Changes D-58's listing source. Blockscout's API now answers scripts with a Cloudflare browser challenge (403), which we do not try to get past. `web/scripts/history.ts` lists the logs with `eth_getLogs` from the hook's deploy block (`deployments/unichain.json`), 1,000 blocks a request, the most `mainnet.unichain.org` serves, paced under its rate limit. Each log is still checked against its transaction's receipt. The run after C4 gave the earlier 7 events unchanged and the 6 of the three new swaps. It grows by about one request per 17 minutes of chain; P3-03's indexer replaces it.
+
+## D-100 P3-02: what the review changed (Dec 23, 2026)
+
+(1) A swap is not sent when the maker had a leg in the quote on screen **or** in the fresh quote, and has none in the rehearsal (D-77 checked only the fresh one). (2) After a press that stops as "price moved" or fails, the quote is read again at once and Swap waits for it. (3) A transaction that failed on chain keeps its hash: the line under the button links it on Uniscan. (4) A failure also takes the line where the next step is a rehearsal (no ETH, claimed today, faucet empty, holds less), as D-91 and D-98 already said elsewhere.

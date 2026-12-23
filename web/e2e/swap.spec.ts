@@ -41,10 +41,10 @@ async function state(page: Page, name: StateName, size = DESKTOP) {
 }
 
 /** Jade and silt pixels in a horizontal strip through the middle of the reach, from a picture of the water alone. */
-async function midReach(page: Page) {
+async function midReach(page: Page, at?: { x: number; y: number; width: number; height: number }) {
   const style = await page.addStyleTag({ content: '.tag, #flip { visibility: hidden !important }' })
   const box = (await page.locator('#reach').boundingBox())!
-  const image = (await page.screenshot({ clip: { x: box.x, y: box.y + box.height / 2 - 6, width: box.width, height: 12 } }))
+  const image = (await page.screenshot({ clip: at ?? { x: box.x, y: box.y + box.height / 2 - 6, width: box.width, height: 12 } }))
     .toString('base64')
   await style.evaluate((e) => (e as HTMLStyleElement).remove())
   return page.evaluate(async (image) => {
@@ -73,6 +73,17 @@ for (const size of [DESKTOP, PHONE]) {
       const { jade, silt } = await midReach(page)
       expect(jade + silt).toBeGreaterThan(500)
       expect(Math.abs((100 * jade) / (jade + silt) - maker)).toBeLessThanOrEqual(3)
+      // Each label stands wholly on its own water, or wholly on land.
+      for (const [id, own] of [['#tj', 'j'], ['#ts', 's']] as const) {
+        const tag = page.locator(id)
+        const onWater = (await tag.getAttribute('class'))!.split(' ').includes(own)
+        const label = (await tag.boundingBox())!
+        const under = await midReach(page, { x: label.x, y: label.y + label.height / 2 - 3, width: label.width, height: 6 })
+        const area = Math.floor(label.width) * 6
+        const [mine, other] = own === 'j' ? [under.jade, under.silt] : [under.silt, under.jade]
+        if (onWater) expect(mine / area, `${id} on its water`).toBeGreaterThan(0.9)
+        else expect((mine + other) / area, `${id} on land`).toBeLessThan(0.1)
+      }
     })
   }
 
@@ -334,9 +345,9 @@ test('test_P302_keyboard: everything is reached in order, with a visible ring', 
 })
 
 test('test_P302_noSidewaysScroll: 320 to 1920 px, live and in every state', async ({ page }) => {
-  test.setTimeout(400_000)
+  test.setTimeout(1_200_000)
   for (const width of [320, 390, 560, 768, 1024, 1140, 1141, 1440, 1920]) {
-    for (const name of ['No wallet', 'No ETH', 'Swapped', 'Maker out', 'Past the end'] as const) {
+    for (const name of STATES) {
       await state(page, name, { width, height: 800 })
       const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
       expect(over, `${name} ${width}`).toBeLessThanOrEqual(0)

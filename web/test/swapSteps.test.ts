@@ -115,6 +115,17 @@ describe('test_P302_steps', () => {
     assert.deepEqual([approve.step, approve.line, approve.bad], ['approve', 'The token refused the approval. Nothing was sent.', true])
   })
 
+  it('a failure takes the line where the step is a rehearsal', () => {
+    const last = { kind: 'failed', sentence: 'The transaction failed.' } as const
+    const nothing = { tokens: [holding(0n, 0n), holding(0n, 0n)] as Account['tokens'] }
+    for (const over of [account({ eth: 0n }), account({ ...nothing, faucet: null }),
+      account({ ...nothing, faucet: { ...ACCOUNT.faucet!, stocked: false } }),
+      account({ ...nothing, faucet: { ...ACCOUNT.faucet!, claimableAt: 1_797_900_000n + 60n } })]) {
+      const s = at({ ...over, last })
+      assert.deepEqual([s.step, s.line, s.bad], ['rehearse', last.sentence, true])
+    }
+  })
+
   it('the faucet’s day is the chain’s, not this computer’s', () => {
     const faucet = { ...ACCOUNT.faucet!, claimableAt: 1_797_900_000n + 60n }
     const none = { tokens: [holding(0n, 0n), holding(0n, 0n)] as Account['tokens'], faucet }
@@ -140,7 +151,8 @@ describe('test_P302_steps', () => {
           { ...ACCOUNT, tokens: [holding(0n, 0n), holding(0n, 0n)] }),
         now: READY.now,
         pending: pick(null, { kind: 'claim', phase: 'sent', since: READY.now }),
-        last: pick(null, { kind: 'swapped' }, { kind: 'refused' }, { kind: 'moved' }),
+        last: pick(null, { kind: 'swapped' }, { kind: 'refused' }, { kind: 'moved' }, { kind: 'replaced' },
+          { kind: 'failed', sentence: 'x' }, { kind: 'rehearsed', baseFee: 500_000n, tip: 1_000_000n }),
       })
       assert.ok(['rehearse', 'switch', 'claim', 'approve', 'swap', 'wait'].includes(s.step))
       assert.ok(s.button.length > 0)

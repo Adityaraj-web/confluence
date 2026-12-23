@@ -80,6 +80,11 @@ export function createSwapStore(reader: SwapReader, options: StoreOptions = {}, 
     },
     /** Reads now: on arrival and when the tab is shown again. */
     refresh: () => void read(),
+    /** After a press that stopped: what is on screen may be why, so Swap waits for the next answer. */
+    reread() {
+      publish({ waiting: true })
+      void read()
+    },
     stop() {
       request++
       clearTimeout(timer)

@@ -235,7 +235,7 @@ export function createFlow({ read, faucet, storage, clock, sleep }: FlowDeps) {
 
     const done: Partial<FlowState> = { pending: null, hash: null, last: null }
     if (at.value.account && at.value.owner === state.owner) done.account = at.value.account
-    if (receipt.status !== '0x1') done.last = { kind: 'failed', sentence: await whyFailed(sent, landed) }
+    if (receipt.status !== '0x1') done.last = { kind: 'failed', sentence: await whyFailed(sent, landed), hash: sent.hash }
     else if (sent.kind === 'claim') done.claimed = claimedIn(sent, receipt)
     else if (sent.kind === 'swap') {
       const swapped = decodeSwap({ logs: receipt.logs, trader: sent.account, zeroForOne: sent.zeroForOne })
@@ -380,7 +380,7 @@ export function createFlow({ read, faucet, storage, clock, sleep }: FlowDeps) {
     return stop(WHY_SENTENCE[why])
   }
 
-  async function swapPress(mine: number, owner: Hex, ask: Ask, quoted: bigint) {
+  async function swapPress(mine: number, owner: Hex, ask: Ask, quoted: bigint, shownMaker: boolean) {
     const { amount, mode, zeroForOne } = ask
     const pay = zeroForOne ? 0 : 1
     const bound = boundFor(mode, quoted)
@@ -432,9 +432,10 @@ export function createFlow({ read, faucet, storage, clock, sleep }: FlowDeps) {
           return { kind: 'reverted' as const, why: failureWhy(run.returnData !== '0x' ? run.returnData : run.error?.data) }
         const swapped = decodeSwap({ logs: run.logs, trader: owner, zeroForOne })
         if (!swapped) throw new Error('the simulated swap left no ConfluenceSwap')
-        const hadMaker = fresh.lens.legs.some((l) => l.status === 0)
+        // A maker on the screen or in this block's quote, and none in the run: never sent without a word.
+        const hadMaker = shownMaker || fresh.lens.legs.some((l) => l.status === 0)
         if (hadMaker && !swapped.legs.some((l) => l.status === 0))
-          return { kind: 'skipped' as const, sentence: outcomeSentence(swapped.legs) }
+          return { kind: 'skipped' as const, sentence: outcomeSentence(swapped.legs) || 'The maker is out of this swap.' }
         return { kind: 'ready' as const, call, gas }
       } catch (error) {
         const data = revertData(error)
@@ -505,9 +506,9 @@ export function createFlow({ read, faucet, storage, clock, sleep }: FlowDeps) {
       simple('claim', mine, owner, { to: faucet!, data: encodeFunctionData({ abi: faucetAbi, functionName: 'claim' }) }, true)),
     approve: (zeroForOne: boolean) => press('approve', (mine, owner) =>
       simple('approve', mine, owner, approveCall(TOKENS[zeroForOne ? 0 : 1].address), zeroForOne)),
-    swap(ask: Ask, quoted: bigint) {
+    swap(ask: Ask, quoted: bigint, shownMaker: boolean) {
       asked = ask
-      return press('swap', (mine, owner) => swapPress(mine, owner, ask, quoted))
+      return press('swap', (mine, owner) => swapPress(mine, owner, ask, quoted, shownMaker))
     },
   }
 }

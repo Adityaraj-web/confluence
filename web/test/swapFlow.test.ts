@@ -14,7 +14,7 @@ import type { Hex } from '../src/chain/reader.ts'
 import type { Ask } from '../src/chain/swapReader.ts'
 import { createFlow, PENDING_KEY } from '../src/swap/flow.ts'
 import { createWallets } from '../src/swap/wallet.ts'
-import { AT_1000, encodeLens } from './fixtures/lens.ts'
+import { AT_1000, encodeLens, makerOut } from './fixtures/lens.ts'
 import {
   answer, BLOCK_TIME, TEST_FAUCET, walletState, type Seen, type WalletState, type World,
 } from './fixtures/rpc.ts'
@@ -49,6 +49,8 @@ interface Script {
   log: Seen[]
   /** What the quoter answers, a revert for the router, and a prompt the visitor turns down. */
   quoted: bigint
+  /** The maker’s leg status, in the Lens’s answer and the run’s event. */
+  maker: number
   swapReverts?: Hex
   refuse?: string
   /** What the wallet counts as this account's next nonce. */
@@ -59,10 +61,10 @@ interface Script {
 function setup(state = APPROVED(), { storage = new Map<string, string>(), head = 67_200_000n } = {}) {
   const s: Script = {
     state, head, chainId: '0x82', accounts: [OWNER], sent: [], signed: [], asked: [], log: [], quoted: AT_1000.totalOut,
-    walletNonce: state.nonce, mine: () => {},
+    walletNonce: state.nonce, maker: 0, mine: () => {},
   }
   const world: World = {
-    lens: () => encodeLens(AT_1000),
+    lens: () => encodeLens(s.maker ? makerOut(AT_1000, s.maker) : AT_1000),
     quoter: () => ({ out: s.quoted }),
     slot0: () => ({ sqrtPriceX96: 1n << 96n, tick: 276104 }),
     wallet: () => s.state,
@@ -71,7 +73,7 @@ function setup(state = APPROVED(), { storage = new Map<string, string>(), head =
       : {
           logs: swapLogs({
             trader: OWNER, zeroForOne: true, paid: ASK.amount, got: AT_1000.totalOut,
-            legIn: AT_1000.legIn, legOut: AT_1000.legOut, status: 0,
+            legIn: s.maker ? 0n : AT_1000.legIn, legOut: s.maker ? 0n : AT_1000.legOut, status: s.maker,
           }),
           gasUsed: 405_254n,
         },
@@ -139,7 +141,8 @@ async function connected(state?: WalletState) {
   await t.flow.connect(t.provider, OWNER)
   return t
 }
-const swap = (t: ReturnType<typeof setup>) => t.flow.swap(ASK, AT_1000.totalOut)
+/** As the page presses it: the quote on screen had the maker’s leg. */
+const swap = (t: ReturnType<typeof setup>) => t.flow.swap(ASK, AT_1000.totalOut, true)
 const call = (t: ReturnType<typeof setup>) => {
   const { args } = decodeFunctionData({ abi: universalRouterAbi, data: t.s.sent[0]!.data })
   return { commands: args[0], deadline: args[2] }
@@ -244,6 +247,21 @@ describe('test_P302_nothingSent', () => {
     t.s.refuse = 'eth_signTypedData_v4'
     await swap(t)
     assert.equal(nothing(t).kind, 'refused')
+  })
+
+  it('the maker on screen is out by the press: not sent, though the price is within the limit', async () => {
+    const t = await connected()
+    t.s.maker = 2
+    await swap(t)
+    const last = nothing(t)
+    assert.match(last.kind === 'failed' ? last.sentence : '', /maker.*Nothing was sent/i)
+  })
+
+  it('a screen without the maker sends without it', async () => {
+    const t = await connected()
+    t.s.maker = 2
+    void t.flow.swap(ASK, AT_1000.totalOut, false)
+    await t.until(() => t.s.sent.length === 1)
   })
 
   it('the price moved past the limit', async () => {
@@ -507,5 +525,21 @@ describe('test_P302_repeats', () => {
     assert.ok(t.flow.get().account, 'the reading was thrown away')
     await t.flow.connect(t.provider, lower)
     assert.equal(t.flow.get().owner, OWNER)
+  })
+})
+
+describe('test_P302_failedOnChain', () => {
+  it('says why, keeps the transaction’s hash, and is not a result', async () => {
+    const t = await connected()
+    void swap(t)
+    await t.until(() => t.s.sent.length === 1)
+    t.s.swapReverts = revertOf('TransactionDeadlinePassed()')
+    t.s.mine('0x0')
+    await t.until(() => t.flow.get().pending === null)
+    const { last, outcome } = t.flow.get()
+    assert.equal(last?.kind, 'failed')
+    assert.equal(last?.kind === 'failed' && last.hash, HASH)
+    assert.equal(outcome, null)
+    assert.equal(t.storage.get(PENDING_KEY), undefined)
   })
 })

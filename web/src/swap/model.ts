@@ -182,7 +182,7 @@ export function model(input: ModelInput): Model {
   })
   // Swap takes its limit from the quote on screen, so never from the recorded one.
   const waiting = ask !== null && (next.step === 'rehearse' || next.step === 'swap')
-    ? !fresh || (next.step === 'swap' && input.recordedAt !== null)
+    ? !fresh || (next.step === 'swap' && (quote.waiting || input.recordedAt !== null))
     : false
 
   const rows: Row[] = []
@@ -266,6 +266,7 @@ export function model(input: ModelInput): Model {
       ...(alert.length ? { line: [] } : {}),
       ...(blocked ? { bad: false } : {}),
       ...(pending?.phase === 'sent' && input.hash ? { link: `${UNISCAN}${input.hash}` } : {}),
+      ...(!pending && last?.kind === 'failed' && last.hash ? { link: `${UNISCAN}${last.hash}` } : {}),
     },
     locked: pending?.phase === 'wallet',
     choices: input.choices?.length ? input.choices : null,
