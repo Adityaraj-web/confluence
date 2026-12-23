@@ -115,3 +115,4 @@ dl.slip dd { padding-left: 12px }
 /* A rehearsal's answer under the button, where one column puts the breakdown below the fold (D-92). */
 .brief { display: none; flex: 1 1 100%; margin: 0; max-width: none; font-weight: 650; line-height: 1.4 }
 @media (max-width: 1140px) { .brief { display: block } }
+.limit { position: fixed; right: 8px; bottom: 8px; z-index: 5; margin: 0; padding: 10px 14px; font-size: 14px; font-variant-numeric: tabular-nums; background: var(--foam); border: 1.5px solid var(--ink); border-radius: 3px }

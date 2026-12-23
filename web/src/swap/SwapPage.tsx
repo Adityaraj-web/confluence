@@ -198,6 +198,7 @@ export default function SwapPage() {
           onPause: toggle,
         }}
       />
+      {debug && sent.limit !== null && <p className="limit">G sent to the wallet: {sent.limit.toLocaleString('en-US')}</p>}
       {debug && <Debug stats={stats} block={quote.answer?.block ?? 0n} endpoint={quote.answer?.url || 'none (recorded data)'} />}
     </>
   )

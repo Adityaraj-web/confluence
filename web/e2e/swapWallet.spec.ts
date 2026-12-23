@@ -88,6 +88,22 @@ test('test_P302_path: connect, switch, claim, approve, sign, swap, with the butt
   expect(wallet.sent).toHaveLength(5)
 })
 
+test('test_P302_limit: ?debug shows the G handed to the wallet, to compare with what the wallet says', async ({ page }) => {
+  const chain = new Chain()
+  const wallet = new MockWallet(chain)
+  wallet.chainId = '0x82'
+  chain.wallet.balance = [5_000_000_000n, 0n]
+  chain.wallet.toPermit2 = [1n << 255n, 0n]
+  await open(page, { chain, wallet })
+  await page.goto('/swap?debug')
+  await page.locator('#wallet').click()
+  await expect(go(page)).toHaveText('Swap')
+  await expect(page.locator('.limit')).toHaveCount(0)
+  await go(page).click()
+  await expect(page.locator('#slip h2')).toHaveText('Swapped')
+  await expect(page.locator('.limit')).toHaveText(`G sent to the wallet: ${hexToNumber(wallet.sent[0]!.gas!).toLocaleString('en-US')}`)
+})
+
 test('test_P302_pending: asked, sent, and a reload that keeps waiting and offers no second swap', async ({ page }) => {
   const { wallet } = await ready(page)
   wallet.slow = true

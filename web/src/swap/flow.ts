@@ -28,6 +28,8 @@ export interface FlowState {
   outcome: Outcome | null
   /** The transaction being waited for. */
   hash: Hex | null
+  /** The last swap's G, as handed to the wallet: `?debug` shows it, to compare with what the wallet says. */
+  limit: bigint | null
   /** What the last claim gave, for the form to turn to it. */
   claimed: { token: 0 | 1; amount: bigint; hash: Hex } | null
 }
@@ -86,7 +88,7 @@ function claimSentence(data: Hex): string {
 
 export function createFlow({ read, faucet, storage, clock, sleep }: FlowDeps) {
   let provider: Provider | null = null
-  let state: FlowState = { owner: null, account: null, pending: null, last: null, outcome: null, hash: null, claimed: null }
+  let state: FlowState = { owner: null, account: null, pending: null, last: null, outcome: null, hash: null, claimed: null, limit: null }
   let ticket = 0
   /** The wallet has the transaction: nothing on the page can take it back. */
   let sending = false
@@ -237,6 +239,7 @@ export function createFlow({ read, faucet, storage, clock, sleep }: FlowDeps) {
   async function send(sent: Omit<Sent, 'hash'>, gas?: bigint) {
     phase(sent.kind, 'wallet')
     sending = true
+    if (gas !== undefined) publish({ limit: gas })
     let hash: Hex
     try {
       hash = (await provider!.request({
