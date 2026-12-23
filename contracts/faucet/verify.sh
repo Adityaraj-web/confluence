@@ -48,14 +48,19 @@ state() {
         python3 -I -c 'import json,sys; print("verified" if json.load(sys.stdin).get("is_verified") else "NOT verified")' 2>/dev/null ||
         echo "status unreadable"
 }
+# The same submission as a file, for Blockscout's upload form.
+$SUBMIT --show-standard-json-input >out-faucet/standard-input.json
 LOG=$(mktemp)
 trap 'rm -f "$LOG"' EXIT
 status=$(state)
+CHALLENGE=""
 # Keyless submissions are rate limited: retried with waits.
 for wait in ${FAUCET_WAITS:-0 60 120 180 240}; do
     [ "$status" != verified ] || break
     sleep "$wait"
     $BLOCKSCOUT >"$LOG" 2>&1 || true
+    # A browser challenge in the API's place: not something to retry or get round.
+    if grep -q "Just a moment" "$LOG"; then CHALLENGE=1; break; fi
     sleep 20
     status=$(state)
 done
@@ -67,7 +72,14 @@ done
     echo "| address | Blockscout |"
     echo "| --- | --- |"
     echo "| \`$ADDR\` | $status |"
-    [ "$status" = verified ] || { echo; echo "Last answer: $(tail -5 "$LOG" | tr '\n' ' ')"; }
+    if [ -n "$CHALLENGE" ]; then
+        echo
+        echo "Not submitted: Blockscout's API answered with a Cloudflare browser challenge. Submit in a browser instead:"
+        echo "upload \`contracts/out-faucet/standard-input.json\` as standard JSON input, compiler and settings as above."
+    elif [ "$status" != verified ]; then
+        echo
+        echo "Last answer: $(tail -5 "$LOG" | tr '\n' ' ' | cut -c1-600)"
+    fi
 } >"$OUT"
 cat "$OUT"
 printf '\nUniscan: run this yourself from contracts/, with FOUNDRY_PROFILE=faucet and your own key:\n\n%s\n' "$UNISCAN"

@@ -519,3 +519,9 @@ Entry format:
 - **Done:** a replaced or cancelled transaction unlocks the form (D-96); the pages take only `demo` from the history (D-97), home 144,078 B; two breaks in wallet discovery caught and restored; `faucet/verify.sh`; the C4 list in `docs/DEPLOY.md`; screenshots of every wallet state (`web/screenshots/wallet/`, git-ignored).
 - **Open, for Adityaraj:** the line under the buttons ends below the first screen in many states at 1520x730 and several at 390x844, the replaced and failed sentences among them. Not changed: it is the approved layout.
 - **Next:** C4 (the live deploy).
+
+## 2026-12-23 · P3-02 · Adityaraj · the faucet is live; fixes before the live swaps
+- **Deployed:** the faucet, `0x7866cc42c076D44be8e25c505e2d0F275e14bbA4`; checked against the chain and recorded (`demo.faucet`). Home 144,614 B with it.
+- **Done:** D-98 (outcomes and blockers above the button, the line after a swap, repeated wallet events ignored). Unit 197, browser 98.
+- **Open:** the faucet's source is not verified on Blockscout (Cloudflare challenge on its API); upload `contracts/out-faucet/standard-input.json` in a browser. Progress lines (sent, still waiting, wallet not answering) are still below the fold at 1520x730.
+- **Next:** C4, the live claim and swaps (`docs/DEPLOY.md`).
