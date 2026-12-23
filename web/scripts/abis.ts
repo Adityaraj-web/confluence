@@ -19,10 +19,10 @@ function read(path: string): string {
 }
 
 /** The named fragments of one artifact, in the order named. Fails on a missing or ambiguous name. */
-function pick(artifact: string, type: 'function' | 'event', names: string[], inputs?: string[]): Fragment[] {
+function pick(artifact: string, type: 'function' | 'event' | 'error', names: string[], inputs?: string[], dir = 'out'): Fragment[] {
   // "File.s.sol/Name" for an interface declared inside another file.
   const path = artifact.includes('/') ? artifact : `${artifact}.sol/${artifact}`
-  const abi = JSON.parse(read(`contracts/out/${path}.json`)).abi as Fragment[]
+  const abi = JSON.parse(read(`contracts/${dir}/${path}.json`)).abi as Fragment[]
   return names.map((name) => {
     const found = abi.filter(
       (f) => f.type === type && f.name === name && (!inputs || f.inputs?.map((i) => i.type).join() === inputs.join()),
@@ -102,4 +102,11 @@ write('permit2', 'contracts/out/IPermit2.sol', {
 })
 write('erc20Write', 'contracts/out/IERC20.sol', {
   erc20WriteAbi: [...pick('IERC20', 'function', ['approve']), ...pick('ConfluenceTestToken', 'function', ['mint'])],
+})
+// The faucet's own profile builds it: FOUNDRY_PROFILE=faucet forge build.
+write('faucet', 'contracts/out-faucet/TestTokenFaucet.sol', {
+  faucetAbi: [
+    ...pick('TestTokenFaucet', 'function', ['next', 'claim', 'claimableAt'], undefined, 'out-faucet'),
+    ...pick('TestTokenFaucet', 'error', ['TooSoon', 'Empty'], undefined, 'out-faucet'),
+  ],
 })

@@ -11,6 +11,9 @@ export interface Holding {
   toRouter: { amount: bigint; expiration: number; nonce: number }
 }
 export interface Account {
+  /** The block this was read at, and its timestamp: every deadline, expiry and cooldown is judged by it. */
+  block: bigint
+  time: bigint
   eth: bigint
   baseFee: bigint
   tip: bigint
@@ -31,7 +34,7 @@ export interface StepInput {
   /** What the swap would take from the wallet: the amount, or the bound for exact output. */
   paid: bigint
   account: Account | null
-  /** Seconds. */
+  /** Seconds, by this computer: only for how long a press has been waited for. Dates come from `account.time`. */
   now: bigint
   pending: Pending | null
   last: Last | null
@@ -59,6 +62,15 @@ const make = (step: Step, button: string, line: string | Line, more: Partial<Nex
   step, button, line: typeof line === 'string' ? (line ? [line] : []) : line, disabled: false, bad: false, ...more,
 })
 
+const REFUSED = 'You turned it down in your wallet. Nothing was sent.'
+
+/** A step, saying what became of the last press at it, if it did not go through. */
+function after(last: Last | null, next: NextStep): NextStep {
+  if (last?.kind === 'refused') return { ...next, line: [REFUSED] }
+  if (last?.kind === 'failed') return { ...next, line: [last.sentence], bad: true }
+  return next
+}
+
 /** "14:05", with the date when it is not today. */
 function opensAt(at: bigint, now: bigint): string {
   const date = new Date(Number(at) * 1000)
@@ -80,7 +92,7 @@ function pendingStep({ pending, wallet, now }: StepInput & { pending: Pending })
 }
 
 export function nextStep(input: StepInput): NextStep {
-  const { wallet, ask, paid, account, now, pending, last } = input
+  const { wallet, ask, paid, account, pending, last } = input
   if (pending) return pendingStep({ ...input, pending })
   const idle = ask === null
 
@@ -112,26 +124,26 @@ export function nextStep(input: StepInput): NextStep {
   if (holding.balance < paid) {
     const { faucet } = account
     if (!faucet) return rehearse('This wallet holds less than that.')
-    if (faucet.claimableAt > now)
-      return rehearse(`You’ve had today’s test tokens. The faucet opens again at ${opensAt(faucet.claimableAt, now)}.`)
+    if (faucet.claimableAt > account.time)
+      return rehearse(`You’ve had today’s test tokens. The faucet opens again at ${opensAt(faucet.claimableAt, account.time)}.`)
     if (!faucet.stocked) return rehearse('The faucet is empty right now.')
     const token = TOKENS[faucet.token]
-    return make('claim', `Get ${cut(faucet.amount, token.decimals, 0)} test ${token.symbol}`,
-      'Free, once a day. You pay only the gas.', { alt: 'rehearse', on: 0 })
+    return after(last, make('claim', `Get ${cut(faucet.amount, token.decimals, 0)} test ${token.symbol}`,
+      'Free, once a day. You pay only the gas.', { alt: 'rehearse', on: 0 }))
   }
 
   const more = { alt: 'rehearse' as const }
   if (holding.toPermit2 < paid)
-    return make('approve', `Approve ${symbol}`, 'Once for each token.', { ...more, on: 1 })
+    return after(last, make('approve', `Approve ${symbol}`, 'Once for each token.', { ...more, on: 1 }))
 
   if (last?.kind === 'swapped') return make('swap', 'Swap again', '', { ...more, on: 3 })
-  if (last?.kind === 'refused') return make('swap', 'Swap', 'You turned it down in your wallet. Nothing was sent.', { ...more, on: 2 })
+  if (last?.kind === 'refused') return make('swap', 'Swap', REFUSED, { ...more, on: 2 })
   if (last?.kind === 'moved')
     return make('swap', 'Swap at the new price',
       'The price moved past your limit while you were signing. Nothing was sent.', { ...more, on: 2, bad: true })
   if (last?.kind === 'failed') return make('swap', 'Swap', last.sentence, { ...more, on: 2, bad: true })
 
-  const permitted = holding.toRouter.amount >= paid && BigInt(holding.toRouter.expiration) > now
+  const permitted = holding.toRouter.amount >= paid && BigInt(holding.toRouter.expiration) > account.time
   return make('swap', 'Swap',
     permitted ? 'Your wallet asks once, for the swap.' : 'Your wallet asks for a signature, then the swap.',
     { ...more, on: 2 })

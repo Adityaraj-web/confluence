@@ -88,7 +88,7 @@ describe('test_P302_staleQuote: the answer on screen is for another amount than 
 
   it('Swap waits too, for a connected wallet', () => {
     const holding = { balance: 10n ** 24n, toPermit2: 1n << 200n, toRouter: { amount: 0n, expiration: 0, nonce: 0 } }
-    const account = { eth: 10n ** 16n, baseFee: 500_000n, tip: 1_000_000n, tokens: [holding, holding] as [typeof holding, typeof holding], faucet: null }
+    const account = { block: 1n, time: 1_797_900_000n, eth: 10n ** 16n, baseFee: 500_000n, tip: 1_000_000n, tokens: [holding, holding] as [typeof holding, typeof holding], faucet: null }
     const m = model(input({ text: '2,000', wallet: { chainId: 130, account: dep.demo.trader }, account }))
     assert.equal(m.step.button, 'Swap')
     assert.equal(m.step.waiting, true)

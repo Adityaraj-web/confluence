@@ -7,7 +7,7 @@ const holding = (balance: bigint, toPermit2: bigint) =>
   ({ balance, toPermit2, toRouter: { amount: 0n, expiration: 0, nonce: 0 } })
 
 const ACCOUNT: Account = {
-  eth: 10n ** 16n, baseFee: 500_000n, tip: 1_000_000n,
+  block: 67_200_000n, time: 1_797_900_000n, eth: 10n ** 16n, baseFee: 500_000n, tip: 1_000_000n,
   tokens: [holding(5_000_000_000n, 1n << 200n), holding(10n ** 21n, 1n << 200n)],
   faucet: { token: 1, amount: 1000n * 10n ** 18n, claimableAt: 0n, stocked: true },
 }
@@ -102,6 +102,25 @@ describe('test_P302_steps', () => {
     assert.deepEqual([moved.button, moved.bad], ['Swap at the new price', true])
     const failed = at({ last: { kind: 'failed', sentence: 'The deadline passed.' } })
     assert.deepEqual([failed.button, failed.line, failed.bad], ['Swap', 'The deadline passed.', true])
+  })
+
+  it('turned down or failed at the claim or the approval: said there too', () => {
+    const none = account({ tokens: [holding(0n, 0n), holding(0n, 0n)] })
+    const claim = at({ ...none, last: { kind: 'refused' } })
+    assert.deepEqual([claim.step, claim.line], ['claim', 'You turned it down in your wallet. Nothing was sent.'])
+    const approve = at({
+      ...account({ tokens: [holding(5_000_000_000n, 0n), holding(0n, 0n)] }),
+      last: { kind: 'failed', sentence: 'The token refused the approval. Nothing was sent.' },
+    })
+    assert.deepEqual([approve.step, approve.line, approve.bad], ['approve', 'The token refused the approval. Nothing was sent.', true])
+  })
+
+  it('the faucet’s day is the chain’s, not this computer’s', () => {
+    const faucet = { ...ACCOUNT.faucet!, claimableAt: 1_797_900_000n + 60n }
+    const none = { tokens: [holding(0n, 0n), holding(0n, 0n)] as Account['tokens'], faucet }
+    // The computer's clock is years past it; the chain's is not.
+    assert.equal(at({ ...account(none), now: 4_000_000_000n }).step, 'rehearse')
+    assert.equal(at({ ...account({ ...none, time: faucet.claimableAt }), now: 0n }).step, 'claim')
   })
 
   it('no amount: the button is there and does nothing', () => {

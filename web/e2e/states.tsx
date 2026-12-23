@@ -18,6 +18,7 @@ const NOW = 1_797_900_000n
 const holding = (balance: bigint, toPermit2: bigint): Holding =>
   ({ balance, toPermit2, toRouter: { amount: 0n, expiration: 0, nonce: 0 } })
 const account = (over: Partial<Account> = {}): Account => ({
+  block: 67_199_998n, time: NOW,
   eth: 10n ** 16n, baseFee: 500_000n, tip: 1_000_000n,
   tokens: [holding(1_000_000_000n, 1n << 200n), holding(1000n * 10n ** 18n, 1n << 200n)],
   faucet: { token: 1, amount: 1000n * 10n ** 18n, claimableAt: 0n, stocked: true },
