@@ -67,8 +67,8 @@ Solo build by Adityaraj from Nov 11, 2026. Design: `docs/ARCHITECTURE.md`. Build
 
 | ID | Spec | Depends on | Status | Notes |
 | --- | --- | --- | --- | --- |
-| P3-01 | Home page and live data, read-only | P2-03 | Done, C3 reviewed (not merged) | D-58 to D-70; replaces the v1 web app |
-| P3-02 | Wallets and swapping | P3-01 | Not started | Map in the P3-01 spec |
+| P3-01 | Home page and live data, read-only | P2-03 | Done | D-58 to D-70; replaces the v1 web app; merged (PR #16); Lighthouse mobile 90/100/100, desktop 98/100/100 |
+| P3-02 | Swap page: rehearsal, wallet, faucet | P3-01 | In progress | `docs/specs/P3-02-swap.md` |
 | P3-03 | Indexer, activity and maker pages | P3-02 | Not started | |
 | P3-04 | Traces and simulation | P3-03 | Not started | |
 | P3-05 | Docs pages, analytics, video | P3-04 | Not started | |

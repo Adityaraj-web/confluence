@@ -486,3 +486,7 @@ Entry format:
 - **Easing:** the "about 400 ms" is tested on the formula (`easeFactor`), not on screen: software WebGL draws too few frames to time it.
 - **Open:** the reference file does not carry D-67's layout changes.
 - **For P3-02:** `web/src/chain/reader.ts` reads at one block per call; a swap needs the gas limit of D-55, which the page does not compute. `history.json` is a committed file: run `pnpm --dir web history` after any new hook event.
+
+## 2026-12-23 · P3-01 · Adityaraj · Merged
+- **Merged** to `main` by Adityaraj (PR #16, `f04ac16`). The entry above was written before the merge.
+- **Lighthouse on the live site** (Adityaraj; the scores are in the order the spec commit gives them): mobile 90/100/100, desktop 98/100/100.
