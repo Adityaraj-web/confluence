@@ -27,6 +27,8 @@ export default function Hero({ quote }: { quote: Quote }) {
   const dry = share < DRY
 
   const unit = 10n ** BigInt(pay.decimals)
+  // The amount on screen, which is the last readable one.
+  const swapHref = `/swap?pay=${inToken.symbol}&amount=${trimmed(view.amount, inToken.decimals, inToken.decimals).replaceAll(',', '')}`
   // The slider shows the typed amount, held within its ends. In token units: the amount may have a fraction.
   const typed = parseAmount(quote.text, pay.decimals) ?? 0n
   const max = Number(quote.sliderEnd / unit)
@@ -69,6 +71,7 @@ export default function Hero({ quote }: { quote: Quote }) {
                 <span className="unit">{outToken.symbol}</span>
               </div>
               <p className="gain">{sentence(line)}</p>
+              <p className="go-swap"><a href={swapHref}>Swap this amount</a></p>
             </>
           )}
           <p className="src">{sourceLine(quote.source)} Test tokens, no value.</p>

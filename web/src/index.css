@@ -151,6 +151,9 @@ footer :focus-visible{outline-color:var(--foam)}
   .quote { position: relative; max-width: 31rem; background: var(--land); box-shadow: 0 0 12px 8px var(--land) }
 }
 .hint { margin-top: 6px; font-size: 15px; color: var(--ink-2) }
+.go-swap { margin-top: 12px; font-weight: 650 }
+/* Narrow phones: the link pushed the river off an 800 px first screen. These two margins give the room back (D-88). */
+@media (max-width: 380px) { .lede, .quote { margin-top: 20px } }
 .toobig { font-size: 26px; font-weight: 650; line-height: 1.3; max-width: 20em }
 .debug {
   position: fixed; left: 8px; bottom: 8px; z-index: 5; margin: 0; padding: 10px 14px; max-width: min(92vw, 560px);

@@ -63,7 +63,8 @@ test('test_P301_keyboard: every control is reached in order, shows where the foc
     seen.push(focus.name)
   }
   expect(seen).toEqual([
-    'Confluence, top of page', 'The record', 'Inside a swap', 'The guard', 'GitHub', 'amt', 'Reverse direction', 'rng',
+    'Confluence, top of page', 'Swap', 'The record', 'Inside a swap', 'The guard', 'GitHub', 'amt', 'Reverse direction', 'rng',
+    'Swap this amount',
     'See it on Uniscan', 'See the exact-output swap', 'try', 'Read the code', 'Read the code', 'Read the code',
     'Source on GitHub', 'Known risks', 'Pause the water',
   ])

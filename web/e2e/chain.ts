@@ -39,6 +39,21 @@ function fill(amount: bigint, zeroForOne: boolean, { maker = 55, quoter, ...over
 export const out = (status: number, amount: bigint): Shape =>
   ({ status, legIn: 0n, legOut: 0n, totalOut: (((amount * 10n ** 12n) * 965n) / 1000n) })
 
+/** Asking for `ask`: what it costs at 0.975 out per token in, and 0.965 alone. */
+function outFill(ask: bigint, zeroForOne: boolean, shapes: Shapes): Fill & { quoter: bigint | 'tooBig' } {
+  const u = unit(zeroForOne)
+  const tokens = Number(ask / u.out)
+  const { maker = 55, quoter, ...over } = shapes(tokens, zeroForOne)
+  const even = (ask * u.in) / u.out
+  const totalIn = over.totalIn ?? (even * 1000n) / 975n
+  const fill: Fill = {
+    status: 0, poolOnlyIn: (even * 1000n) / 965n, poolOnlyOut: ask, poolExact: true, planCode: 0, totalIn,
+    legIn: (totalIn * BigInt(maker)) / 100n, legOut: (ask * BigInt(maker)) / 100n,
+    ...over, amount: ask, totalOut: over.totalOut ?? ask,
+  }
+  return { ...fill, quoter: quoter ?? fill.totalIn }
+}
+
 function world(shapes: Shapes): World {
   const at = (amount: bigint, zeroForOne: boolean) =>
     fill(amount, zeroForOne, shapes(Number(amount / unit(zeroForOne).in), zeroForOne))
@@ -48,6 +63,13 @@ function world(shapes: Shapes): World {
       const q = at(amount, zeroForOne).quoter
       return q === 'tooBig' ? { revert: quoterTooBig() } : { out: q }
     },
+    // The swap page: exact output at the same price, and where the pool stands.
+    lensOut: (ask, zeroForOne) => encodeLens(outFill(ask, zeroForOne, shapes)),
+    quoterOut: (ask, zeroForOne) => {
+      const f = outFill(ask, zeroForOne, shapes)
+      return f.quoter === 'tooBig' ? { revert: quoterTooBig() } : { in: f.quoter }
+    },
+    slot0: () => ({ sqrtPriceX96: 78361599562334048374370274547203943n, tick: 276104 }),
   }
 }
 

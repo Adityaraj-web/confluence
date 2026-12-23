@@ -818,3 +818,7 @@ Measured on Dec 22, read-only.
 6. The faucet's tests pin one recorded block where the deployer's nonce is 22.
 7. `pool.ts` advises nothing if the pool's active liquidity is neither the recorded L nor 0.
 8. Nothing Adityaraj is asked to paste may contain the RPC URL, and that is checked.
+
+## D-88 P3-02: two hero margins shrink at 380 px and narrower (Dec 23, 2026)
+
+The spec's "Swap this amount" link adds 38 px to the hero. At 360 x 800 that pushed the river off the first screen (measured: the first water row went from 781 to none), and `test_P301_geometry` refused it. At 380 px and narrower `.lede` and `.quote` now have a 20 px top margin (were 34 px and about 37 px). The spec says nothing else changes on the home page; this does, for those screens only. The alternative is to leave the first screen there without water.
