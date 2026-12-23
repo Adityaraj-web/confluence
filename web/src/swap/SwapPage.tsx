@@ -129,7 +129,7 @@ export default function SwapPage() {
   }, [store, rehearsals, flow, zeroForOne, mode, text])
 
   // What a receipt changed, the quote reads again.
-  const landed = sent.outcome?.hash ?? sent.claimed?.hash
+  const landed = sent.outcome?.hash ?? sent.claimed?.hash ?? (sent.last?.kind === 'replaced' ? 'replaced' : undefined)
   useEffect(() => {
     if (landed) store.refresh()
   }, [store, landed])

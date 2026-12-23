@@ -857,3 +857,7 @@ Adityaraj at C2: in one column the breakdown is below the fold, so the answer wa
 ## D-95 P3-02: the pool's advice goes by price before status (Dec 23, 2026)
 
 `pnpm --dir web pool` compares the maker's own price with the pool's: more than the band apart, it gives the swap that ends at the maker's price, whatever the status code says (at the floor it is 3, drift). Within the band, status 3 means wait, and a pool more than 300 ticks from the centre gets the swap whose pool share ends there. Unknown status, or active liquidity that is neither the recorded figure nor 0, is printed and nothing is advised.
+
+## D-96 P3-02: a replaced or cancelled transaction (Dec 23, 2026)
+
+The pending record keeps the sender's nonce: the higher of the wallet's and a node's pending count, read before sending, then the transaction's own as soon as `eth_getTransactionByHash` shows it. With no receipt, the count is read at a named block, and if it has passed the nonce, the receipt is read again from the same endpoint. The form unlocks only when this still holds 10 blocks later, so a node whose receipts lag its count, or one that stands still, cannot trigger it. The line is "This was replaced or cancelled in your wallet. Check your wallet's activity.", at whatever step follows. It never says that nothing was sent: the replacement may be the same swap.

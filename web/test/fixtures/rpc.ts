@@ -29,13 +29,16 @@ export interface WalletState {
   /** `eth_estimateGas` of the router's call. */
   estimate?(data: Hex): bigint | { revert: Hex }
   receipts: Record<string, unknown>
+  /** The account's mined transactions so far, and what a node holds of one by its hash. */
+  nonce: number
+  txs: Record<string, { nonce: Hex }>
 }
 export interface Permitted { amount: bigint; expiration: number; nonce: number }
 
 const NONE: Permitted = { amount: 0n, expiration: 0, nonce: 0 }
 export const walletState = (over: Partial<WalletState> = {}): WalletState => ({
   eth: 10n ** 16n, balance: [0n, 0n], toPermit2: [0n, 0n], toRouter: [NONE, NONE],
-  faucet: { next: 1, claimableAt: 0n, stock: 1_000_000n * 10n ** 18n }, receipts: {}, ...over,
+  faucet: { next: 1, claimableAt: 0n, stock: 1_000_000n * 10n ** 18n }, receipts: {}, nonce: 7, txs: {}, ...over,
 })
 
 export interface World {
@@ -181,6 +184,13 @@ export function answer(world: World, head: bigint, method: string, params: unkno
     return { result: { number: params[0], timestamp: numberToHex(BLOCK_TIME), baseFeePerGas: numberToHex(500_000n) } }
   if (method === 'eth_getBalance') return { result: numberToHex(world.wallet!().eth) }
   if (method === 'eth_getTransactionReceipt') return { result: world.wallet!().receipts[params[0] as string] ?? null }
+  if (method === 'eth_getTransactionByHash') return { result: world.wallet!().txs[params[0] as string] ?? null }
+  if (method === 'eth_getTransactionCount') {
+    const tag = params[1] as string
+    // A node has no state for a block it has not seen.
+    if (tag !== 'pending' && BigInt(tag) > head) return { error: { code: -32000, message: 'header not found' } }
+    return { result: numberToHex(world.wallet!().nonce) }
+  }
   if (method === 'eth_estimateGas') {
     const [tx, tag] = params as [{ data: Hex }, Hex]
     seen.block = BigInt(tag)

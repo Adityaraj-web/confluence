@@ -66,6 +66,7 @@ const INPUTS: Record<StateName, Partial<ModelInput>> = {
   'In the wallet': { ...connected, pending: { kind: 'swap', phase: 'wallet', since } },
   'Sent': { ...connected, pending: { kind: 'swap', phase: 'sent', since }, hash: dep.demo.swaps.exactIn.tx },
   'Swapped': { ...connected, outcome: outcome(true), last: { kind: 'swapped' } },
+  'Replaced': { ...connected, last: { kind: 'replaced' } },
   'Turned down': { ...connected, last: { kind: 'refused' } },
   'Price moved': { ...connected, last: { kind: 'moved' } },
   'Failed on chain': { ...connected, last: { kind: 'failed', sentence: 'The price moved past your limit.' } },

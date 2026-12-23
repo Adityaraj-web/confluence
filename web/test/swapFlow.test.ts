@@ -50,13 +50,15 @@ interface Script {
   quoted: bigint
   swapReverts?: Hex
   refuse?: string
+  /** What the wallet counts as this account's next nonce. */
+  walletNonce: number
   mine(status?: '0x1' | '0x0'): void
 }
 
 function setup(state = APPROVED(), { storage = new Map<string, string>(), head = 67_200_000n } = {}) {
   const s: Script = {
     state, head, chainId: '0x82', accounts: [OWNER], sent: [], signed: [], asked: [], log: [], quoted: AT_1000.totalOut,
-    mine: () => {},
+    walletNonce: state.nonce, mine: () => {},
   }
   const world: World = {
     lens: () => encodeLens(AT_1000),
@@ -84,6 +86,7 @@ function setup(state = APPROVED(), { storage = new Map<string, string>(), head =
       if (method === s.refuse) throw Object.assign(new Error('User rejected'), { code: 4001 })
       if (method === 'eth_chainId') return s.chainId
       if (method === 'eth_accounts') return s.accounts
+      if (method === 'eth_getTransactionCount') return numberToHex(s.walletNonce)
       if (method === 'eth_signTypedData_v4') {
         s.signed.push(params![1] as string)
         return `0x${'ab'.repeat(65)}`
@@ -351,5 +354,96 @@ describe('test_P302_pendingKept', () => {
     await again.until(() => again.flow.get().pending === null)
     assert.equal(again.flow.get().outcome?.got, AT_1000.totalOut)
     assert.equal(again.storage.get(PENDING_KEY), undefined)
+  })
+})
+
+const REPLACED = 'replaced'
+/** Blocks pass while the receipt is polled. */
+async function blocks(t: ReturnType<typeof setup>, n: number) {
+  for (let i = 0; i < n; i++) {
+    t.s.head += 1n
+    const polls = t.s.log.filter((r) => r.method === 'eth_getTransactionReceipt').length
+    await t.until(() => t.flow.get().pending === null || t.s.log.filter((r) => r.method === 'eth_getTransactionReceipt').length > polls)
+  }
+}
+
+describe('test_P302_replaced', () => {
+  const presses = {
+    claim: [() => walletState(), (t: ReturnType<typeof setup>) => t.flow.claim()],
+    approve: [() => walletState({ balance: [5_000_000_000n, 0n] }), (t: ReturnType<typeof setup>) => t.flow.approve(true)],
+    swap: [APPROVED, swap],
+  } as const
+
+  for (const [kind, [state, press]] of Object.entries(presses)) {
+    it(`${kind}: the nonce has passed and there is no receipt: unlock, say so, refresh`, async () => {
+      const t = await connected(state())
+      void press(t)
+      await t.until(() => t.s.sent.length === 1)
+      t.s.state.nonce = 8
+      t.s.state.balance = [1n, 2n]
+      await blocks(t, 20)
+      const { pending, last, hash, account } = t.flow.get()
+      assert.deepEqual([pending, last?.kind, hash], [null, REPLACED, null])
+      assert.equal(t.storage.get(PENDING_KEY), undefined)
+      await t.until(() => t.flow.get().account!.tokens[1].balance === 2n)
+      assert.ok(account)
+    })
+
+    it(`${kind}: after a reload`, async () => {
+      const first = await connected(state())
+      void press(first)
+      await first.until(() => first.s.sent.length === 1)
+      const again = setup(state(), { storage: first.storage, head: first.s.head })
+      again.s.state.nonce = 8
+      await again.flow.connect(again.provider, OWNER)
+      await blocks(again, 20)
+      assert.equal(again.flow.get().last?.kind, REPLACED)
+      assert.equal(again.flow.get().pending, null)
+    })
+  }
+
+  const sentSwap = async () => {
+    const t = await connected()
+    void swap(t)
+    await t.until(() => t.s.sent.length === 1)
+    return t
+  }
+
+  it('a node whose receipts lag behind its count: the receipt comes, and nothing was called replaced', async () => {
+    const t = await sentSwap()
+    t.s.state.nonce = 8
+    await blocks(t, 5)
+    assert.equal(t.flow.get().pending?.phase, 'sent')
+    t.s.mine()
+    await t.until(() => t.flow.get().pending === null)
+    assert.equal(t.flow.get().last?.kind, 'swapped')
+  })
+
+  it('a node that stands still: however long, it is not called replaced', async () => {
+    const t = await sentSwap()
+    t.s.state.nonce = 8
+    for (let i = 0; i < 40; i++) await t.until(() => true)
+    assert.equal(t.flow.get().pending?.phase, 'sent')
+  })
+
+  it('a node that is behind: an old count says nothing', async () => {
+    const t = await sentSwap()
+    t.s.state.nonce = 6
+    await blocks(t, 30)
+    assert.equal(t.flow.get().pending?.phase, 'sent')
+  })
+
+  it('others queued ahead that the wallet did not count: the transaction’s own nonce is what counts', async () => {
+    const t = await connected()
+    t.s.walletNonce = 5
+    t.s.state.nonce = 5
+    t.s.state.txs[HASH] = { nonce: '0x9' }
+    void swap(t)
+    await t.until(() => t.s.sent.length === 1)
+    // The ones ahead are mined; this one, nonce 9, is still waiting.
+    t.s.state.nonce = 9
+    await blocks(t, 30)
+    assert.equal(t.flow.get().pending?.phase, 'sent')
+    assert.equal(JSON.parse(t.storage.get(PENDING_KEY)!).nonce, 9)
   })
 })

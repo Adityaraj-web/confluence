@@ -26,6 +26,8 @@ export type Last =
   | { kind: 'swapped' }
   | { kind: 'refused' }
   | { kind: 'moved' }
+  /** The account's nonce passed the transaction's and there is no receipt for its hash. */
+  | { kind: 'replaced' }
   | { kind: 'failed'; sentence: string }
 
 export interface StepInput {
@@ -64,6 +66,9 @@ const make = (step: Step, button: string, line: string | Line, more: Partial<Nex
 
 const REFUSED = 'You turned it down in your wallet. Nothing was sent.'
 
+/** Never "nothing was sent": the replacement may be the same swap. */
+const REPLACED = 'This was replaced or cancelled in your wallet. Check your wallet’s activity.'
+
 /** A step, saying what became of the last press at it, if it did not go through. */
 function after(last: Last | null, next: NextStep): NextStep {
   if (last?.kind === 'refused') return { ...next, line: [REFUSED] }
@@ -92,6 +97,12 @@ function pendingStep({ pending, wallet, now }: StepInput & { pending: Pending })
 }
 
 export function nextStep(input: StepInput): NextStep {
+  const next = stepFor(input)
+  // Said at every step, unlike the other outcomes: a replaced claim may leave the wallet with nothing to do today.
+  return !input.pending && input.last?.kind === 'replaced' ? { ...next, line: [REPLACED], bad: true } : next
+}
+
+function stepFor(input: StepInput): NextStep {
   const { wallet, ask, paid, account, pending, last } = input
   if (pending) return pendingStep({ ...input, pending })
   const idle = ask === null

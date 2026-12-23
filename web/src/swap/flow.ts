@@ -5,7 +5,7 @@ import { decodeErrorResult, encodeFunctionData, numberToHex } from 'viem'
 import { faucetAbi } from '../abi/faucet.ts'
 import { poolManagerAbi } from '../abi/poolManager.ts'
 import { readAccountAt } from '../chain/accountReader.ts'
-import type { OneBlock } from '../chain/client.ts'
+import type { Client, OneBlock } from '../chain/client.ts'
 import { CHAIN_ID, POOL_MANAGER, TOKENS } from '../chain/constants.ts'
 import { revertData, type Hex } from '../chain/reader.ts'
 import { readSwapAt, SLOT0, tickOf, type Ask } from '../chain/swapReader.ts'
@@ -55,12 +55,17 @@ interface Sent {
   mode: 'in' | 'out'
   /** What the quote on screen said when Swap was pressed. */
   quoted: string
+  /** The sender's nonce: the wallet's count before sending, then the transaction's own once a node has shown it. */
+  nonce?: number
 }
 
 interface Receipt { status: Hex; blockNumber: Hex; gasUsed: Hex; logs: Log[] }
 
 export const PENDING_KEY = 'confluence.pending'
 const POLL_MS = 1000
+/** A replacement is believed only when the chain is this much further on and there is still no receipt, so a node
+ *  whose receipts run behind its own count is not mistaken for one. */
+export const REPLACED_BLOCKS = 10n
 const NOTHING = 'Nothing was sent.'
 
 /** Why a press stopped before anything was sent. */
@@ -134,15 +139,69 @@ export function createFlow({ read, faucet, storage, clock, sleep }: FlowDeps) {
     }
   }
 
+  const receiptOf = async (client: Client, hash: Hex) =>
+    (await client.request({ method: 'eth_getTransactionReceipt', params: [hash] })) as unknown as Receipt | null
+
+  const countOf = async (client: Client, account: Hex, tag: Hex | 'pending') =>
+    Number(await client.request({ method: 'eth_getTransactionCount', params: [account, tag] }))
+
+  /** The nonce the next transaction should get. The wallet knows its own queue; a node may know more. Too high only
+   *  means a replacement goes unnoticed, so the higher of the two. */
+  async function nextNonce(account: Hex): Promise<number | undefined> {
+    const counts = await Promise.all([
+      provider!.request({ method: 'eth_getTransactionCount', params: [account, 'pending'] }).then(Number, () => NaN),
+      read((client) => countOf(client, account, 'pending')).then((r) => r.value, () => NaN),
+    ])
+    const known = counts.filter(Number.isInteger)
+    return known.length ? Math.max(...known) : undefined
+  }
+
+  /** The receipt, or null once the transaction has been replaced or cancelled: the account's nonce has passed its own
+   *  and, `REPLACED_BLOCKS` later, there is still no receipt. */
+  async function waitFor(sent: Sent): Promise<{ receipt: Receipt } | { replacedBy: bigint }> {
+    let own = false
+    /** The block at which the nonce was first seen to have passed. */
+    let passed: bigint | undefined
+    for (;;) {
+      await sleep(POLL_MS)
+      const receipt = await read((client) => receiptOf(client, sent.hash)).then((r) => r.value, () => null)
+      if (receipt) return { receipt }
+      if (!own) {
+        const tx = await read(async (client) =>
+          (await client.request({ method: 'eth_getTransactionByHash', params: [sent.hash] })) as { nonce: Hex } | null)
+          .then((r) => r.value, () => null)
+        if (tx) {
+          own = true
+          sent = { ...sent, nonce: Number(tx.nonce) }
+          keep(sent)
+        }
+      }
+      const { nonce } = sent
+      if (nonce === undefined) continue
+      // The count at a named block, then the receipt again, from the same endpoint.
+      const look = await read(async (client, block) => {
+        if (await countOf(client, sent.account, numberToHex(block)) <= nonce) return { passed: false as const }
+        return { passed: true as const, receipt: await receiptOf(client, sent.hash) }
+      }).catch(() => null)
+      if (!look) continue
+      if (!look.value.passed) passed = undefined
+      else if (look.value.receipt) return { receipt: look.value.receipt }
+      else if (passed === undefined) passed = look.block
+      else if (look.block >= passed + REPLACED_BLOCKS) return { replacedBy: look.block }
+    }
+  }
+
   /** Waits for the receipt, then for the reads to reach its block, and says what happened. */
   async function follow(sent: Sent) {
-    let receipt: Receipt | null = null
-    while (!receipt) {
-      await sleep(POLL_MS)
-      receipt = await read(async (client) =>
-        (await client.request({ method: 'eth_getTransactionReceipt', params: [sent.hash] })) as unknown as Receipt | null)
-        .then((r) => r.value, () => null)
+    const end = await waitFor(sent)
+    if ('replacedBy' in end) {
+      floor = end.replacedBy > floor ? end.replacedBy : floor
+      keep(null)
+      publish({ pending: null, hash: null, last: { kind: 'replaced' } })
+      await refresh()
+      return
     }
+    const { receipt } = end
     const landed = BigInt(receipt.blockNumber)
     floor = landed > floor ? landed : floor
     for (;;) {
@@ -236,6 +295,14 @@ export function createFlow({ read, faucet, storage, clock, sleep }: FlowDeps) {
 
   const phase = (kind: Kind, to: Pending['phase']) => publish({ pending: { kind, phase: to, since: clock() } })
 
+  /** The last reads before sending, in this order: the nonce, then the wallet's chain and account. */
+  async function beforeSend(mine: number, owner: Hex) {
+    const nonce = await nextNonce(owner)
+    live(mine)
+    await stillSame(mine, owner)
+    return nonce
+  }
+
   async function send(sent: Omit<Sent, 'hash'>, gas?: bigint) {
     phase(sent.kind, 'wallet')
     sending = true
@@ -292,8 +359,8 @@ export function createFlow({ read, faucet, storage, clock, sleep }: FlowDeps) {
     })
     live(mine)
     if (refusal.value) throw stop(kind === 'claim' ? claimSentence(refusal.value) : 'The token refused the approval.')
-    await stillSame(mine, owner)
-    await send({ kind, account: owner, ...call, zeroForOne, mode: 'in', quoted: '0' })
+    const nonce = await beforeSend(mine, owner)
+    await send({ kind, account: owner, ...call, zeroForOne, mode: 'in', quoted: '0', nonce })
   }
 
   /** What a reverted estimate or rehearsal means for the visitor. After a refused signature the allowance is read
@@ -377,8 +444,8 @@ export function createFlow({ read, faucet, storage, clock, sleep }: FlowDeps) {
     if (ready.kind === 'moved') throw new Stop({ kind: 'moved' })
     if (ready.kind === 'skipped') throw stop(ready.sentence)
     if (ready.kind === 'reverted') throw await reverted(ready.why, mine, owner, pay, need)
-    await stillSame(mine, owner)
-    await send({ kind: 'swap', account: owner, ...ready.call, zeroForOne, mode, quoted: quoted.toString() }, ready.gas)
+    const nonce = await beforeSend(mine, owner)
+    await send({ kind: 'swap', account: owner, ...ready.call, zeroForOne, mode, quoted: quoted.toString(), nonce }, ready.gas)
   }
 
   /** Drops a press that has not reached the wallet's send. */

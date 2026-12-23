@@ -148,3 +148,18 @@ describe('test_P302_steps', () => {
     }
   })
 })
+
+describe('test_P302_replaced', () => {
+  const REPLACED = 'This was replaced or cancelled in your wallet. Check your wallet’s activity.'
+  const claimedToday = { ...ACCOUNT, tokens: [holding(0n, 0n), holding(0n, 0n)] as Account['tokens'],
+    faucet: { ...ACCOUNT.faucet!, claimableAt: ACCOUNT.time + 100n } }
+
+  it('is said at whatever step the chain now asks for, and never that nothing was sent', () => {
+    for (const over of [{}, { wallet: null, account: null }, { wallet: { chainId: 1 } }, { account: null },
+      { account: claimedToday }, account({ eth: 0n })]) {
+      const s = at({ ...over, last: { kind: 'replaced' } })
+      assert.deepEqual([s.line, s.bad], [REPLACED, true])
+      assert.doesNotMatch(s.line, /nothing was sent/i)
+    }
+  })
+})

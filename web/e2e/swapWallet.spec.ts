@@ -122,6 +122,26 @@ test('test_P302_pending: asked, sent, and a reload that keeps waiting and offers
   expect(wallet.sent).toHaveLength(1)
 })
 
+test('test_P302_replaced: cancelled in the wallet after a reload, the form unlocks and says so', async ({ page }) => {
+  const { chain, wallet } = await ready(page)
+  wallet.slow = true
+  await go(page).click()
+  await expect(go(page)).toHaveText('On its way')
+  await page.reload()
+  await expect(go(page)).toHaveText('On its way')
+  // Another transaction took its nonce, and spent the mUSDC.
+  chain.wallet.nonce++
+  chain.wallet.balance = [1_000_000n, 0n]
+  await expect(async () => {
+    chain.head += 5n
+    await expect(say(page)).toHaveText('This was replaced or cancelled in your wallet. Check your wallet’s activity.', { timeout: 500 })
+  }).toPass({ timeout: 30_000 })
+  await expect(page.locator('#pay .held')).toContainText('You hold 1 mUSDC.')
+  await expect(go(page)).not.toHaveText('On its way')
+  await expect(page.locator('body')).not.toContainText('Nothing was sent')
+  expect(await page.evaluate(() => sessionStorage.getItem('confluence.pending'))).toBeNull()
+})
+
 test('test_P302_nothingSent: the signature turned down', async ({ page }) => {
   const { wallet } = await ready(page)
   wallet.refuse = 'eth_signTypedData_v4'

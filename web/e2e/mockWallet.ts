@@ -61,6 +61,7 @@ export class MockWallet {
     if (method === this.refuse) return { code: 4001 }
     if (method === 'eth_requestAccounts' || method === 'eth_accounts') return { result: this.accounts }
     if (method === 'eth_chainId') return { result: this.chainId }
+    if (method === 'eth_getTransactionCount') return { result: numberToHex(this.chain.wallet.nonce) }
     if (method === 'wallet_switchEthereumChain') {
       this.chainId = '0x82'
       return { result: null }
@@ -73,6 +74,7 @@ export class MockWallet {
       const tx = params![0] as Omit<Sent, 'hash'>
       const hash: Hex = `0x${String(this.sent.length + 1).padStart(64, '0')}`
       this.sent.push({ ...tx, hash })
+      this.chain.wallet.txs[hash] = { nonce: numberToHex(this.chain.wallet.nonce) }
       if (!this.slow) this.land(hash)
       return { result: hash }
     }
@@ -102,6 +104,7 @@ export class MockWallet {
       if (commands === '0x0a10') w.toRouter[i] = { amount: (1n << 160n) - 1n, expiration: Number(BLOCK_TIME) + 2_592_000, nonce: 1 }
     }
     this.chain.head += 3n
+    w.nonce++
     w.receipts[hash] = {
       transactionHash: hash, status, blockNumber: numberToHex(this.chain.head), gasUsed: numberToHex(405_254n),
       logs: status === '0x1' ? logs : [],
