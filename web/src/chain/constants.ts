@@ -13,6 +13,10 @@ export const POOL_ID = demo.pool.id as Hex
 export const MAKER = demo.maker.address as Hex
 export const STRATEGY = demo.maker.strategyHash as Hex
 
+/** The price the pool was opened at, which the faucet and the ruler call its centre. */
+export const CENTRE_SQRT_PRICE = Number(demo.pool.sqrtPriceX96)
+export const FAUCET = (demo as { faucet?: { address: string } }).faucet?.address as Hex | undefined
+
 export const TOKENS = [
   { symbol: 'mUSDC', decimals: 6, address: demo.pool.currency0 as Hex },
   { symbol: 'mMUMB', decimals: 18, address: demo.pool.currency1 as Hex },

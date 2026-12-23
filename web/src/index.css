@@ -2,30 +2,9 @@
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
-
-/* The two faces, one file each (latin): 81 kB. */
-@font-face {
-  font-family: 'Caslon Condensed';
-  font-style: italic;
-  font-weight: 400 700;
-  font-display: swap;
-  src: url('@fontsource-variable/libre-caslon-condensed/files/libre-caslon-condensed-latin-wght-italic.woff2') format('woff2');
-}
-@font-face {
-  font-family: Overpass;
-  font-weight: 100 900;
-  font-display: swap;
-  src: url('@fontsource-variable/overpass/files/overpass-latin-wght-normal.woff2') format('woff2');
-}
+@import "./tokens.css";
 
 /* ---- from docs/design/p3-01-home.html, unchanged ---- */
-:root{
-  --land:#E9F0EC; --bed:#D9DAC7; --ink:#0B2B2C; --ink-2:#3C5655; --line:#B9C8C2;
-  --jade:#0B645B; --silt:#C18E53; --silt-ink:#7A4E1F; --mix:#2D6452; --foam:#F8F6EA; --stake:#B93A22;
-  --water:"Caslon Condensed","Libre Caslon Condensed Variable",Georgia,serif;
-  --road:"Overpass","Overpass Variable",system-ui,sans-serif;
-  --gut:clamp(20px,5vw,88px);
-}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--land);color:var(--ink);font:400 18px/1.55 var(--road);position:relative;overflow-x:hidden}
