@@ -871,3 +871,7 @@ The pending record keeps the sender's nonce: the higher of the wallet's and a no
 Adityaraj. The line under the steps ended below the first screen at 1520x730 and at 390x844. Outcomes and blockers (turned down, price moved, failed, replaced, no ETH, wrong network, faucet empty or claimed, holds less than asked, no wallet found) now take the gain sentence's place above the button. Explanations and progress stay below. The alert is laid over the hidden gain sentence, anchored above the button, so the button cannot move. After a sent swap, in one column, the line under the button says what was received and links to Uniscan (as D-92 does for a rehearsal). This departs from `docs/design/p3-02-swap.html`, which is not edited.
 
 Also: a wallet's `accountsChanged` with the same address (any case) or `chainChanged` with the same chain is ignored, so a repeat on unlock does not drop a press.
+
+## D-99 P3-02: history.ts lists the hook's logs from the RPC (Dec 23, 2026)
+
+Changes D-58's listing source. Blockscout's API now answers scripts with a Cloudflare browser challenge (403), which we do not try to get past. `web/scripts/history.ts` lists the logs with `eth_getLogs` from the hook's deploy block (`deployments/unichain.json`), 1,000 blocks a request, the most `mainnet.unichain.org` serves, paced under its rate limit. Each log is still checked against its transaction's receipt. The run after C4 gave the earlier 7 events unchanged and the 6 of the three new swaps. It grows by about one request per 17 minutes of chain; P3-03's indexer replaces it.
