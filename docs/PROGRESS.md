@@ -530,6 +530,7 @@ Entry format:
 - **Done:** Adityaraj claimed, approved and swapped three times on the preview with Rabby. All five transactions (trader nonces 4 to 8) checked against the chain: `docs/evidence/p3-02-live.md`. Each swap's gas limit is G at the block the page read, every leg FILLED, each amount the quoter's at the state the swap saw. `history.json` has 13 events (D-99); home stays 144,614 B.
 - **Hidden-tab river test (P3-01):** it failed once in a full run. Alone it passed 20 of 20. With all 8 cores kept busy it failed 3 of 11, each in the setup: the first mocked quote had not arrived within 5 s, likely because the moving river under software GL holds the page's thread. With that one wait lengthened it passed 12 of 12 under the same load. Not changed.
 - **Review (spec-reviewer):** no wrong target, limit, account or chain found; faucet clean. Fixed its four page gaps, red first (D-100), and added the tests it found weak: a failed receipt, the random states' outcomes, sideways scroll in every gallery state, each reach label on its own water or on land. The mutation not yet on record, `est_bounded` alone as the limit, is caught (3 unit tests).
-- **Left to Adityaraj:** two sentences of the approved reference can be untrue: "while you were signing" when nothing was signed, and "no ETH" for a wallet holding less than the threshold.
-- **Open:** the faucet's source on Blockscout (upload `contracts/out-faucet/standard-input.json`); Lighthouse on the preview's `/swap`; its `frame-ancestors` header, not yet seen on Vercel; progress lines below the fold at 1520x730.
-- **Next:** the PR (Adityaraj). Merging makes swapping public. Then P3-03.
+- **Wording:** two sentences of the approved reference could be untrue; Adityaraj had both changed, in the build and the reference (D-101).
+- **Before the merge, Adityaraj's, on the preview:** Lighthouse on `/swap` (accessibility 100) and its `frame-ancestors` header.
+- **Follow-ups:** the faucet's source on Blockscout, uploaded by hand (`contracts/out-faucet/standard-input.json`); progress lines sit below the fold at 1520x730.
+- **Next:** P3-03. The merge of this branch makes swapping public.

@@ -130,7 +130,7 @@ function stepFor(input: StepInput): NextStep {
     after(last, make('rehearse', 'Rehearse this swap', line, { on: 0, disabled: idle, alert }))
   if (account.eth < noEthBelow(account.baseFee, account.tip))
     return rehearse([
-      `This wallet has no ETH on Unichain, so it can’t pay for gas. ${eth(plentyWei(account.baseFee, account.tip))} ETH is plenty. `,
+      `This wallet doesn’t have enough ETH on Unichain to pay for gas. ${eth(plentyWei(account.baseFee, account.tip))} ETH is plenty. `,
       { b: 'How to get it' },
     ])
 
@@ -158,7 +158,7 @@ function stepFor(input: StepInput): NextStep {
   if (last?.kind === 'refused') return make('swap', 'Swap', REFUSED, { ...more, on: 2, alert })
   if (last?.kind === 'moved')
     return make('swap', 'Swap at the new price',
-      'The price moved past your limit while you were signing. Nothing was sent.', { ...more, on: 2, bad: true, alert })
+      'The price moved past your limit. Nothing was sent.', { ...more, on: 2, bad: true, alert })
   if (last?.kind === 'failed') return make('swap', 'Swap', last.sentence, { ...more, on: 2, bad: true, alert })
 
   const permitted = holding.toRouter.amount >= paid && BigInt(holding.toRouter.expiration) > account.time

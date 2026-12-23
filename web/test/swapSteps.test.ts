@@ -45,10 +45,10 @@ describe('test_P302_steps', () => {
     assert.deepEqual([s.step, s.disabled], ['wait', true])
   })
 
-  it('no ETH: rehearse, and how much is plenty', () => {
+  it('not enough ETH: rehearse, and how much is plenty', () => {
     const s = at(account({ eth: 5_999_999_999_999n }))
     assert.deepEqual([s.step, s.button], ['rehearse', 'Rehearse this swap'])
-    assert.equal(s.line, 'This wallet has no ETH on Unichain, so it can’t pay for gas. 0.00001 ETH is plenty. How to get it')
+    assert.equal(s.line, 'This wallet doesn’t have enough ETH on Unichain to pay for gas. 0.00001 ETH is plenty. How to get it')
   })
 
   it('too few tokens: claim the token the faucet gives', () => {
@@ -100,6 +100,7 @@ describe('test_P302_steps', () => {
     assert.deepEqual([refused.button, refused.line], ['Swap', 'You turned it down in your wallet. Nothing was sent.'])
     const moved = at({ last: { kind: 'moved' } })
     assert.deepEqual([moved.button, moved.bad], ['Swap at the new price', true])
+    assert.equal(moved.line, 'The price moved past your limit. Nothing was sent.')
     const failed = at({ last: { kind: 'failed', sentence: 'The deadline passed.' } })
     assert.deepEqual([failed.button, failed.line, failed.bad], ['Swap', 'The deadline passed.', true])
   })

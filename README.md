@@ -254,8 +254,8 @@ pnpm --dir scripts run test:int                          # 12 live tests; needs 
 pnpm --dir scripts run typecheck
 
 # web
-pnpm --dir web test                                      # 197 unit tests, no chain
-pnpm --dir web e2e                                       # 98 browser tests, every RPC answer and wallet mocked
+pnpm --dir web test                                      # 201 unit tests, no chain
+pnpm --dir web e2e                                       # 100 browser tests, every RPC answer and wallet mocked
 pnpm --dir web run test:live                             # 14 read-only checks against Unichain
 pnpm --dir web run test:fork                             # the wallet's path on a local anvil fork (needs UNICHAIN_RPC_URL)
 (cd contracts && FOUNDRY_PROFILE=faucet forge test)      # 11 faucet tests on a fork of Unichain

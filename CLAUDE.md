@@ -2,7 +2,7 @@
 
 CONFLUENCE is a Uniswap v4 hook that blends a native pool with makers' 1inch Aqua strategies inside one swap.
 v1 was built at ETHGlobal Mumbai (Nov 5-7, 2026) by Adityaraj Paul and Ayush Bhowmick (tag `v1-hackathon`).
-v2 is a solo continuation by Adityaraj. **Phase 1 (protocol), specs V2-00 to V2-12, and Phase 2 (deployment), P2-01 to P2-03, are merged: the five contracts and a test-token demo pool with two FILLED swaps are live on Unichain (`deployments/unichain.json`). Phase 3 (front end) is under way: P3-01 (the home page) and P3-02 (`/swap`: rehearsal, wallet, and a test-token faucet live on Unichain) are built; P3-02's Lighthouse and header checks on the preview are still open. Next is P3-03.**
+v2 is a solo continuation by Adityaraj. **Phase 1 (protocol), specs V2-00 to V2-12, and Phase 2 (deployment), P2-01 to P2-03, are merged: the five contracts and a test-token demo pool with two FILLED swaps are live on Unichain (`deployments/unichain.json`). Phase 3 (front end) is under way: P3-01 (the home page) and P3-02 (`/swap`: rehearsal, wallet, and a test-token faucet live on Unichain) are done; next is P3-03.**
 
 ## v2 in seven steps (one swap)
 1. Any caller swaps on the pool with empty `hookData`; the PoolManager calls `beforeSwap`.

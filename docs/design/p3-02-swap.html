@@ -254,7 +254,7 @@ const STEPS={
   running:{go:'Rehearsing',off:1,alt:'Connect a wallet',say:''},
   rehearsed:{go:'Rehearse it again',alt:'Connect a wallet',say:'To swap for real, bring a wallet with a little ETH on Unichain. 0.00001 ETH is plenty.'},
   chain:{go:'Switch to Unichain',on:0,say:'Your wallet is on another network.'},
-  gas:{go:'Rehearse this swap',on:0,say:'This wallet has no ETH on Unichain, so it can’t pay for gas. 0.00001 ETH is plenty.',bad:0},
+  gas:{go:'Rehearse this swap',on:0,say:'This wallet doesn’t have enough ETH on Unichain to pay for gas. 0.00001 ETH is plenty.',bad:0},
   tokens:{go:'Get 1,000 test @PAY',on:0,alt:'Rehearse',say:'Free, once a day. You pay only the gas.'},
   approve:{go:'Approve @PAY',on:1,alt:'Rehearse',say:'Once for each token.'},
   ready:{go:'Swap',on:2,alt:'Rehearse',say:'Your wallet asks for a signature, then the swap.'},
@@ -262,7 +262,7 @@ const STEPS={
   sent:{go:'On its way',off:1,on:2,say:'Sent. Waiting for the next block.'},
   done:{go:'Swap again',on:3,alt:'Rehearse',say:''},
   refused:{go:'Swap',on:2,alt:'Rehearse',say:'You turned it down in your wallet. Nothing was sent.'},
-  moved:{go:'Swap at the new price',on:2,alt:'Rehearse',say:'The price moved past your limit while you were signing. Nothing was sent.',bad:1}
+  moved:{go:'Swap at the new price',on:2,alt:'Rehearse',say:'The price moved past your limit. Nothing was sent.',bad:1}
 };
 function draw(){
   R=solve(); const out=R.om+R.op, pay=TOK[+S.rev], got=TOK[+!S.rev], full=R.pay>=(S.exact==='in'?S.amt:R.pay)-1e-6 && (S.exact==='in'||out>=S.amt-1e-3), s=out?R.om/out:0;

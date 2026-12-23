@@ -879,3 +879,7 @@ Changes D-58's listing source. Blockscout's API now answers scripts with a Cloud
 ## D-100 P3-02: what the review changed (Dec 23, 2026)
 
 (1) A swap is not sent when the maker had a leg in the quote on screen **or** in the fresh quote, and has none in the rehearsal (D-77 checked only the fresh one). (2) After a press that stops as "price moved" or fails, the quote is read again at once and Swap waits for it. (3) A transaction that failed on chain keeps its hash: the line under the button links it on Uniscan. (4) A failure also takes the line where the next step is a rehearsal (no ETH, claimed today, faucet empty, holds less), as D-91 and D-98 already said elsewhere.
+
+## D-101 P3-02: two sentences that could be untrue (Dec 23, 2026)
+
+Adityaraj's change to the approved look, made in the build and in `docs/design/p3-02-swap.html`. A stopped press says "The price moved past your limit. Nothing was sent." whether or not anything was signed (before: "while you were signing"). A wallet under the gas threshold is told "This wallet doesn’t have enough ETH on Unichain to pay for gas.", whether it holds some or none (before: "has no ETH").
