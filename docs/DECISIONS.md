@@ -837,3 +837,7 @@ The approved reference's "Too much" state draws both streams with a figure on ea
 - **A rehearsal reads its own quote and runs on that endpoint and block** (D-87), so its block can be later than the one on screen. The screen is read again afterwards.
 - **A result belongs to the amount it was run for.** A new amount or a reversal drops it, and drops an answer still on its way.
 - **A rehearsal that does not produce a result** leaves the slip on the quote and says so under the button, ending "Nothing was sent", with the block when there is one. With no endpoint answering there is no block to give.
+
+## D-92 P3-02: the rehearsal's answer under the button in one column (Dec 23, 2026)
+
+Adityaraj at C2: in one column the breakdown is below the fold, so the answer was out of view. At 1140 px and narrower, one line stands between the main button and "Connect a wallet": "You’d get 975 mMUMB. Nothing was sent.", or what you'd pay for exact output, with a link to the breakdown. The page never scrolls itself. It is not in the approved reference, which is left as it is. Tested inside the first screen at 390x844 (`test_P302_phoneResult`).

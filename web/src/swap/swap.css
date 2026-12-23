@@ -111,3 +111,6 @@ dl.slip dd { padding-left: 12px }
 .debug dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
 /* A two-line gain line put the button 4 px under a 730 px screen, in the reference too (D-89). */
 @media (max-height: 740px) { .act { margin-top: 8px } }
+/* A rehearsal's answer under the button, where one column puts the breakdown below the fold (D-92). */
+.brief { display: none; flex: 1 1 100%; margin: 0; max-width: none; font-weight: 650; line-height: 1.4 }
+@media (max-width: 1140px) { .brief { display: block } }

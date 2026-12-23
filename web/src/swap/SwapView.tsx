@@ -84,6 +84,7 @@ export default function SwapView({ m, still, paused, on, onStats }: {
               aria-disabled={m.step.waiting || undefined} onClick={m.step.waiting ? undefined : on.onStep}>
               {m.step.button}
             </button>
+            {m.brief && <p className="brief">{m.brief} <a href="#slip">See the breakdown</a></p>}
             {m.step.alt && (
               <button type="button" className="alt" onClick={on.onAlt}>
                 {m.step.alt === 'connect' ? 'Connect a wallet' : 'Rehearse'}
@@ -99,7 +100,7 @@ export default function SwapView({ m, still, paused, on, onStats }: {
           <p className={m.step.bad ? 'say bad' : 'say'} role="status">{stepLine(m.step.line)}</p>
         </form>
         <aside>
-          <section aria-live="polite">
+          <section id="slip" aria-live="polite">
             <h2>{m.slip.head}</h2>
             <dl className="slip">
               {m.slip.rows.map((r) => {

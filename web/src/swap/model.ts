@@ -50,6 +50,8 @@ export interface Model {
   held: string | null
   reach: { share: number; flow: number; makerOut: boolean; maker: string | null; pool: string | null; busy: boolean }
   gain: Line
+  /** A rehearsal's answer in one line, for under the button where the breakdown is out of view (D-92). */
+  brief: string | null
   /** `waiting`: the quote for what is typed is not here yet, so Rehearse and Swap can't be pressed. */
   step: NextStep & { waiting: boolean }
   slip: { head: string; rows: Row[]; stamp: string; link?: string }
@@ -203,6 +205,11 @@ export function model(input: ModelInput): Model {
     if (usable.baseFee > 0n) rows.push({ label: 'Gas', value: gasRow(usable.baseFee, usable.tip) })
   }
 
+  const brief = !outcome || outcome.sent ? null
+    : outcome.mode === 'in'
+      ? `You’d get ${amountOf(outcome.got, TOKENS[outcome.zeroForOne ? 1 : 0], cut)}. Nothing was sent.`
+      : `You’d pay ${amountOf(outcome.paid, TOKENS[outcome.zeroForOne ? 0 : 1], cutUp)}. Nothing was sent.`
+
   const holding = wallet && account && wallet.chainId === 130 ? account.tokens[zeroForOne ? 0 : 1] : null
   const faucet = account?.faucet
   const note = faucet && faucet.stocked
@@ -223,6 +230,7 @@ export function model(input: ModelInput): Model {
       busy: pending !== null,
     },
     gain,
+    brief,
     step: { ...next, waiting, disabled: next.disabled || waiting || (next.step === 'rehearse' && !fillable) },
     slip: { head, rows, stamp, link },
     ruler: {
@@ -232,6 +240,9 @@ export function model(input: ModelInput): Model {
     note,
   }
 }
+
+const amountOf = (value: bigint, token: (typeof TOKENS)[number], write: typeof cut) =>
+  `${write(value, token.decimals, PLACES)} ${token.symbol}`
 
 /** A value as far as the slip shows it, so that the parts shown add up to the total shown. */
 function cutTo(value: bigint, decimals: number): bigint {

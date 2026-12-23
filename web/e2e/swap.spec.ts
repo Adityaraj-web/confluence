@@ -137,6 +137,41 @@ test('test_P302_rehearsal: with no wallet, what you would get, at which block, a
   expect(chain.log.filter((r) => /send|sign|Accounts/.test(r.method))).toEqual([])
 })
 
+test('test_P302_phoneResult: on a phone the result is under the button, in the first screen', async ({ page }) => {
+  await open(page, { size: PHONE })
+  const brief = page.locator('.brief')
+  await expect(brief).toHaveCount(0)
+  await page.locator('.go').click()
+  await expect(brief).toHaveText('You’d get 975.0000 mMUMB. Nothing was sent. See the breakdown')
+  // The page did not scroll itself, and the line is in what the phone shows.
+  expect(await page.evaluate(() => scrollY)).toBe(0)
+  const at = (await brief.boundingBox())!
+  expect(at.y + at.height).toBeLessThanOrEqual(PHONE.height)
+  // Under the main button, above "Connect a wallet".
+  const go = (await page.locator('.go').boundingBox())!
+  const alt = (await page.locator('.act .alt').boundingBox())!
+  expect(at.y).toBeGreaterThanOrEqual(go.y + go.height)
+  expect(alt.y).toBeGreaterThanOrEqual(at.y + at.height)
+  await brief.getByRole('link', { name: 'See the breakdown' }).click()
+  await expect(page.locator('#slip h2')).toBeInViewport()
+  // Another amount: the line goes with the result.
+  await page.locator('#a').fill('2000')
+  await expect(brief).toHaveCount(0)
+  await expect(page.locator('.go')).not.toHaveAttribute('aria-disabled', 'true')
+  await page.locator('#b').fill('975')
+  await expect(page.locator('#a')).toHaveValue('1,000.0000')
+  await expect(page.locator('.go')).not.toHaveAttribute('aria-disabled', 'true')
+  await page.locator('.go').click()
+  await expect(brief).toContainText('You’d pay 1,000.0000 mUSDC. Nothing was sent.')
+})
+
+test('test_P302_phoneResult: not in two columns, where the breakdown is beside the form', async ({ page }) => {
+  await open(page)
+  await page.locator('.go').click()
+  await expect(page.locator('#slip h2')).toHaveText('Rehearsed')
+  await expect(page.locator('.brief')).toBeHidden()
+})
+
 test('test_P302_rehearsal: exact output, and the other direction', async ({ page }) => {
   await open(page)
   await page.locator('#b').fill('975')
