@@ -337,6 +337,32 @@
         "blockscout": "https://unichain.blockscout.com/tx/0xf2f1518a7eaccd6b2011e94ab949aa79b46781b4bb115ca3a0fe54353442c818"
       }
     },
-    "checkBlock": 67143046
+    "checkBlock": 67143046,
+    "faucet": {
+      "address": "0x7866cc42c076D44be8e25c505e2d0F275e14bbA4",
+      "tx": "0x08585ff53920cdaf757e7ff495033a392ddfb6bd3d57bcef2e94398571add548",
+      "block": 67309184,
+      "nonce": 22,
+      "runCommit": "eacf5a5",
+      "constructorArgs": "0x0000000000000000000000001f984000000000000000000000000000000000045221a5866b6b4df5540522daf5b04607b3e5cc31808b8310e57757ad5823c263000000000000000000000000b9ed1d6a8ce11823c212e1eed8cc09a00e766a68000000000000000000000000cf9df1427dff7e574e1454a4d2f0260030ee81f4000000000000000000000000000000000000000000000000000000003b9aca0000000000000000000000000000000000000000000000003635c9adc5dea0000000000000000000000000000000000000000f4240000000000000000000000000",
+      "amounts": {
+        "mUSDC": 1000000000,
+        "mMUMB": 1000000000000000000000
+      },
+      "mints": [
+        {
+          "tx": "0xa706d4f49ba8e930875bb4aabc301492d5b817b2828a9b5d92e3ddaf0360ec5b",
+          "block": 67309186,
+          "nonce": 23
+        },
+        {
+          "tx": "0xd487f618067fc996141f1e1aaf9f0934cc33b3f05e82cee379b2b7dc34dae486",
+          "block": 67309188,
+          "nonce": 24
+        }
+      ],
+      "blockscout": "https://unichain.blockscout.com/address/0x7866cc42c076D44be8e25c505e2d0F275e14bbA4?tab=contract",
+      "uniscan": "https://uniscan.xyz/address/0x7866cc42c076D44be8e25c505e2d0F275e14bbA4#code"
+    }
   }
 }
