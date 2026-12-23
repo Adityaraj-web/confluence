@@ -490,3 +490,12 @@ Entry format:
 ## 2026-12-23 · P3-01 · Adityaraj · Merged
 - **Merged** to `main` by Adityaraj (PR #16, `f04ac16`). The entry above was written before the merge.
 - **Lighthouse on the live site** (Adityaraj; the scores are in the order the spec commit gives them): mobile 90/100/100, desktop 98/100/100.
+
+## 2026-12-23 · P3-02 · Adityaraj · C1 built, waiting for review
+- **Changed:** `web/` only, plus DECISIONS D-71 to D-90. New page `/swap` (`web/swap/index.html`, `web/src/swap/`, `web/src/chain/swapReader.ts`, `web/vercel.json`); the water's WebGL setup moved to `river/gl.ts`; the home page has its two links.
+- **Verified:** unit 127/127; typecheck, lint, build clean (home 144,236 B of 146,000, swap 147,207 B of 185,000, fonts 81,140 B of 90,000); e2e 76/76; home river parity 0 differing pixels; `git diff main` empty for `contracts/src`, `script`, `test` and `scripts`. Mutations: streams swapped (the three reach tests failed), pay cut instead of rounded up (two unit tests failed).
+- **Not wired yet:** "Rehearse this swap" (C2), "Connect a wallet", "Use all" and the path's actions (C3). Wallet states exist as fixtures only (`web/e2e/states.html`).
+- **Beyond the spec or the reference:** D-88 (hero margins at 380 px and narrower), D-89 (short screens), D-90 (no split for a too-big amount). Colours and fonts moved to `web/src/tokens.css` so the swap page does not import the home page's rules.
+- **Not checked:** `/swap` opened directly on a Vercel preview and its header; the frame rate on real hardware; where `forge script` writes the faucet's records (auto mode blocks it, so the go gate will check both broadcast folders).
+- **Next:** Adityaraj pushes `p3/02-swap` and looks at C1. Then C2, the rehearsal.
+- **Open, for C3:** the reference shows "It's short of mMUMB…" with no wallet; the build shows it only once an account is read. No faucet is deployed, so it shows nowhere live yet.
