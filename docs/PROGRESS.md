@@ -525,3 +525,9 @@ Entry format:
 - **Done:** D-98 (outcomes and blockers above the button, the line after a swap, repeated wallet events ignored). Unit 197, browser 98.
 - **Open:** the faucet's source is not verified on Blockscout (Cloudflare challenge on its API); upload `contracts/out-faucet/standard-input.json` in a browser. Progress lines (sent, still waiting, wallet not answering) are still below the fold at 1520x730.
 - **Next:** C4, the live claim and swaps (`docs/DEPLOY.md`).
+
+## 2026-12-23 · P3-02 · Adityaraj · C4: the live swaps, and the wrap-up
+- **Done:** Adityaraj claimed, approved and swapped three times on the preview with Rabby. All five transactions (trader nonces 4 to 8) checked against the chain: `docs/evidence/p3-02-live.md`. Each swap's gas limit is G at the block the page read, every leg FILLED, each amount the quoter's at the state the swap saw. `history.json` has 13 events (D-99); home stays 144,614 B.
+- **Hidden-tab river test (P3-01):** it failed once in a full run. Alone it passed 20 of 20. With all 8 cores kept busy it failed 3 of 11, each in the setup: the first mocked quote had not arrived within 5 s, likely because the moving river under software GL holds the page's thread. With that one wait lengthened it passed 12 of 12 under the same load. Not changed.
+- **Open:** the faucet's source on Blockscout (upload `contracts/out-faucet/standard-input.json`); Lighthouse on the preview's `/swap`; its `frame-ancestors` header, not yet seen on Vercel; progress lines below the fold at 1520x730.
+- **Next:** the PR (Adityaraj). Merging makes swapping public. Then P3-03.
