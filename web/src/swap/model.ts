@@ -177,7 +177,10 @@ export function model(input: ModelInput): Model {
     wallet, ask: fillable || !fresh ? ask : null, paid: mode === 'in' && ask ? ask.amount : paidWith,
     account, now, pending, last,
   })
-  const waiting = ask !== null && !fresh && (next.step === 'rehearse' || next.step === 'swap')
+  // Swap takes its limit from the quote on screen, so never from the recorded one.
+  const waiting = ask !== null && (next.step === 'rehearse' || next.step === 'swap')
+    ? !fresh || (next.step === 'swap' && input.recordedAt !== null)
+    : false
 
   const rows: Row[] = []
   let head = 'This swap'
