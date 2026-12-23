@@ -781,3 +781,40 @@ Both are Adityaraj's, at C2.
 
 **What follows.** A machine that is slow for another reason than pixels now keeps animating, where it stepped to 0.75 and stopped before. Refreshes quantise frame times, so a gain too small to reach the next refresh reads as none: a frame of 28 ms at 1.25 and 18 ms at 1 both take two refreshes, and the ratio goes back though 0.75 would have helped. A slow second that ends just after a step-down reads as a gain.
 
+
+## D-71 to D-77 P3-02: the spec's seven decisions (Dec 23, 2026; approved by Adityaraj)
+
+Reasons and measurements are in `docs/specs/P3-02-swap.md`.
+
+- **D-71 Rehearsal is the main path.** The first button needs no wallet: almost no visitor has ETH on Unichain.
+- **D-72 A faucet that gives the token the pool is short of.** Ownerless, one claim per address per day. The limit slows people down; it does not stop many addresses.
+- **D-73 No wallet library.** EIP-6963 and viem. No WalletConnect.
+- **D-74 Two HTML pages, no router.** Wallet code cannot reach the home page's bundle, and each page has its own size limit.
+- **D-75 Permit2 by signature.** One approval per token, then a signed permit inside the swap (command `0x0a` before `0x10`).
+- **D-76 Slippage is fixed at 0.5%** and shown as an amount.
+- **D-77 Every live swap is rehearsed first** with the exact bytes, sender and gas limit. If that fails or the maker drops out, the wallet does not open.
+
+## D-78 to D-86 P3-02: what the plan found wrong in the spec (Dec 23, 2026; all nine accepted by Adityaraj)
+
+Measured on Dec 22, read-only.
+
+- **D-78 The ETH figures follow the live fee.** Unichain's base fee read 500,000 wei from 7 days to 15 minutes before the check, then up to 56.7M. So the "no ETH" threshold is 3,000,000 × (2 × base fee + tip), and the "plenty" figure and the slip's gas row come from it ("0.00001 ETH" in normal conditions). The faucet's go gate keeps its 0.000005 ETH stop: in a spike it says NO GO.
+- **D-79 The rehearsal's gas limit is max(3,000,000, minHookGas + 500,000).** With 2 or 3 maker legs `minHookGas` alone is 2,957,790 or 3,754,847, and the registry is open.
+- **D-80 The rehearsal is compared with the Lens and V4Quoter run inside the same simulation.** `eth_simulateV1` on block N runs as N+1, with a new snapshot if N held a swap. The `eth_call` values at N are printed too.
+- **D-81 `/swap` needs a rewrite.** Vite's dev server and preview answered it with the home page. A small plugin there and a rewrite in `web/vercel.json`.
+- **D-82 Home's 146,000 B limit is tight.** Both pages share a chunk, and a full-featured second page took home from 142,716 to 145,747 B. The swap page imports only viem's codecs and sends new RPC methods through `client.request`; `budget.ts` counts each page.
+- **D-83 "Claimed today" has one button**, "Rehearse this swap". The line gives the time.
+- **D-84 More of P3-01's fixtures change than the hero's geometry:** the header's focus order in `test_P301_keyboard`.
+- **D-85 No deployments file has a faucet before C4.** E2E and the local fork point at a test file through `CONFLUENCE_DEPLOYMENTS`; the build check refuses a faucet address that is not in `deployments/unichain.json`.
+- **D-86 `forge script` is blocked for Claude Code in auto mode.** The go gate does not use it, the deploy script is tested through `forge test`, and the live run is Adityaraj's.
+
+## D-87 P3-02: changes made when the plan was approved (Dec 23, 2026; Adityaraj)
+
+1. The deadline is computed after the signature, from a fresh block timestamp. It is not part of the permit.
+2. The fresh quote, both estimates and the rehearsal use one endpoint and one block. After a claim, approve or swap, the next step waits until the read block is at or past that receipt's. All three endpoints accept `eth_estimateGas` at a block (checked Dec 23).
+3. Claim and approve use the swap's ticket and last-moment `eth_chainId` and `eth_accounts` check, and are simulated before the wallet opens. `TooSoon` and `Empty` have their own sentences. The live approval to Permit2 is for the maximum.
+4. A pending transaction's hash, account and kind are kept in `sessionStorage`, so a reload resumes polling. After 60 s with no answer from the wallet: "Nothing showing? Open your wallet." The form stays locked.
+5. A permit can be submitted first by anyone who sees it. On a permit failure the allowance is read again.
+6. The faucet's tests pin one recorded block where the deployer's nonce is 22.
+7. `pool.ts` advises nothing if the pool's active liquidity is neither the recorded L nor 0.
+8. Nothing Adityaraj is asked to paste may contain the RPC URL, and that is checked.
