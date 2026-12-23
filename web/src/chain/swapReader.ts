@@ -6,9 +6,10 @@ import { lensAbi } from '../abi/lens.ts'
 import { poolManagerAbi } from '../abi/poolManager.ts'
 import { quoterAbi } from '../abi/quoter.ts'
 import { quoterExactOutAbi } from '../abi/quoterOut.ts'
+import { readFaucetNext, type FaucetNext } from './accountReader.ts'
 import { atOneBlock, type Client, type Options } from './client.ts'
-import { LENS, POOL_ID, POOL_KEY, POOL_MANAGER, QUOTER } from './constants.ts'
-import { decodeQuoterRevert, readLadderAt, revertData, toLensQuote, type Ladder, type LensQuote } from './reader.ts'
+import { FAUCET, LENS, POOL_ID, POOL_KEY, POOL_MANAGER, QUOTER } from './constants.ts'
+import { decodeQuoterRevert, readLadderAt, revertData, toLensQuote, type Hex, type Ladder, type LensQuote } from './reader.ts'
 
 export interface Ask { amount: bigint; mode: 'in' | 'out'; zeroForOne: boolean }
 /** The Lens's `minHookGas` is D-55's floor. */
@@ -25,6 +26,8 @@ export interface SwapRead {
   tick: number
   baseFee: bigint
   tip: bigint
+  /** What the faucet gives next; null without one. No wallet is needed to know it. */
+  faucet?: FaucetNext | null
 }
 
 export interface SwapReader {
@@ -82,11 +85,20 @@ export async function readSwapAt(client: Client, blockNumber: bigint, ask: Ask) 
   }
 }
 
-export function createSwapReader(options: Options = {}): SwapReader {
+export function createSwapReader(options: Options & { faucet?: Hex } = {}): SwapReader {
   const read = atOneBlock(options)
+  // Only a faucet the deployments file records; a test names its own.
+  const faucet = 'faucet' in options ? options.faucet : FAUCET
   return {
     async quote(ask) {
-      const { value: { timestamp: _, ...value }, block, url } = await read((client, at) => readSwapAt(client, at, ask))
+      const { value, block, url } = await read(async (client, at) => {
+        const [{ timestamp: _, ...swap }, next] = await Promise.all([
+          readSwapAt(client, at, ask),
+          // The line under the ruler is not worth losing a quote for.
+          faucet ? readFaucetNext(client, at, faucet).catch(() => null) : null,
+        ])
+        return { ...swap, faucet: next }
+      })
       return { block, url, ...value }
     },
     async ladder(zeroForOne) {

@@ -3,7 +3,7 @@ import { describe, it } from 'node:test'
 import { createSwapReader, type Ask } from '../src/chain/swapReader.ts'
 import { createSwapStore } from '../src/swap/quoteStore.ts'
 import { AT_1000, encodeLens, quoterTooBig } from './fixtures/lens.ts'
-import { answer, type Seen, type World } from './fixtures/rpc.ts'
+import { answer, TEST_FAUCET, walletState, type Seen, type World } from './fixtures/rpc.ts'
 
 const HEAD = 67_229_727n
 const ASK_OUT = 991549859869719173233n
@@ -81,5 +81,26 @@ describe('the swap page’s quote store', () => {
     assert.equal(store.get().failed, true)
     assert.equal(store.get().answer?.ask.amount, 1_000_000_000n)
     store.stop()
+  })
+})
+
+describe('test_P302_faucetLine: read with the quote, only when a faucet is recorded', () => {
+  const state = walletState()
+  const stocked: World = { ...world, wallet: () => state }
+
+  it('no faucet in the deployments file: not asked for', async () => {
+    const log: Seen[] = []
+    const q = await createSwapReader({ urls: ['http://node'], fetchFn: node(log, stocked), faucet: undefined }).quote(
+      { amount: 1_000_000_000n, mode: 'in', zeroForOne: true })
+    assert.equal(q.faucet, null)
+    assert.ok(!log.some((s) => s.to === TEST_FAUCET))
+  })
+
+  it('a faucet: next() and whether it holds a claim, at the quote’s block', async () => {
+    const log: Seen[] = []
+    const q = await createSwapReader({ urls: ['http://node'], fetchFn: node(log, stocked), faucet: TEST_FAUCET }).quote(
+      { amount: 1_000_000_000n, mode: 'in', zeroForOne: true })
+    assert.deepEqual(q.faucet, { token: 1, amount: 1000n * 10n ** 18n, stocked: true })
+    assert.equal(log.find((s) => s.to === TEST_FAUCET)!.block, q.block)
   })
 })

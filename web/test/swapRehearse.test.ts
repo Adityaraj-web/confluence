@@ -13,7 +13,7 @@ import { model, type ModelInput } from '../src/swap/model.ts'
 import { createRehearser } from '../src/swap/rehearse.ts'
 import { createRehearsals } from '../src/swap/rehearsals.ts'
 import { AT_1000, encodeLens, quoterTooBig } from './fixtures/lens.ts'
-import { answer, type Seen, type SimCall, type World } from './fixtures/rpc.ts'
+import { answer, BLOCK_TIME, walletState, type Seen, type SimCall, type WalletState, type World } from './fixtures/rpc.ts'
 import { quoteShown } from './fixtures/swap.ts'
 import { swapLogs } from './fixtures/swapLogs.ts'
 
@@ -177,3 +177,35 @@ function input(s: { pending: ModelInput['pending']; last: ModelInput['last']; ou
     now: 1_797_900_000n, ...s,
   }
 }
+
+describe('test_P302_rehearsalOwner: a connected wallet', () => {
+  const OWNER: Hex = '0x49Dd0D909d5a4172F501DF9D3338776Dc587E8AC'
+  const holds = (over: Partial<WalletState> = {}) => walletState({
+    balance: [5_000_000_000n, 0n], toPermit2: [1n << 255n, 0n],
+    toRouter: [{ amount: 1n << 159n, expiration: Number(BLOCK_TIME) + 86_400, nonce: 1 }, { amount: 0n, expiration: 0, nonce: 0 }],
+    estimate: () => 1_448_072n, ...over,
+  })
+  const world = (state: WalletState): World =>
+    ({ ...base, wallet: () => state, swap: () => ({ logs: swapLogs({ ...TRADE, trader: OWNER }), gasUsed: 405_254n }) })
+
+  it('with tokens and approvals: its real state, no mint, no approval, D-55’s limit', async () => {
+    const log: Request[] = []
+    const r = await rehearser(world(holds()), log)(ASK, OWNER)
+    assert.equal(r.kind, 'done')
+    const calls = callsOf(log)
+    ;[LENS, QUOTER, UNIVERSAL_ROUTER, POOL_MANAGER].forEach((to, i) => same(calls[i]!.to, to))
+    assert.equal(calls.length, 4)
+    same(calls[2]!.from, OWNER)
+    // max(1,448,072, 2,151,859 + 1,448,072).
+    assert.equal(BigInt(calls[2]!.gas!), 3_599_931n)
+    assert.equal(r.kind === 'done' && r.outcome.got, AT_1000.totalOut)
+  })
+
+  it('without the router’s permission it is the visitor’s run: nothing of the wallet’s is assumed', async () => {
+    const log: Request[] = []
+    const none = { amount: 0n, expiration: 0, nonce: 0 }
+    await rehearser(world(holds({ toRouter: [none, none] })), log)(ASK, OWNER)
+    assert.equal(callsOf(log).length, 7)
+    same(callsOf(log)[5]!.from, VISITOR)
+  })
+})

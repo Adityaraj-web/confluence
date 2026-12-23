@@ -20,11 +20,13 @@ interface Props {
   pool: string | null
   busy: boolean
   still: boolean
+  /** The wallet is open: the direction can't be turned. */
+  locked?: boolean
   onFlip: () => void
   onStats?: (stats: RiverStats) => void
 }
 
-export default function Reach({ share, flow, makerOut, maker, pool, busy, still, onFlip, onStats }: Props) {
+export default function Reach({ share, flow, makerOut, maker, pool, busy, still, locked, onFlip, onStats }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const flip = useRef<HTMLButtonElement>(null)
@@ -183,7 +185,7 @@ export default function Reach({ share, flow, makerOut, maker, pool, busy, still,
       <div id="ts" ref={tagS} {...tag(1, 's')}>
         {pool !== null && <><b>{pool}</b><i>to the pool</i></>}
       </div>
-      <button type="button" id="flip" ref={flip} aria-label="Reverse direction" onClick={onFlip}
+      <button type="button" id="flip" ref={flip} aria-label="Reverse direction" onClick={onFlip} disabled={locked}
         style={shape ? { left: shape.flip.x, top: shape.flip.y } : { left: '50%', top: '50%' }}>
         Reverse
       </button>

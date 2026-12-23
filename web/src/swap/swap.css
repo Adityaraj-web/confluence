@@ -43,6 +43,7 @@ h1{font-size:clamp(38px,min(3.9vw,6.4vh),56px);line-height:1;margin-bottom:clamp
 .tag.j{color:var(--foam)} .tag.s{color:#24150A} .tag.dry{color:var(--ink)}
 #flip{position:absolute;transform:translate(-50%,-50%);background:var(--land);font-size:15px;padding:12px 12px 9px}
 #flip:hover{background:var(--ink)}
+#flip:disabled{background:var(--land);color:var(--ink)}
 #get{padding-top:10px}
 .gain{margin-top:8px;font-size:18px;line-height:1.4;max-width:none;min-height:1.4em}
 .gain b{font-weight:700}

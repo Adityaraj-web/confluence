@@ -35,10 +35,15 @@ const outcome = (sent: boolean): Outcome => ({
 const wallet = { chainId: 130, account: dep.demo.trader }
 const connected = { wallet, account: account() }
 const base: ModelInput = {
-  zeroForOne: true, mode: 'in', text: '1,000', quote: quoteShown(), recordedAt: null, wallet: null, account: null,
+  zeroForOne: true, mode: 'in', text: '1,000', quote: withFaucet(quoteShown()), recordedAt: null, wallet: null, account: null,
   pending: null, last: null, outcome: null, now: NOW,
 }
 const since = NOW
+
+/** As the live quote reads it from a recorded faucet. */
+function withFaucet(shown: ReturnType<typeof quoteShown>) {
+  return { ...shown, answer: { ...shown.answer!, faucet: { token: 1 as const, amount: 1000n * 10n ** 18n, stocked: true } } }
+}
 
 const tooBig = { ...AT_1000, amount: 5_000_000_000n, totalIn: 1_684_281_016n }
 const pastEnd = {
@@ -50,6 +55,8 @@ const INPUTS: Record<StateName, Partial<ModelInput>> = {
   'No wallet': {},
   'Rehearsing': { pending: { kind: 'rehearsal', phase: 'running', since } },
   'Rehearsed': { outcome: outcome(false), last: { kind: 'rehearsed', baseFee: 500_000n, tip: 1_000_000n } },
+  'Choose a wallet': { choices: [{ uuid: '1', name: 'Rabby Wallet', rdns: 'io.rabby' }, { uuid: '2', name: 'MetaMask', rdns: 'io.metamask' }] },
+  'No wallet found': { noWallet: 'No wallet in this browser.' },
   'Wrong network': { wallet: { ...wallet, chainId: 1 }, account: account() },
   'No ETH': { wallet, account: account({ eth: 0n }) },
   'No tokens': { wallet, account: empty() },
@@ -57,7 +64,7 @@ const INPUTS: Record<StateName, Partial<ModelInput>> = {
   'Approve': { wallet, account: account({ tokens: [holding(1_000_000_000n, 0n), holding(0n, 0n)] }) },
   'Ready': connected,
   'In the wallet': { ...connected, pending: { kind: 'swap', phase: 'wallet', since } },
-  'Sent': { ...connected, pending: { kind: 'swap', phase: 'sent', since } },
+  'Sent': { ...connected, pending: { kind: 'swap', phase: 'sent', since }, hash: dep.demo.swaps.exactIn.tx },
   'Swapped': { ...connected, outcome: outcome(true), last: { kind: 'swapped' } },
   'Turned down': { ...connected, last: { kind: 'refused' } },
   'Price moved': { ...connected, last: { kind: 'moved' } },
@@ -77,7 +84,7 @@ export default function Gallery() {
   return (
     <SwapView m={model({ ...base, ...INPUTS[state] })} still={still} paused={paused} on={{
       onPay: nothing, onGet: nothing, onTidy: nothing, onFlip: nothing, onStep: nothing, onAlt: nothing,
-      onConnect: nothing, onUseAll: nothing, onPause: toggle,
+      onConnect: nothing, onChoose: nothing, onUseAll: nothing, onPause: toggle,
     }} />
   )
 }

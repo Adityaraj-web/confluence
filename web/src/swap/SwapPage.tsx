@@ -1,8 +1,9 @@
-// The swap page's state: what was last typed, the live quote, the rehearsal and whether the water is still. The wallet
-// is C3: until then its buttons are drawn and do nothing.
+// The swap page's state: what was last typed, the live quote, the wallet and what it was asked to do, the rehearsal and
+// whether the water is still.
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { trimmed } from '../chain/format.ts'
-import { TOKENS } from '../chain/constants.ts'
+import { atOneBlock } from '../chain/client.ts'
+import { FAUCET, TOKENS } from '../chain/constants.ts'
 import { createSwapReader } from '../chain/swapReader.ts'
 import { recorded } from '../data/recorded.ts'
 import Debug from '../page/Debug.tsx'
@@ -13,6 +14,9 @@ import { parseQuery } from './query.ts'
 import { createSwapStore, type Answer } from './quoteStore.ts'
 import { createRehearser } from './rehearse.ts'
 import { createRehearsals } from './rehearsals.ts'
+import { createFlow } from './flow.ts'
+import { createWallets } from './wallet.ts'
+import { EVERY_MS } from '../page/timing.ts'
 import type { Mode } from './calls.ts'
 import SwapView from './SwapView.tsx'
 
@@ -32,20 +36,80 @@ function recordedAnswer(): Answer | null {
   }
 }
 
+const clock = () => BigInt(Math.floor(Date.now() / 1000))
+
+/** A browser that refuses storage loses only the memory of a reload. */
+function storageOf(kind: 'localStorage' | 'sessionStorage'): Storage | null {
+  try {
+    return window[kind]
+  } catch {
+    return null
+  }
+}
+
+/** The one press flow and the wallets it talks to. */
+function createSession() {
+  const flow = createFlow({
+    read: atOneBlock(), faucet: FAUCET, storage: storageOf('sessionStorage'), clock,
+    sleep: (ms) => new Promise<void>((done) => setTimeout(done, ms)),
+  })
+  const wallets = createWallets({
+    target: window, storage: storageOf('localStorage'),
+    connected: (provider, owner) => void flow.connect(provider, owner),
+    changed: (owner) => flow.walletChanged(owner),
+    disconnected: () => flow.disconnect(),
+  })
+  return { flow, wallets }
+}
+
 export default function SwapPage() {
   const [typed, setTyped] = useState<{ zeroForOne: boolean; mode: Mode; text: string }>(
     { zeroForOne: start.zeroForOne, mode: 'in', text: start.text })
   const [first] = useState(recordedAnswer)
   const [store] = useState(() => createSwapStore(createSwapReader(), {}, first))
   const quote = useSyncExternalStore(store.subscribe, store.get)
-  const [rehearsals] = useState(() => createRehearsals(createRehearser()))
+  const [{ flow, wallets }] = useState(createSession)
+  const sent = useSyncExternalStore(flow.subscribe, flow.get)
+  const wallet = useSyncExternalStore(wallets.subscribe, wallets.get)
+  const [rehearsals] = useState(() => {
+    const run = createRehearser()
+    // A connected wallet is rehearsed as itself.
+    return createRehearsals((ask) => run(ask, flow.get().owner ?? undefined))
+  })
   const rehearsal = useSyncExternalStore(rehearsals.subscribe, rehearsals.get)
   const { still, paused, toggle } = useStill()
   const [stats, setStats] = useState<RiverStats | null>(null)
 
   const { zeroForOne, mode, text } = typed
-  // Only a wallet's state depends on the time; C3 makes it tick.
-  const [now] = useState(() => BigInt(Math.floor(Date.now() / 1000)))
+  // Ticks only while something is waited for.
+  const [now, setNow] = useState(clock)
+  const waitingFor = sent.pending !== null
+  useEffect(() => {
+    if (!waitingFor) return
+    const tick = setInterval(() => setNow(clock()), 1000)
+    return () => clearInterval(tick)
+  }, [waitingFor])
+
+  useEffect(() => wallets.start(), [wallets])
+  // The wallet's balances age as the quote does.
+  useEffect(() => {
+    const again = setInterval(() => (document.hidden ? undefined : void flow.refresh()), EVERY_MS)
+    return () => clearInterval(again)
+  }, [flow])
+
+  // After a claim the form turns to the token received.
+  const [claimSeen, setClaimSeen] = useState<string | null>(null)
+  if (sent.claimed && sent.claimed.hash !== claimSeen) {
+    setClaimSeen(sent.claimed.hash)
+    const token = TOKENS[sent.claimed.token]
+    const has = mode === 'in' ? askOf(zeroForOne, mode, text)?.amount : undefined
+    setTyped({
+      zeroForOne: sent.claimed.token === 0, mode: 'in',
+      // What was typed stays if the claim covers it.
+      text: has !== undefined && sent.claimed.token === (zeroForOne ? 0 : 1) && has <= sent.claimed.amount
+        ? text : trimmed(sent.claimed.amount, token.decimals, 0),
+    })
+  }
 
   useEffect(() => {
     const onVisibility = () => (document.hidden ? undefined : store.refresh())
@@ -61,19 +125,46 @@ export default function SwapPage() {
     const ask = askOf(zeroForOne, mode, text)
     store.ask(ask)
     rehearsals.changed(ask)
-  }, [store, rehearsals, zeroForOne, mode, text])
+    flow.changed(ask)
+  }, [store, rehearsals, flow, zeroForOne, mode, text])
+
+  // What a receipt changed, the quote reads again.
+  const landed = sent.outcome?.hash ?? sent.claimed?.hash
+  useEffect(() => {
+    if (landed) store.refresh()
+  }, [store, landed])
 
   // The first answer about what was asked is live once it did not come from the record.
   const recordedAt = quote.answer === first && first ? recorded.timestamp : null
 
+  // What the wallet was asked for comes before the last rehearsal.
+  const shown = sent.pending || sent.last || sent.outcome ? sent : rehearsal
   const m = model({
-    ...typed, quote, recordedAt, wallet: null, account: null, ...rehearsal, now,
+    ...typed, quote, recordedAt, account: sent.account,
+    wallet: wallet.owner && wallet.chainId !== null ? { chainId: wallet.chainId, account: wallet.owner } : null,
+    pending: shown.pending, last: shown.last, outcome: shown.outcome, now, hash: sent.hash,
+    choices: wallet.choosing ? wallet.found : null,
+    noWallet: wallet.none
+      ? matchMedia('(pointer: coarse)').matches ? 'Open this page in your wallet app.' : 'No wallet in this browser.'
+      : null,
   })
-  // The buttons that call this are only live when the quote on screen is for what is typed.
+  // The buttons that call these are only live when the quote on screen is for what is typed.
   const rehearse = () => {
     const ask = askOf(zeroForOne, mode, text)
+    if (!ask || m.step.waiting) return
+    flow.clear()
     // The rehearsal reads its own block; the screen catches up with it.
-    if (ask && !m.step.waiting) void rehearsals.press(ask).then(store.refresh)
+    void rehearsals.press(ask).then(store.refresh)
+  }
+  const press = () => {
+    const ask = askOf(zeroForOne, mode, text)
+    if (m.step.waiting) return
+    if (m.step.step === 'rehearse') return rehearse()
+    if (m.step.step === 'switch') return void wallets.switchChain()
+    rehearsals.changed(null)
+    if (m.step.step === 'claim') void flow.claim()
+    if (m.step.step === 'approve') void flow.approve(zeroForOne)
+    if (m.step.step === 'swap' && ask && quote.answer?.quoter.ok) void flow.swap(ask, quote.answer.quoter.amount)
   }
   /** The token of the last typed field. */
   const token = TOKENS[(mode === 'in') === zeroForOne ? 0 : 1]
@@ -95,10 +186,15 @@ export default function SwapPage() {
           },
           // The last one typed keeps its value.
           onFlip: () => setTyped({ zeroForOne: !zeroForOne, mode, text }),
-          onStep: m.step.step === 'rehearse' ? rehearse : () => {},
-          onAlt: m.step.alt === 'rehearse' ? rehearse : () => {},
-          onConnect: () => {},
-          onUseAll: () => {},
+          onStep: press,
+          onAlt: m.step.alt === 'rehearse' ? rehearse : () => void wallets.connect(),
+          onConnect: () => (wallet.owner ? wallets.disconnect() : void wallets.connect()),
+          onChoose: (rdns) => void wallets.open(rdns),
+          onUseAll: () => {
+            const holding = sent.account?.tokens[zeroForOne ? 0 : 1]
+            const pay = TOKENS[zeroForOne ? 0 : 1]
+            if (holding) setTyped({ zeroForOne, mode: 'in', text: trimmed(holding.balance, pay.decimals, pay.decimals) })
+          },
           onPause: toggle,
         }}
       />

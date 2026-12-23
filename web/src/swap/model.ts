@@ -12,6 +12,9 @@ import { parts } from './parts.ts'
 import { outcomeSentence, type Swapped } from './receipt.ts'
 import type { SwapShown } from './quoteStore.ts'
 import { nextStep, type Account, type Last, type NextStep, type Pending } from './steps.ts'
+import type { Found } from './wallet.ts'
+
+type WalletInfo = Found['info']
 
 export interface Outcome extends Swapped {
   /** A receipt, or a rehearsal that was sent nowhere. */
@@ -40,6 +43,12 @@ export interface ModelInput {
   last: Last | null
   outcome: Outcome | null
   now: bigint
+  /** The transaction being waited for. */
+  hash?: string | null
+  /** Several wallets, none picked yet. */
+  choices?: WalletInfo[] | null
+  /** A connection was asked for and there is no wallet. */
+  noWallet?: string | null
 }
 
 export interface Row { label: string; value: string; tone?: 'maker' | 'pool' | 'sum' }
@@ -53,7 +62,11 @@ export interface Model {
   /** A rehearsal's answer in one line, for under the button where the breakdown is out of view (D-92). */
   brief: string | null
   /** `waiting`: the quote for what is typed is not here yet, so Rehearse and Swap can't be pressed. */
-  step: NextStep & { waiting: boolean }
+  step: NextStep & { waiting: boolean; link?: string }
+  /** The wallet is open on something: the form can't change under it. */
+  locked: boolean
+  /** Buttons in the main button's place, one for each wallet. */
+  choices: WalletInfo[] | null
   slip: { head: string; rows: Row[]; stamp: string; link?: string }
   ruler: { tick: number | null; rehearsed: number | null }
   note: string | null
@@ -192,7 +205,9 @@ export function model(input: ModelInput): Model {
       { label: 'Gas used', value: outcome.gasUsed.toLocaleString('en-US') },
     )
     const why = outcomeSentence(outcome.legs)
-    stamp = outcome.sent ? why : `Run at block ${outcome.block.toLocaleString('en-US')}. Nothing was sent.${why ? ` ${why}` : ''}`
+    stamp = outcome.sent
+      ? `In block ${outcome.block.toLocaleString('en-US')}.${why ? ` ${why}` : ''}`
+      : `Run at block ${outcome.block.toLocaleString('en-US')}. Nothing was sent.${why ? ` ${why}` : ''}`
     if (outcome.sent && outcome.hash) link = `${UNISCAN}${outcome.hash}`
   } else if (fillable && usable) {
     rows.push(
@@ -211,7 +226,8 @@ export function model(input: ModelInput): Model {
       : `You’d pay ${amountOf(outcome.paid, TOKENS[outcome.zeroForOne ? 0 : 1], cutUp)}. Nothing was sent.`
 
   const holding = wallet && account && wallet.chainId === 130 ? account.tokens[zeroForOne ? 0 : 1] : null
-  const faucet = account?.faucet
+  // Read with the quote, so it shows with no wallet.
+  const faucet = answer?.faucet
   const note = faucet && faucet.stocked
     ? `It’s short of ${TOKENS[faucet.token].symbol}, so that’s what the faucet gives.`
     : null
@@ -231,7 +247,13 @@ export function model(input: ModelInput): Model {
     },
     gain,
     brief,
-    step: { ...next, waiting, disabled: next.disabled || waiting || (next.step === 'rehearse' && !fillable) },
+    step: {
+      ...next, waiting, disabled: next.disabled || waiting || (next.step === 'rehearse' && !fillable),
+      ...(input.noWallet && !wallet ? { line: [input.noWallet], bad: false } : {}),
+      ...(pending?.phase === 'sent' && input.hash ? { link: `${UNISCAN}${input.hash}` } : {}),
+    },
+    locked: pending?.phase === 'wallet',
+    choices: input.choices?.length ? input.choices : null,
     slip: { head, rows, stamp, link },
     ruler: {
       tick: outcome?.sent ? outcome.tickAfter : (answer?.tick ?? null),

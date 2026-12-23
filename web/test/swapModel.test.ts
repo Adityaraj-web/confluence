@@ -98,4 +98,41 @@ describe('test_P302_staleQuote: the answer on screen is for another amount than 
     const m = model(input({ zeroForOne: false }))
     assert.equal(m.step.waiting, true)
   })
+
+  it('test_P302_faucetLine: from next(), with no wallet; nothing without a faucet', () => {
+    const shown = quoteShown()
+    const withFaucet = { ...shown, answer: { ...shown.answer!, faucet: { token: 1 as const, amount: 10n ** 21n, stocked: true } } }
+    assert.equal(model(input({ quote: withFaucet })).note, 'It’s short of mMUMB, so that’s what the faucet gives.')
+    assert.equal(model(input()).note, null)
+    const empty = { ...shown, answer: { ...shown.answer!, faucet: { token: 1 as const, amount: 10n ** 21n, stocked: false } } }
+    assert.equal(model(input({ quote: empty })).note, null)
+  })
+
+  it('a swap’s receipt: the block and the link, and nothing said when the maker filled', () => {
+    const swapped = decodeSwap({ logs: receipts.exactIn.receipt.logs as Log[], trader: dep.demo.trader as Hex, zeroForOne: true })!
+    const hash = dep.demo.swaps.exactIn.tx
+    const m = model(input({ outcome: {
+      ...swapped, sent: true, block: 67_228_041n, hash, gasUsed: 405_254n, difference: 0n, tickAfter: 275995,
+      zeroForOne: true, mode: 'in',
+    }, last: { kind: 'swapped' } }))
+    assert.equal(m.slip.head, 'Swapped')
+    assert.equal(m.slip.stamp, 'In block 67,228,041.')
+    assert.equal(m.slip.link, `https://uniscan.xyz/tx/${hash}`)
+    assert.equal(m.brief, null)
+  })
+
+  it('while the wallet is open the form is locked; once sent there is a link', () => {
+    const asking = model(input({ pending: { kind: 'swap', phase: 'wallet', since: 1_797_900_000n } }))
+    assert.equal(asking.locked, true)
+    const sent = model(input({ pending: { kind: 'swap', phase: 'sent', since: 1_797_900_000n }, hash: '0xabc' }))
+    assert.equal(sent.locked, false)
+    assert.equal(sent.step.link, 'https://uniscan.xyz/tx/0xabc')
+  })
+
+  it('several wallets take the main button’s place; with none, the line says so', () => {
+    const choices = [{ uuid: 'a', name: 'One', rdns: 'io.one' }]
+    assert.deepEqual(model(input({ choices })).choices, choices)
+    assert.equal(model(input()).choices, null)
+    assert.equal(plain(model(input({ noWallet: 'No wallet in this browser.' })).step.line), 'No wallet in this browser.')
+  })
 })

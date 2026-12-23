@@ -14,6 +14,7 @@ export interface Handlers {
   onStep: () => void
   onAlt: () => void
   onConnect: () => void
+  onChoose: (rdns: string) => void
   onUseAll: () => void
   onPause: () => void
 }
@@ -36,6 +37,7 @@ export default function SwapView({ m, still, paused, on, onStats }: {
   on: Handlers
   onStats?: (stats: RiverStats) => void
 }) {
+  const connected = m.walletLabel.startsWith('0x')
   return (
     <>
       <header>
@@ -54,7 +56,10 @@ export default function SwapView({ m, still, paused, on, onStats }: {
           <a href="/swap" className="keep" aria-current="page">Swap</a>
           <a href={REPO}>GitHub</a>
         </nav>
-        <button type="button" id="wallet" className={m.walletLabel.startsWith('0x') ? 'on num' : ''} onClick={on.onConnect}>{m.walletLabel}</button>
+        <button type="button" id="wallet" className={connected ? 'on num' : ''} onClick={on.onConnect}
+          aria-label={connected ? `Disconnect ${m.walletLabel}` : undefined} title={connected ? 'Disconnect' : undefined}>
+          {m.walletLabel}
+        </button>
       </header>
       <main>
         <form onSubmit={(e) => e.preventDefault()}>
@@ -64,31 +69,41 @@ export default function SwapView({ m, still, paused, on, onStats }: {
             <div className="held">
               {m.held && <>{m.held} <button type="button" onClick={on.onUseAll}>Use all</button></>}
             </div>
-            <input id="a" inputMode="decimal" autoComplete="off" value={m.pay.text} aria-invalid={m.pay.invalid}
+            <input id="a" inputMode="decimal" autoComplete="off" value={m.pay.text} aria-invalid={m.pay.invalid} readOnly={m.locked}
               onChange={(e) => on.onPay(e.target.value)} onBlur={on.onTidy} />
             <span className="unit">{m.pay.symbol}</span>
           </div>
           <div className="bank" />
-          <Reach {...m.reach} still={still} onFlip={on.onFlip} onStats={onStats} />
+          <Reach {...m.reach} still={still} locked={m.locked} onFlip={on.onFlip} onStats={onStats} />
           <div className="bank" />
           <div className="side" id="get">
             <label htmlFor="b">You get</label>
             <div className="held" />
-            <input id="b" inputMode="decimal" autoComplete="off" value={m.get.text}
+            <input id="b" inputMode="decimal" autoComplete="off" value={m.get.text} readOnly={m.locked}
               onChange={(e) => on.onGet(e.target.value)} onBlur={on.onTidy} />
             <span className="unit">{m.get.symbol}</span>
           </div>
           <p className="gain" id="gain">{sentence(m.gain)}</p>
           <div className="act" id="act">
-            <button type="button" className="go" disabled={m.step.disabled && !m.step.waiting}
-              aria-disabled={m.step.waiting || undefined} onClick={m.step.waiting ? undefined : on.onStep}>
-              {m.step.button}
-            </button>
-            {m.brief && <p className="brief">{m.brief} <a href="#slip">See the breakdown</a></p>}
-            {m.step.alt && (
-              <button type="button" className="alt" onClick={on.onAlt}>
-                {m.step.alt === 'connect' ? 'Connect a wallet' : 'Rehearse'}
+            {m.choices ? (
+              <div className="wallets" role="group" aria-label="Choose a wallet">
+                {m.choices.map((w) => (
+                  <button type="button" className="go" key={w.rdns} onClick={() => on.onChoose(w.rdns)}>{w.name}</button>
+                ))}
+              </div>
+            ) : (
+              <>
+              <button type="button" className="go" disabled={m.step.disabled && !m.step.waiting}
+                aria-disabled={m.step.waiting || undefined} onClick={m.step.waiting ? undefined : on.onStep}>
+                {m.step.button}
               </button>
+              {m.brief && <p className="brief">{m.brief} <a href="#slip">See the breakdown</a></p>}
+              {m.step.alt && (
+                <button type="button" className="alt" onClick={on.onAlt}>
+                  {m.step.alt === 'connect' ? 'Connect a wallet' : 'Rehearse'}
+                </button>
+              )}
+              </>
             )}
           </div>
           <ol className="path" aria-label="Steps">
@@ -97,7 +112,10 @@ export default function SwapView({ m, still, paused, on, onStats }: {
                 aria-current={i === m.step.on ? 'step' : undefined}>{name}</li>
             ))}
           </ol>
-          <p className={m.step.bad ? 'say bad' : 'say'} role="status">{stepLine(m.step.line)}</p>
+          <p className={m.step.bad ? 'say bad' : 'say'} role="status">
+            {stepLine(m.step.line)}
+            {m.step.link && <> <a href={m.step.link}>See it on Uniscan</a></>}
+          </p>
         </form>
         <aside>
           <section id="slip" aria-live="polite">
