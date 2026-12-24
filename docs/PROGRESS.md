@@ -576,6 +576,9 @@ Entry format:
 - **Tests:** those that counted six swaps count seven; the page states' made-up swaps moved after the record (D-132).
 - **Fixed:** an arrival on the same day as the swap under it moved a scrolled view by 14 px (D-132).
 - **Review (spec-reviewer):** no wrong pool-alone figure, book, total or C4 figure, and no loosened test. Its six states that could mislead are fixed, red first (D-133).
-- **Before the merge, Adityaraj's, on the preview:** Lighthouse on `/activity` and `/maker` (accessibility 100), and that both open without a trailing slash ([VERIFY] 4). An arrival has not been seen on a real phone.
+- **Tests and the record:** running `history` breaks none; exact figures come from a frozen copy of the record at C4 (D-134).
+- **Lighthouse on `/activity` and `/maker`** (Adityaraj, on the preview before the five C4 commits `de6485b` to `870d87c`): accessibility 100 mobile and desktop; performance 95 mobile, 99 desktop. Not taken again since.
+- **Not seen:** an arrival on a real phone.
+- **Before the merge, Adityaraj's, on the preview:** that both pages open without a trailing slash ([VERIFY] 4).
 - **Next:** Adityaraj opens the PR. Then P3-04; `/activity?tx=` is where its X-ray will hang.
 

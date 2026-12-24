@@ -156,3 +156,15 @@ No maker churned.
 The demo pool needs no repair.
 All clear.
 ```
+
+### On the preview
+
+Lighthouse, taken by Adityaraj before the five C4 commits `de6485b` to `870d87c`, and not since:
+
+| | Mobile | Desktop |
+| --- | ---: | ---: |
+| Accessibility | 100 | 100 |
+| Performance | 95 (target 90) | 99 (target 95) |
+
+An arrival has been seen on a real laptop. It has **not** been seen on a real phone.
+

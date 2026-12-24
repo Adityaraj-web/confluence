@@ -1051,7 +1051,7 @@ Adityaraj's swap `0xbd479a51…719ebb1c` (block 67,400,031) is the record's seve
 - **Gas:** 389,781, 0.000000586 ETH. The spec's "about 0.0000002" was wrong; corrected to about 0.0000006.
 - **Tests that counted six swaps** now count seven, with the new figures. Nothing is compared more loosely; two "at least five" counts became "at least six".
 - **The made-up swaps of the page states** are timed from the block and time the record was read at C4, so each stays newer than every recorded one. Before, the recorded seventh swap would have stood under older made-up ones.
-- **Known:** tests of the pages hold the record's own counts, so a later `history` run that adds a swap means updating them.
+- **Superseded by D-134:** as first written, the tests read the committed record, so the next swap in it would have failed them.
 - **A fault the longer record showed:** with the page scrolled, a swap arriving on the same day as the one under it moved the view by 14 px. That row gives up its date, and Chrome's scroll anchoring held to the time written inside it. Anchoring is now on whole rows (`.log li *{overflow-anchor:none}`). The arrival test passed before only because its swap fell on a later day than the record's; it now lands two, the second on the same day as the first.
 
 ## D-133 P3-03: what the last review changed (Dec 24, 2026)
@@ -1066,4 +1066,12 @@ Adityaraj's swap `0xbd479a51…719ebb1c` (block 67,400,031) is the record's seve
 - **"Just now" is for a swap 90 blocks old at most** (about 90 s). One found after a long hidden tab or silence is simply listed. One store test moved its second look from 900 blocks later to 30.
 - **"Unichain didn't answer" names the day** after an answered look too, worked out from the record's block and time: Unichain makes a block a second (the record's blocks all sit the same distance from their timestamps).
 - **Not changed:** `/activity` reads `strategiesOf` and draws nothing from it. The spec asks the page to read it (D-116); only `/maker` shows a maker new since the record.
+
+Accepted by Adityaraj (Dec 24): "Just now" for 90 blocks at most; the day worked out from the record's block and time; `/activity`'s read of `strategiesOf` left as it is.
+
+## D-134 P3-03: running `history` never breaks a test (Dec 24, 2026; Adityaraj)
+
+- **A frozen copy.** `web/test/fixtures/history-c4.json` is the record as it stood at C4: seven swaps, read at block 67,400,788. Every test that asserts a count or a figure reads it, with the same exact assertions: the unit tests, the page states, and the built pages in the browser tests, which are handed the copy in place of the record they ship. The live maker test compares the books at that block.
+- **The committed record** has checks that hold at any length: it parses; its first 13 events and `demo` are unchanged; all that was in it at C4 is still there, in order; and its books add up. One browser test gives the built pages the record unaltered and takes what to expect from it.
+- **What "add up" means offline.** The record holds no reading of the chain, and anyone may push tokens to a maker (finding 7), so an equality at the newest block could fail through no fault. The books are compared with what Aqua held at the two blocks where it was read, and no maker may ever give what it does not have. The whole length is compared with the chain by `history`, which prints it, and by the live test, which explains a difference from the `Pushed` logs.
 
