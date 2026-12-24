@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
 import { createClient, http } from 'viem'
 import { unichain } from 'viem/chains'
-import { disagreement, scan } from '../scripts/scan.ts'
+import { disagreement, scan, scanHead } from '../scripts/scan.ts'
 import { HOOK, POOL_ID, POOL_MANAGER } from '../src/chain/constants.ts'
 import { readRecord, type RecordFile, type SwapRow } from '../src/log/row.ts'
 import { walk } from '../src/log/walk.ts'
@@ -77,5 +77,12 @@ describe('test_P303_loneSwap: a swap of ours that the hook did not report', () =
     assert.equal(disagreement(events, walked), null)
     assert.match(disagreement(events, walked.slice(0, 1))!, /only the scan: block 120/)
     assert.match(disagreement(events.slice(0, 2), walked)!, /only the walk: block 120/)
+  })
+})
+
+describe('test_P303_scanHead', () => {
+  it('history reads to two blocks behind the head, as every read does (D-64)', async () => {
+    const head = await scanHead(clientOf(new Node(CHAIN, 1_000)))
+    assert.deepEqual([head.number, head.timestamp], [998n, 1_790_000_998n])
   })
 })

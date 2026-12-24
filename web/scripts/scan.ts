@@ -1,8 +1,8 @@
 // The log scan the record is written from, and that the walk is checked against (D-99). `history` uses it, and
 // `watch`. Read-only.
 import { numberToHex, type PublicClient } from 'viem'
-import { getBlock, getTransactionReceipt } from 'viem/actions'
-import { HOOK, POOL_ID, POOL_MANAGER } from '../src/chain/constants.ts'
+import { getBlock, getBlockNumber, getTransactionReceipt } from 'viem/actions'
+import { HEAD_LAG, HOOK, POOL_ID, POOL_MANAGER } from '../src/chain/constants.ts'
 import type { Hex } from '../src/chain/reader.ts'
 import { eventsOf, type RawLog, type RecordFile, type SwapRow } from '../src/log/row.ts'
 
@@ -12,8 +12,9 @@ export type ScanClient = Pick<PublicClient, 'request'> & Parameters<typeof getBl
 /** The endpoint serves 1,000 blocks of logs a request and limits the rate: four ranges at a time with a pause. */
 const SPAN = 1_000n
 
-/** The block the scan reads to. */
-export const scanHead = (client: ScanClient) => getBlock(client)
+/** The block the scan reads to: two behind the endpoint's head, as every read is (D-64). */
+export const scanHead = async (client: ScanClient) =>
+  getBlock(client, { blockNumber: (await getBlockNumber(client, { cacheTime: 0 })) - HEAD_LAG })
 
 /** Every log the hook and the PoolManager hold for this pool: the other pools on the hook are not asked for. */
 async function listed(client: ScanClient, from: bigint, to: bigint, pause: number) {
