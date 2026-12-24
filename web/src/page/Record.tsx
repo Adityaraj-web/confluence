@@ -33,6 +33,7 @@ export default function Record() {
         <p className="links">
           <a href={scan(exactIn.tx)}>See it on Uniscan</a>
           <a href={scan(exactOut.tx)}>See the exact-output swap</a>
+          <a href="/activity">Every swap since</a>
         </p>
       </div>
     </section>

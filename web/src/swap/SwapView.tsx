@@ -54,6 +54,8 @@ export default function SwapView({ m, still, paused, on, onStats }: {
         <nav aria-label="Site">
           <a href="/">Home</a>
           <a href="/swap" className="keep" aria-current="page">Swap</a>
+          <a href="/activity" className="keep">Activity</a>
+          <a href="/maker" className="keep">Maker</a>
           <a href={REPO}>GitHub</a>
         </nav>
         <button type="button" id="wallet" className={connected ? 'on num' : ''} onClick={on.onConnect}
@@ -143,6 +145,7 @@ export default function SwapView({ m, still, paused, on, onStats }: {
             <p className="stamp">
               {m.slip.stamp}
               {m.slip.link && <> <a href={m.slip.link}>See it on Uniscan</a></>}
+              {m.slip.activity && <> <a href={m.slip.activity}>See it in Activity</a></>}
             </p>
           </section>
           <section>

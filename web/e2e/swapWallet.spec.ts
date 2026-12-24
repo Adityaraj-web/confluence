@@ -62,7 +62,8 @@ test('test_P302_path: connect, switch, claim, approve, sign, swap, with the butt
   await expect(go(page)).toHaveText('Rehearse this swap')
   await expect(alert(page)).toContainText('You’ve had today’s test tokens.')
   await expect(slip.locator('dt').first()).toHaveText('You got')
-  await expect(slip.locator('a')).toHaveAttribute('href', `https://uniscan.xyz/tx/${wallet.sent[2]!.hash}`)
+  await expect(slip.getByRole('link', { name: 'See it on Uniscan' })).toHaveAttribute('href', `https://uniscan.xyz/tx/${wallet.sent[2]!.hash}`)
+  await expect(slip.getByRole('link', { name: 'See it in Activity' })).toHaveAttribute('href', `/activity?tx=${wallet.sent[2]!.hash}`)
   // In two columns the slip is beside the form, so the line under the button stays hidden (D-92).
   await expect(page.locator('.brief')).toBeHidden()
 

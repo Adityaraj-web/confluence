@@ -13,6 +13,7 @@ export default function Header() {
       </a>
       <nav aria-label="Page">
         <a className="keep" href="/swap">Swap</a>
+        <a className="keep" href="/activity">Activity</a>
         <a href="#record">The record</a>
         <a href="#inside">Inside a swap</a>
         <a href="#guard">The guard</a>

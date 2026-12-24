@@ -336,7 +336,7 @@ test('test_P302_keyboard: everything is reached in order, with a visible ring', 
     seen.push(focus.name)
   }
   expect(seen).toEqual([
-    'Confluence, home', 'Home', 'Swap', 'GitHub', 'wallet', 'a', 'flip', 'b', 'Rehearse this swap', 'Connect a wallet',
+    'Confluence, home', 'Home', 'Swap', 'Activity', 'Maker', 'GitHub', 'wallet', 'a', 'flip', 'b', 'Rehearse this swap', 'Connect a wallet',
     'Known risks', 'Contracts', 'pause',
   ])
   await page.locator('#a').focus()

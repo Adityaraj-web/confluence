@@ -61,6 +61,7 @@ describe('what the swap page shows', () => {
     assert.deepEqual(m.slip.rows.map((r) => r.value),
       ['991.5498 mMUMB', '546.6538', '444.8960', '0', '407,501'])
     assert.equal(m.slip.link, undefined)
+    assert.equal(m.slip.activity, undefined, 'nothing was sent, so there is nothing to see in Activity')
     assert.deepEqual([m.ruler.tick, m.ruler.rehearsed], [276104, 275995])
     const sent = model(input({ outcome: { ...outcome, sent: true, hash: '0xabc', difference: -5n * 10n ** 17n } }))
     assert.equal(sent.slip.head, 'Swapped')
@@ -118,6 +119,7 @@ describe('test_P302_staleQuote: the answer on screen is for another amount than 
     assert.equal(m.slip.head, 'Swapped')
     assert.equal(m.slip.stamp, 'In block 67,228,041.')
     assert.equal(m.slip.link, `https://uniscan.xyz/tx/${hash}`)
+    assert.equal(m.slip.activity, `/activity?tx=${hash}`)
     // Under the button too, for one column.
     assert.deepEqual(m.brief, { text: 'You got 991.5498 mMUMB.', link: `https://uniscan.xyz/tx/${hash}` })
   })
