@@ -85,7 +85,11 @@ write('quoter', 'contracts/out/IV4Quoter.sol and v4-periphery sources', {
 write('poolManager', 'contracts/out/IPoolManager.sol', {
   poolManagerAbi: pick('IPoolManager', 'function', ['extsload'], ['bytes32']),
 })
-write('aqua', 'contracts/out/IAqua.sol', { aquaAbi: pick('IAqua', 'function', ['rawBalances']) })
+write('aqua', 'contracts/out/IAqua.sol', {
+  aquaAbi: pick('IAqua', 'function', ['rawBalances']),
+  // Its own export: only the live check of the books reads it.
+  aquaPushedAbi: pick('IAqua', 'event', ['Pushed']),
+})
 write('erc20', 'contracts/out/IERC20.sol', { erc20Abi: pick('IERC20', 'function', ['balanceOf', 'allowance']) })
 write('bandGuard', 'contracts/out/BandGuardV2.sol', {
   bandGuardAbi: pick('BandGuardV2', 'function', ['extruction', 'build']),
