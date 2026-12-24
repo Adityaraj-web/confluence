@@ -63,6 +63,8 @@ function write(file: string, from: string, exports: Record<string, Fragment[]>) 
 mkdirSync(outDir, { recursive: true })
 write('lens', 'contracts/out/ConfluenceLens.sol', {
   lensAbi: pick('ConfluenceLens', 'function', ['quote', 'makerLimits']),
+  // Its own export: /maker asks only for this, and need not carry the quote's shape.
+  lensLimitsAbi: pick('ConfluenceLens', 'function', ['makerLimits']),
 })
 write('hook', 'contracts/out/ConfluenceHook.sol', {
   hookReadAbi: pick('ConfluenceHook', 'function', ['strategiesOf', 'anchorOfX']),

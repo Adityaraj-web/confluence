@@ -1,5 +1,5 @@
-// /maker: the maker's rules, what it can fill now, its fills, its two prices and its books. It draws the store's state
-// and one read of the maker; until the read comes, what only the chain can say is not shown.
+// /maker: the maker's rules, what it can fill now, its fills, its two prices and its books. It draws the store's state,
+// which holds the last read of the maker; until one comes, what only the chain can say is not shown.
 import { useState, useSyncExternalStore } from 'react'
 import Frame, { Paths } from '../activity/Frame.tsx'
 import { shortAddress } from '../activity/address.ts'
@@ -8,7 +8,7 @@ import { TOKENS } from '../chain/constants.ts'
 import type { Recorded } from '../log/row.ts'
 import Ruler from '../swap/Ruler.tsx'
 import { limits, reach, REACH, type Fill } from './channel.ts'
-import { makerView, PLACES, readMaker, type MakerRead } from './model.ts'
+import { makerView, PLACES, readMaker } from './model.ts'
 
 const PHONE = '(max-width: 700px)'
 const usePhone = () => useSyncExternalStore(
@@ -47,15 +47,11 @@ function Channel({ fills, band }: { fills: readonly Fill[]; band: number }) {
   )
 }
 
-export default function MakerPage({ source, record, read, search }: {
-  source: Source
-  record: Recorded
-  read: MakerRead | null
-  search: string
-}) {
+export default function MakerPage({ source, record, search }: { source: Source; record: Recorded; search: string }) {
   const state = useSyncExternalStore(source.subscribe, source.get)
   const [choice, setChoice] = useState(() => readMaker(search))
-  const v = makerView(state, record, read, choice)
+  const v = makerView(state, record, state.maker, choice)
+  const silent = v.silence && <p className="live bad" role="status">{v.silence}</p>
   const none = v.address === null
   const sameWhy = v.take?.out && v.take.sides[0]!.why === v.take.sides[1]!.why ? v.take.sides[0]!.why : null
 
@@ -83,6 +79,7 @@ export default function MakerPage({ source, record, read, search }: {
                 ))}
               </div>
             )}
+            {v.line && <p className="live bad" role="status">{v.line}</p>}
           </div>
           {/* With no maker the block stays, empty, and holds its place. */}
           <dl className="sums num">
@@ -104,12 +101,13 @@ export default function MakerPage({ source, record, read, search }: {
                 <h2>No maker right now</h2>
                 <p className="why">The pool fills every swap by itself.</p>
                 <div className="take none"><div><Water fraction={0.94} dry /></div></div>
+                {silent}
               </section>
             ) : (
               <>
                 <section>
                   <h2>{v.take?.out ? 'It can’t fill right now' : 'The most it can take in one swap'}</h2>
-                  {v.take ? (
+                  {v.take && (
                     <>
                       <div className="take num">
                         {v.take.sides.map((side, i) => (
@@ -121,9 +119,10 @@ export default function MakerPage({ source, record, read, search }: {
                         ))}
                       </div>
                       {sameWhy && <p className="why">{sameWhy}</p>}
-                      {!v.take.out && <p className="stamp"><a href={`/swap?pay=${TOKENS[0].symbol}&amount=1000`}><b>Try a swap of 1,000</b></a></p>}
+                      {v.take.pay && <p className="stamp"><a href={`/swap?pay=${v.take.pay}&amount=1000`}><b>Try a swap of 1,000</b></a></p>}
                     </>
-                  ) : <p className="stamp">Reading the maker…</p>}
+                  )}
+                  {silent || (!v.take && <p className="stamp">Reading the maker…</p>)}
                 </section>
                 <section>
                   <h2>Every fill, inside its limit</h2>

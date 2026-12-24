@@ -3,25 +3,28 @@ import {
   decodeFunctionData, encodeAbiParameters, encodeEventTopics, encodeFunctionResult, numberToHex, parseAbiParameters,
   toFunctionSelector,
 } from 'viem'
+import { aquaAbi } from '../../src/abi/aqua.ts'
 import { hookEventsAbi, hookReadAbi } from '../../src/abi/hook.ts'
+import { lensAbi } from '../../src/abi/lens.ts'
 import { extsloadManyAbi, poolSwapAbi } from '../../src/abi/poolLog.ts'
-import { HOOK, POOL_ID, POOL_MANAGER, POSITION, STRATEGY, UNIVERSAL_ROUTER } from '../../src/chain/constants.ts'
+import { HOOK, POOL_ID, POOL_MANAGER, POSITION, STRATEGY, TOKENS, UNIVERSAL_ROUTER } from '../../src/chain/constants.ts'
 import type { Hex } from '../../src/chain/reader.ts'
 
 export const URLS = ['http://a.test', 'http://b.test', 'http://c.test']
 
 /** One swap block. `swaps` is how many swaps it holds; `lone` which of them the hook did not report. */
-export interface Block { block: number; swaps?: number; snapTick?: number; leg?: boolean; lone?: number[] }
+export interface Block { block: number; swaps?: number; snapTick?: number; leg?: boolean; lone?: number[]; time?: number }
 
 export const OTHER_POOL = `0x${'77'.repeat(32)}` as Hex
 
 const timeOf = (block: number) => 1_790_000_000 + block
+const stampOf = (b: Block) => b.time ?? timeOf(b.block)
 const tickIn = (b: Block) => b.snapTick ?? 276_200
 const emaIn = (b: Block) => BigInt(tickIn(b)) << 16n
 
 export function wordOf(b: Block | undefined): Hex {
   if (!b) return numberToHex(0n, { size: 32 })
-  const v = BigInt(timeOf(b.block)) | (BigInt(b.block) << 40n) | (BigInt(tickIn(b)) << 104n) | (emaIn(b) << 128n)
+  const v = BigInt(stampOf(b)) | (BigInt(b.block) << 40n) | (BigInt(tickIn(b)) << 104n) | (emaIn(b) << 128n)
   return numberToHex(v, { size: 32 })
 }
 
@@ -40,7 +43,7 @@ const logger = (block: number, first: number) => {
 export function logsOf(b: Block, pool: Hex = POOL_ID, first = 0) {
   const log = logger(b.block, first)
   const logs = [log(HOOK, encodeEventTopics({ abi: hookEventsAbi, eventName: 'AnchorUpdated', args: { poolId: pool } }),
-    encodeAbiParameters(parseAbiParameters('int24, int56, uint40'), [tickIn(b), emaIn(b), timeOf(b.block)]), txOf(b.block))]
+    encodeAbiParameters(parseAbiParameters('int24, int56, uint40'), [tickIn(b), emaIn(b), stampOf(b)]), txOf(b.block))]
   for (let i = 0; i < (b.swaps ?? 1); i++) {
     const lone = b.lone?.includes(i)
     const legs = b.leg === false || lone ? [] : [{ strategyHash: STRATEGY, amountIn: 550_000_000n, amountOut: 546_000_000_000_000_000_000n, status: 0 }]
@@ -85,6 +88,8 @@ function matches(log: Log, { address, topics = [] }: Filter) {
 export class Node {
   blocks: Block[]
   head: number
+  /** What the slot held before the first of these blocks: the record's last word, for a chain that goes on from it. */
+  base: Hex = wordOf(undefined)
   down = new Set<string>()
   /** Endpoints that answer no log for these blocks. */
   missing = new Map<string, Set<number>>()
@@ -100,6 +105,12 @@ export class Node {
   /** Logs on the chain that are not this pool's swaps. */
   extra: Log[] = []
   registered: { maker: Hex; strategyHash: Hex; params: { feeE9: number; bandBps: number; driftTicks: number; exclusive: boolean; salt: bigint } }[] = []
+  /** What the maker's read finds: the most each way takes in and why not, its two Aqua balances, slot0's price. */
+  takes: { in: [bigint, bigint]; status: [number, number] } = { in: [2_067_928_057n, 1_985_548_014_975_465_827_004n], status: [0, 0] }
+  balances: [bigint, bigint] = [100_549_531_869n, 99_458_735_005_502_398_294_675n]
+  price = 78796722992729812567148784896901478n
+  /** Every `eth_call` of the maker's read is refused. */
+  makerFails = false
   log: { url: string; method: string; block?: number; params?: unknown[] }[] = []
 
   constructor(blocks: Block[], head = Math.max(0, ...blocks.map((b) => b.block)) + 10) {
@@ -126,7 +137,8 @@ export class Node {
     if (method === 'eth_blockNumber') return numberToHex(this.head - (this.behind.get(url) ?? 0))
     if (method === 'eth_getStorageAt') {
       const at = Number(params[2] as Hex)
-      return this.stuck.get(url) ?? wordOf(this.latest(at))
+      const latest = this.latest(at)
+      return this.stuck.get(url) ?? (latest ? wordOf(latest) : this.base)
     }
     if (method === 'eth_getLogs') {
       const filter = params[0] as Filter
@@ -145,10 +157,27 @@ export class Node {
     if (method === 'eth_call') {
       const { data } = params[0] as { data: Hex }
       if (data.startsWith(toFunctionSelector('extsload(bytes32[])'))) {
-        if (this.ticksFail) throw new Error('no state')
         const { args } = decodeFunctionData({ abi: extsloadManyAbi, data })
-        const words = (args[0] as Hex[]).map((_, i) => numberToHex(this.ticks[i] ?? 0n, { size: 32 }))
+        const slots = args[0] as Hex[]
+        // One slot is slot0, for the maker's read; two are the bitmap words.
+        if (slots.length === 1) {
+          if (this.makerFails) throw new Error('no state')
+          return encodeFunctionResult({ abi: extsloadManyAbi, functionName: 'extsload', result: [numberToHex(this.price, { size: 32 })] })
+        }
+        if (this.ticksFail) throw new Error('no state')
+        const words = slots.map((_, i) => numberToHex(this.ticks[i] ?? 0n, { size: 32 }))
         return encodeFunctionResult({ abi: extsloadManyAbi, functionName: 'extsload', result: words })
+      }
+      if (data.startsWith(toFunctionSelector('rawBalances(address,address,bytes32,address)'))) {
+        const { args } = decodeFunctionData({ abi: aquaAbi, data })
+        const token = args[3].toLowerCase() === TOKENS[0].address.toLowerCase() ? 0 : 1
+        return encodeFunctionResult({ abi: aquaAbi, functionName: 'rawBalances', result: [this.balances[token], 2] })
+      }
+      if (data.startsWith(toFunctionSelector('makerLimits((address,address,uint24,int24,address))'))) {
+        if (this.makerFails) throw new Error('no state')
+        const side = (i: 0 | 1) => ({ statusIn: this.takes.status[i], minIn: 0n, maxIn: this.takes.in[i], statusOut: 0, minOut: 0n, maxOut: 0n })
+        return encodeFunctionResult({ abi: lensAbi, functionName: 'makerLimits', result: this.registered.map((s) =>
+          ({ maker: s.maker, strategyHash: s.strategyHash, zeroForOne: side(0), oneForZero: side(1) })) })
       }
       return encodeFunctionResult({ abi: hookReadAbi, functionName: 'strategiesOf', result: this.registered })
     }

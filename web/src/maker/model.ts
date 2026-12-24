@@ -4,15 +4,17 @@ import { day } from '../chain/day.ts'
 import { cut, trimmed } from '../chain/format.ts'
 import { awayBps, bandAt, execPrice, netOfFee } from '../chain/guard.ts'
 import type { Hex } from '../chain/reader.ts'
-import { filledLegs, type Recorded, type SwapRow } from '../log/row.ts'
+import { filledLegs, type Recorded, type Slot, type SwapRow } from '../log/row.ts'
 import type { State } from '../log/store.ts'
 import { books, difference, feesEarned, type Pair } from '../log/sums.ts'
-import { driftPercent } from '../log/words.ts'
+import { driftPercent, liveLine } from '../log/words.ts'
 import type { Fill } from './channel.ts'
 
 /** One block, one endpoint. */
 export interface MakerRead {
   block: bigint
+  /** `strategiesOf`. */
+  registry: readonly Slot[]
   /** `ConfluenceLens.makerLimits`: the most each side takes in, mUSDC side first, and why not (LegStatus). */
   limits: { strategyHash: Hex; in: Pair; status: [number, number] }[]
   /** Each maker's two Aqua balances, by strategy hash in lower case. */
@@ -69,24 +71,33 @@ function verdict([d0, d1]: Pair) {
 }
 
 export function makerView(state: State, record: Recorded, read: MakerRead | null, choice: string | null) {
+  // A walk that has not reached the record yet leaves a hole in the rows: count and add up the last whole set.
+  const rows = state.whole
+  /** The latest read was not answered: an earlier one stays, with its block. */
+  const silence = !state.makerSilent ? null
+    : read ? `Unichain didn’t answer. This is the maker at block ${cut(read.block, 0, 0)}.` : 'Unichain didn’t answer.'
+  /** The walk stopped short of the head, so the fills and the books are not of now. */
+  const line = !state.makerSilent && (state.phase === 'noAnswer' || state.phase === 'capped') ? liveLine(state).text : null
   const registry = state.registry ?? record.registry
   const slot = registry.find((s) => s.maker.toLowerCase() === choice?.toLowerCase()) ?? registry[0] ?? null
   const places = registry.length
   const picks = registry.length > 1 ? registry.map((s) => ({ maker: s.maker, chosen: s === slot })) : []
   if (!slot) return {
-    places, picks, address: null, since: null, registration: null, count: 0, fees: null, take: null, fills: [], band: 0, rules: [], books: null, prices: null,
+    silence, line, places, picks, address: null, since: null, registration: null, count: 0, fees: null, take: null, fills: [], band: 0, rules: [], books: null, prices: null,
   }
 
   const hash = slot.strategyHash.toLowerCase()
   const known = record.makers?.[hash]
   const registered = known && record.times?.[String(known.block)]
   const { feeE9, bandBps, driftTicks, exclusive } = slot.params
-  const all = fillsOf(state.rows, hash, feeE9, bandBps)
+  const all = fillsOf(rows, hash, feeE9, bandBps)
 
   const limit = read?.limits.find((l) => l.strategyHash.toLowerCase() === hash)
   const most = limit?.in.map((v, i) => Number(v) / 10 ** TOKENS[i]!.decimals)
   const take = limit && most ? {
     out: limit.in[0] === 0n && limit.in[1] === 0n,
+    /** What “Try a swap of 1,000” pays: a token the maker takes now, mUSDC when it takes both. */
+    pay: TOKENS.find((_, i) => limit.in[i]! > 0n)?.symbol ?? null,
     sides: limit.in.map((v, i) => ({
       shown: cut(v, TOKENS[i]!.decimals, 0),
       fraction: v === 0n ? 1 : most[i]! / Math.max(...most),
@@ -106,9 +117,9 @@ export function makerView(state: State, record: Recorded, read: MakerRead | null
   const balances = read?.balances[hash]
   let ledger: { rows: [string, string, string][]; verdict: ReturnType<typeof verdict> | null } | null = null
   if (known) {
-    const mine = books(known.balances as Pair, slot.strategyHash, state.rows, read?.block)
+    const mine = books(known.balances as Pair, slot.strategyHash, rows, read?.block)
     // A swap between the two reads would show as a difference: compare only when the rows reach the maker's block.
-    const chain = read && balances && state.gap === null && state.completeTo.block >= read.block ? balances : null
+    const chain = read && balances && state.completeTo.block >= read.block ? balances : null
     ledger = {
       rows: [
         ['Brought', ...both(mine.start, 2, 2)],
@@ -122,14 +133,14 @@ export function makerView(state: State, record: Recorded, read: MakerRead | null
   }
 
   return {
-    places, picks,
+    silence, line, places, picks,
     address: slot.maker,
     /** The transaction that registered it, when it has been read. */
     registration: state.events.findLast((e) => e.name === 'MakerRegistered' && e.args.maker.toLowerCase() === slot.maker.toLowerCase())?.tx ?? null,
     since: registered ? `since ${day(registered)}` : `registered after ${day(record.readAt.timestamp)}`,
     /** All its fills; `fills` holds the newest 40, the missed ones among them. */
     count: all.filter((f) => !f.out).length,
-    fees: both(feesEarned(state.rows, slot.strategyHash, feeE9), 2, 2),
+    fees: both(feesEarned(rows, slot.strategyHash, feeE9), 2, 2),
     take,
     fills: all.slice(-DRAWN),
     band: bandBps,

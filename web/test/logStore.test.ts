@@ -4,6 +4,7 @@ import { decodeAnchor } from '../src/log/anchor.ts'
 import { eventsOf, swapRows, type SwapRow } from '../src/log/row.ts'
 import { createLogStore, type Recorded } from '../src/log/store.ts'
 import { liveLine } from '../src/log/words.ts'
+import type { MakerRead } from '../src/maker/model.ts'
 import { Node, URLS, logsOf, wordOf, type Block } from './fixtures/node.ts'
 
 const rowsOf = (blocks: Block[]): SwapRow[] => blocks.flatMap((b) => swapRows(eventsOf(logsOf(b))).map((r) => ({ ...r, clean: true })))
@@ -165,6 +166,21 @@ describe('test_P303_walk: the store', () => {
     assert.equal(node.count('eth_call'), calls)
   })
 
+  it('a swap that arrives is marked so the first time it is listed, not once the walk has ended', async () => {
+    const node = new Node([...OLD])
+    const store = start(node)
+    await store.poll()
+    const marked: (number | null)[] = []
+    store.subscribe(() => {
+      if (blocks(store.get().rows).includes(300)) marked.push(store.get().arrived && Number(store.get().arrived!.block))
+    })
+    node.blocks.push({ block: 200 }, { block: 300 })
+    node.head = 310
+    await store.poll()
+    assert.ok(marked.length > 0)
+    assert.deepEqual([...new Set(marked)], [300])
+  })
+
   it('“Just now” gives way to “Up to date” at the next look that finds nothing new', async () => {
     const node = new Node([...OLD])
     const store = start(node)
@@ -177,6 +193,93 @@ describe('test_P303_walk: the store', () => {
     await store.poll()
     assert.equal(store.get().arrived, null)
     assert.equal(liveLine(store.get()).text, 'Up to date at block 1,198.')
+  })
+
+  // What /maker adds: one read of the maker with each look.
+  const read = (block: bigint): MakerRead => ({
+    block, limits: [], balances: {}, sqrtPriceX96: 1n,
+    registry: [{ maker: `0x${'11'.repeat(20)}`, strategyHash: `0x${'22'.repeat(32)}`, params: { feeE9: 1, bandBps: 1, driftTicks: 1, exclusive: true, salt: 0n } }],
+  })
+
+  it('the maker is read with each look, at the block the walk named; its registry is the page’s', async () => {
+    const node = new Node([...OLD])
+    const asked: (bigint | null)[] = []
+    const store = createLogStore(recordOf(OLD), {
+      urls: URLS, fetchFn: node.fetchFn, hidden: () => false, maker: async (at) => (asked.push(at), read(at!)),
+    })
+    assert.deepEqual([store.get().maker, store.get().makerSilent], [null, false])
+    await store.poll()
+    node.head = 400
+    await store.poll()
+    assert.deepEqual(asked, [BigInt(130 - 2), 398n])
+    assert.deepEqual([store.get().maker!.block, store.get().completeTo.block], [398n, 398n])
+    assert.equal(store.get().registry, store.get().maker!.registry)
+    // The read holds the registry, so it is not asked for on its own.
+    assert.equal(node.count('eth_call'), 0)
+  })
+
+  it('a maker read that fails is said, and the earlier one is kept with its block', async () => {
+    const node = new Node([...OLD])
+    let fails = true
+    const store = createLogStore(recordOf(OLD), {
+      urls: URLS, fetchFn: node.fetchFn, hidden: () => false,
+      maker: async (at) => { if (fails) throw new Error('no answer'); return read(at!) },
+    })
+    await store.poll()
+    assert.deepEqual([store.get().maker, store.get().makerSilent], [null, true])
+    fails = false
+    await store.poll()
+    assert.deepEqual([store.get().maker!.block, store.get().makerSilent], [128n, false])
+    fails = true
+    node.head = 400
+    await store.poll()
+    assert.deepEqual([store.get().maker!.block, store.get().makerSilent], [128n, true])
+  })
+
+  it('with the walk unanswered the maker is still asked, with no block to name', async () => {
+    const node = new Node(OLD)
+    for (const url of URLS) node.down.add(url)
+    const asked: (bigint | null)[] = []
+    const store = createLogStore(recordOf(OLD), {
+      urls: URLS, fetchFn: node.fetchFn, hidden: () => false,
+      maker: async (at) => { asked.push(at); throw new Error('no answer') },
+    })
+    await store.poll()
+    assert.deepEqual([asked, store.get().makerSilent], [[null], true])
+  })
+
+  it('`whole` never mixes a part: the rows of the last time everything down to the record was read', async () => {
+    const node = new Node([...OLD, ...many(105)])
+    const store = start(node)
+    assert.deepEqual(blocks(store.get().whole), [120, 100])
+    await store.poll()
+    assert.equal(store.get().phase, 'capped')
+    assert.deepEqual(blocks(store.get().whole), [120, 100])
+    await store.more()
+    assert.equal(store.get().whole.length, 107)
+  })
+
+  it('a hidden tab that is shown again looks at once, not at the next half minute', async (t) => {
+    const node = new Node(OLD)
+    const tab = new EventTarget()
+    let hidden = true
+    const store = createLogStore(recordOf(OLD), { urls: URLS, fetchFn: node.fetchFn, hidden: () => hidden, tab })
+    const stop = store.start()
+    // However the test ends, so that a failure does not leave the timer running.
+    t.after(stop)
+    const soon = () => new Promise((done) => setTimeout(done, 30))
+    await soon()
+    tab.dispatchEvent(new Event('visibilitychange'))
+    await soon()
+    assert.equal(node.log.length, 0, 'still hidden')
+    hidden = false
+    tab.dispatchEvent(new Event('visibilitychange'))
+    await soon()
+    assert.equal(node.count('eth_getStorageAt'), 1)
+    stop()
+    tab.dispatchEvent(new Event('visibilitychange'))
+    await soon()
+    assert.equal(node.count('eth_getStorageAt'), 1, 'stopped')
   })
 
   it('a hidden tab reads nothing', async () => {

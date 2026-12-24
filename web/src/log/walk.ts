@@ -16,6 +16,8 @@ export const WALK_STEPS = 100
 
 /** v4-core StateLibrary: a pool's state is at keccak256(poolId, 6), its tick bitmap the mapping five slots on. */
 const POOL_SLOT = BigInt(keccak256(encodeAbiParameters([{ type: 'bytes32' }, { type: 'uint256' }], [POOL_ID, 6n])))
+/** The pool's slot0, for a read with the same array `extsload` as the bitmap's. */
+export const SLOT0 = numberToHex(POOL_SLOT, { size: 32 })
 export const BITMAP_SLOTS = TICK_WORDS.map((word) =>
   keccak256(encodeAbiParameters([{ type: 'int16' }, { type: 'uint256' }], [word, POOL_SLOT + 5n])))
 

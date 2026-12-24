@@ -42,6 +42,6 @@ Object.assign(window, {
 
 createRoot(document.getElementById('root')!).render(
   page === 'maker'
-    ? <MakerPage source={source} record={record} read={fixture.read} search={location.search} />
+    ? <MakerPage source={source} record={record} search={location.search} />
     : <ActivityPage source={source} record={{ ...record, times: fixture.times }} search={location.search} />,
 )

@@ -22,4 +22,5 @@ loadRecord().then((record) => {
       <ActivityPage source={store} record={record} search={location.search} />
     </StrictMode>,
   )
+  store.start()
 }, () => bare('The record didn’t load. Reload the page.'))

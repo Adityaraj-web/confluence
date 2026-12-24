@@ -59,7 +59,7 @@ function state(record: Recorded, over: Partial<State> = {}): State {
   return {
     rows, totals: totals(rows), events: (record.events ?? []).filter((e) => e.name.startsWith('Maker')),
     registry: record.registry, phase: 'upToDate', completeTo: { block: headOf(rows), timestamp: null }, gap: null, found: 0,
-    arrived: null, ...over,
+    arrived: null, whole: rows, maker: null, makerSilent: false, ...over,
   }
 }
 
@@ -144,10 +144,11 @@ export function maker(record: Recorded, name: MakerStateName): Fixture {
     : name === 'One direction out' ? [0, 4] : [0, 0]
   const read: MakerRead | null = name === 'Reading' ? null : {
     block: headOf(rows),
+    registry,
     limits: registry.map((s) => ({ strategyHash: s.strategyHash, in: [status[0] ? 0n : TAKE[0], status[1] ? 0n : TAKE[1]], status })),
     balances: Object.fromEntries(registry.map((s) => [s.strategyHash.toLowerCase(),
       [should[0] + (name === 'Books don’t match' ? 25_000_000n : 0n), should[1]] as [bigint, bigint]])),
     sqrtPriceX96: sqrtPriceAtTick(name === 'Out, for its price' ? 275_981 : TICK),
   }
-  return { state: state(record, { rows, registry }), record, read }
+  return { state: state(record, { rows, registry, maker: read }), record, read }
 }

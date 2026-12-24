@@ -16,7 +16,7 @@ describe('test_P303_makerStates: what /maker says', () => {
   it('in: what it can take, its five fills, books that add up', () => {
     const v = view('In')
     assert.deepEqual([v.places, v.since], [1, 'since 21 December 2026'])
-    assert.deepEqual(v.take, { out: false, sides: [{ shown: '2,067', fraction: 1, why: '' }, { shown: '1,985', fraction: v.take!.sides[1]!.fraction, why: '' }] })
+    assert.deepEqual(v.take, { out: false, pay: 'mUSDC', sides: [{ shown: '2,067', fraction: 1, why: '' }, { shown: '1,985', fraction: v.take!.sides[1]!.fraction, why: '' }] })
     assert.ok(v.take!.sides[1]!.fraction > 0.95 && v.take!.sides[1]!.fraction < 0.97)
     assert.equal(v.fills.length, 5)
     assert.deepEqual(v.books!.verdict, { ok: true, text: 'It adds up to the last digit.' })
@@ -83,6 +83,48 @@ describe('test_P303_makerStates: what /maker says', () => {
     const { state, read } = maker(record, 'In')
     const behind = { ...state, completeTo: { block: read!.block - 1n, timestamp: null } }
     assert.equal(makerView(behind, record, read, null).books!.verdict, null)
+  })
+
+  it('a swap of 1,000 pays a token the maker takes now: mUSDC when it takes both, and none when neither', () => {
+    assert.equal(view('In').take!.pay, 'mUSDC')
+    assert.equal(view('One direction out').take!.pay, 'mUSDC')
+    assert.equal(view('Out, for its price').take!.pay, null)
+    const { state, read } = maker(record, 'One direction out')
+    const [limit] = read!.limits
+    // The other way round: only mMUMB is taken.
+    const other = { ...read!, limits: [{ ...limit!, in: [0n, limit!.in[0]] as [bigint, bigint], status: [4, 0] as [number, number] }] }
+    assert.equal(makerView(state, record, other, null).take!.pay, 'mMUMB')
+  })
+
+  it('a read that fails is said: with no earlier one, and with one by its block', () => {
+    assert.equal(view('In').silence, null)
+    const before = maker(record, 'Reading')
+    assert.equal(makerView({ ...before.state, makerSilent: true }, record, null, null).silence, 'Unichain didn’t answer.')
+    const { state, read } = maker(record, 'In')
+    const v = makerView({ ...state, makerSilent: true }, record, read, null)
+    assert.equal(v.silence, 'Unichain didn’t answer. This is the maker at block 67,353,846.')
+    assert.equal(v.take!.sides[0]!.shown, '2,067')
+    assert.equal(v.books!.verdict!.ok, true)
+  })
+
+  it('a walk that stopped is said, unless the maker’s own silence already is', () => {
+    const { state, read } = maker(record, 'In')
+    const stopped = { ...state, phase: 'noAnswer' as const, completeTo: { block: 67_353_846n, timestamp: null } }
+    assert.equal(makerView(stopped, record, read, null).line, 'Unichain didn’t answer. This is complete to block 67,353,846.')
+    assert.equal(makerView({ ...stopped, makerSilent: true }, record, read, null).line, null)
+    assert.equal(view('In').line, null)
+  })
+
+  it('fills, fees and books are of the last whole set of rows, never of a part', () => {
+    const forty = maker(record, 'Forty fills')
+    const { state, read } = maker(record, 'In')
+    // Newer swaps are in the list, but the walk has not reached the record yet.
+    const part = { ...state, rows: forty.state.rows, gap: forty.state.rows.at(-6)!.block, phase: 'record' as const }
+    const v = makerView(part, record, read, null)
+    assert.equal(v.count, 5)
+    assert.deepEqual(v.fees, makerView(state, record, read, null).fees)
+    // And the read it holds still compares: those rows reached its block.
+    assert.equal(v.books!.verdict!.ok, true)
   })
 
   it('?maker= is read strictly', () => {
