@@ -144,11 +144,14 @@ export default function ActivityPage({ source, record, search }: {
   const line = liveLine(state)
   const { swaps, gain } = state.totals
   const choice = items.find((i) => i.kind === 'swap' && i.key === chosen)
-  const note = (when: number | null, head: ReactNode, sub: string, day: string | null, alarm = false) => (
+  const note = (when: number | null, head: ReactNode, subs: string[], day: string | null, alarm = false) => (
     <div className="row small">
       <span className="when">{day && <i>{day}</i>}{when === null ? '' : clockTime(when)}</span>
       <span className="run" />
-      <span className="what"><b className={alarm ? 'alarm' : undefined}>{head}</b>{sub && <span className="q">{sub}</span>}</span>
+      <span className="what">
+        <b className={alarm ? 'alarm' : undefined}>{head}</b>
+        {subs.filter(Boolean).map((sub) => <span key={sub} className="q">{sub}</span>)}
+      </span>
     </div>
   )
   let last = ''
@@ -196,13 +199,13 @@ export default function ActivityPage({ source, record, search }: {
                       )}
                     </>
                   ) : item.kind === 'maker' ? (
-                    note(item.timestamp, item.head, item.alarm || item.sub, dayOf(item.timestamp), item.alarm !== '')
+                    note(item.timestamp, item.head, [item.sub, item.alarm], dayOf(item.timestamp), item.alarm !== '')
                   ) : item.kind === 'gap' ? (
-                    note(null, <button type="button" onClick={() => void source.more()}>Read the swaps between</button>, '', null)
+                    note(null, <button type="button" onClick={() => void source.more()}>Read the swaps between</button>, [], null)
                   ) : item.kind === 'more' ? (
-                    <button type="button" className="more" onClick={() => setMore(shown + PAGE)}>Further upstream</button>
+                    note(null, <button type="button" onClick={() => setMore(shown + PAGE)}>Further upstream</button>, [], null)
                   ) : (
-                    note(item.timestamp, 'The pool opens', 'Times are UTC.', dayOf(item.timestamp))
+                    note(item.timestamp, 'The pool opens', ['Times are UTC.'], dayOf(item.timestamp))
                   )}
                 </li>
               ))}

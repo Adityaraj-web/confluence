@@ -27,6 +27,10 @@ describe('test_P303_list: what the river lists, newest first', () => {
     assert.equal(items.filter((i) => i === 'gap').length, 1)
   })
 
+  it('no break while the swaps between are still being read: only once the walk has stopped', () => {
+    assert.ok(!short('Reading newer swaps').includes('gap'))
+  })
+
   it('a second eviction within a day is said', () => {
     const alarms = list('Evicted twice').flatMap((i) => (i.kind === 'maker' ? [[i.head, i.alarm]] : []))
     assert.deepEqual(alarms.slice(0, 2), [['The maker is back', ''], ['The maker is evicted', 'The second time in a day.']])
@@ -44,7 +48,8 @@ describe('test_P303_list: what the river lists, newest first', () => {
     assert.equal(line('Up to date'), 'Up to date at block 67,353,846.')
     assert.equal(line('A swap arrives'), 'Just now: 250 mUSDC for ' + line('A swap arrives').split(' for ')[1])
     assert.match(line('Reading newer swaps'), /^2 newer swaps found\. Reading further back…$/)
-    assert.match(line('Not all read'), /^Many swaps since \d+ December\. Not all are read yet\.$/)
+    // Since the newest swap on the far side of the break, not the oldest one already read on this side.
+    assert.equal(line('Not all read'), 'Many swaps since 23 December. Not all are read yet.')
     assert.equal(line('No answer'), 'Unichain didn’t answer. This is complete to block 67,314,696, 23 December.')
     assert.equal(liveLine({ ...activity(record, 'Up to date').state, phase: 'record', completeTo: record.readAt }).text,
       'Complete to block 67,365,464, 24 December.')

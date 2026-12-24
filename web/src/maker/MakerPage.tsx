@@ -84,15 +84,18 @@ export default function MakerPage({ source, record, read, search }: {
               </div>
             )}
           </div>
-          {!none && (
-            <dl className="sums num">
-              <div><dt>fills</dt><dd>{v.count}</dd></div>
-              <div>
-                <dt>earned in fees</dt>
-                <dd>{v.fees![0]}<small>{TOKENS[0].symbol}</small> + {v.fees![1]}<small>{TOKENS[1].symbol}</small></dd>
-              </div>
-            </dl>
-          )}
+          {/* With no maker the block stays, empty, and holds its place. */}
+          <dl className="sums num">
+            {!none && (
+              <>
+                <div><dt>fills</dt><dd>{v.count}</dd></div>
+                <div>
+                  <dt>earned in fees</dt>
+                  <dd>{v.fees![0]}<small>{TOKENS[0].symbol}</small> + {v.fees![1]}<small>{TOKENS[1].symbol}</small></dd>
+                </div>
+              </>
+            )}
+          </dl>
         </div>
         <div className="two">
           <div className="left">
@@ -100,7 +103,7 @@ export default function MakerPage({ source, record, read, search }: {
               <section>
                 <h2>No maker right now</h2>
                 <p className="why">The pool fills every swap by itself.</p>
-                <div className="take"><div><Water fraction={0.94} dry /></div></div>
+                <div className="take none"><div><Water fraction={0.94} dry /></div></div>
               </section>
             ) : (
               <>

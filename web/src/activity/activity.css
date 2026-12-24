@@ -40,14 +40,13 @@ h1{font-size:clamp(38px,min(3.9vw,6.4vh),56px);line-height:1}
 .when{font-size:15px;color:var(--ink-2);line-height:1.15;font-variant-numeric:tabular-nums}
 .when i{display:block;white-space:nowrap;font:italic 520 23px/1.05 var(--water);color:var(--ink);margin-bottom:4px}
 .what{padding-left:26px} .what b{display:block;font-weight:650;font-size:19px;font-variant-numeric:tabular-nums}
-.what span{font-size:16px;color:var(--jade);font-weight:600} .what span.q{color:var(--ink-2);font-weight:400}
+.what span+span{display:block} .what span{font-size:16px;color:var(--jade);font-weight:600} .what span.q{color:var(--ink-2);font-weight:400}
 .note .row,.src .row{cursor:default} .note .what b,.src .what b{font:italic 520 25px/1.1 var(--water)} .note .what b.alarm{color:var(--stake)}
 .row:hover .what b.still,.note .row:hover .what b,.src .row:hover .what b{text-decoration:none}
 .lab{position:absolute;z-index:2;transform:translate(-50%,-50%);font:700 19px/1 var(--road);font-variant-numeric:tabular-nums;pointer-events:none;white-space:nowrap;padding-top:3px}
 .lab.j{color:var(--foam)} .lab.s{color:#24150A}
 /* the chosen swap stands between two banks, as the amounts do on the swap page */
 li.sel>.row{box-shadow:inset 0 3px var(--ink),inset 0 -3px var(--ink)}
-.more{margin:6px 0 0 calc(var(--when) + var(--run) + 26px)}
 .note .what button{font:600 16px/1 var(--road)}
 aside h2{font-size:clamp(32px,2.9vw,42px);line-height:1.02}
 .slipbox{position:sticky;top:26px}
@@ -74,7 +73,7 @@ footer b{color:var(--ink);font-weight:650}
   .log{--when:0px;--run:132px} .row{grid-template-columns:var(--run) minmax(0,1fr);align-content:center}
   .log>svg{left:-6px} .when{grid-column:2;padding-left:16px} .when i{display:inline;font-size:20px;margin:0 6px 0 0} .run{grid-row:1/3;grid-column:1} .what{grid-column:2;padding-left:16px;align-self:start} .what b{font-size:17px}
   .row{min-height:122px;padding:12px 0} .row.small{min-height:90px} .when{align-self:end;padding-bottom:3px}
-  .lab{font-size:15px} .inrow{padding:2px 0 26px 146px} .inrow dl.slip{display:block;font-size:16px;margin-top:0} .inrow dl.slip dt{padding:9px 0 0;font-size:15px} .inrow dl.slip dd{border:0;text-align:left;padding:0 0 6px} .inrow .ruler text{font-size:19px} .more{margin-left:146px}
+  .lab{font-size:15px} .inrow{padding:2px 0 26px 146px} .inrow dl.slip{display:block;font-size:16px;margin-top:0} .inrow dl.slip dt{padding:9px 0 0;font-size:15px} .inrow dl.slip dd{border:0;text-align:left;padding:0 0 6px} .inrow .ruler text{font-size:19px}
   .sums{gap:14px 30px}
 }
 @media (max-width:370px){.log{--run:112px}}

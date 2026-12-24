@@ -45,6 +45,8 @@ const INK = '#0B2B2C'
 const JADE = '#0B645B'
 const SILT = '#C18E53'
 const FOAM = '#F8F6EA'
+/** Half the height a share's label takes across its row's middle, in px. */
+const LABEL = 13
 const STEP = 3
 
 const smooth = (a: number, b: number, v: number) => {
@@ -97,8 +99,9 @@ export function river(segs: readonly Seg[], marks: readonly Mark[], W: number, H
       const b = 1 - smooth(0.16, 1, t)
       const w = thread + (Math.max(g.w, thread) - thread) * b
       const next = v < 0 ? k - 1 : k + 1
-      // The bend towards a neighbour starts well away from the middle.
-      const x = segs[next] ? middle(k) + (middle(next) - middle(k)) * 0.5 * smooth(0.4, 1, t) : middle(k)
+      // Every join sits on the column's middle, so a row's bend is its own and the thin water always meanders. The
+      // bend starts well away from the row's middle.
+      const x = segs[next] ? middle(k) + (cx - middle(k)) * smooth(0.4, 1, t) : middle(k)
       const share = g.s > 0 ? g.s : 0
       const thin = (v < 0 ? g.above : g.below) ? 0.5 : 0
       const sh = share ? thin + (share - thin) * smooth(0, 0.5, b) : g.w <= thread ? thin : thin * (1 - smooth(0, 0.2, b))
@@ -180,7 +183,9 @@ export function river(segs: readonly Seg[], marks: readonly Mark[], W: number, H
     lines((p) => p.M, (p) => p.R, 8, '#82552A', '#ECCB98', 3)
     const foam = (d: string) => d && paths.push({ d, row, stroke: FOAM, width: 1.8, opacity: 0.85, dash: '22 6 9 5' })
     foam(through(slice, (p) => p.M, (p) => p.M - p.L > 8 && p.R - p.M > 8))
-    for (const part of g.splits ?? []) foam(through(slice, (p) => p.L + (p.M - p.L) * part, (p) => p.M - p.L > 16))
+    // The line between two makers stops short of the number written across their water, at the row's middle.
+    for (const part of g.splits ?? [])
+      foam(through(slice, (p) => p.L + (p.M - p.L) * part, (p) => p.M - p.L > 16 && Math.abs(p.v) >= LABEL))
   })
 
   // Marks: a maker's stream from the side, the source, a break where swaps are not read.

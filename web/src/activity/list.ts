@@ -48,7 +48,8 @@ export function listItems(state: State, { opened, times }: { opened: { timestamp
 
   const items: Item[] = []
   let swaps = 0
-  let gapAt = state.gap
+  // While the swaps between are still being read there is no break: it stands where a walk has stopped.
+  let gapAt = state.phase === 'record' ? null : state.gap
   for (const entry of entries) {
     if (entry.row && swaps === shown) return [...items, { kind: 'more', key: 'more' }]
     if (gapAt !== null && entry.block < gapAt) {

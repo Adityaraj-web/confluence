@@ -16,10 +16,14 @@ export const OTHERS = ['0x71C3b2aE40D3c5a1F6B0e9D2c8A7f4E1b3C99A0f', '0x18bE4F7c
 
 const UNIT = [10n ** 6n, 10n ** 18n] as const
 
-export interface Made { at: number; amount: number; zeroForOne?: boolean; status?: number; second?: number }
+export interface Made {
+  at: number; amount: number; zeroForOne?: boolean; status?: number; second?: number
+  /** The maker's price, in ticks from the snapshot's. */
+  away?: number
+}
 
 /** An exact-input swap of `amount` (in the token paid), 55% the maker's unless it was out. */
-export function made(strategyHash: Hex, { at, amount, zeroForOne = true, status = 0, second = 0 }: Made): SwapRow {
+export function made(strategyHash: Hex, { at, amount, zeroForOne = true, status = 0, second = 0, away = 0 }: Made): SwapRow {
   const i = zeroForOne ? 0 : 1
   const paid = BigInt(Math.round(amount * 1e6)) * (UNIT[i] / 10n ** 6n)
   const before = { sqrtPriceX96: sqrtPriceAtTick(TICK), liquidity: POSITION.liquidity, fee: 3000 }
@@ -27,8 +31,8 @@ export function made(strategyHash: Hex, { at, amount, zeroForOne = true, status 
   const [first, other] = [share(55n - BigInt(second)), share(BigInt(second))]
   const poolIn = paid - first - other
   const pool = alonePath(before, zeroForOne, true, poolIn)
-  // The maker sells at the snapshot's price less its fee: no slippage.
-  const priceE12 = BigInt(Math.round(1.0001 ** TICK))
+  // The maker sells at one price, less its fee: no slippage.
+  const priceE12 = BigInt(Math.round(1.0001 ** (TICK + away)))
   const out = (given: bigint) => ((zeroForOne ? given * priceE12 : given / priceE12) * 997n) / 1000n
   const legs = [
     { strategyHash, amountIn: first, amountOut: out(first), status },
@@ -46,12 +50,15 @@ export function made(strategyHash: Hex, { at, amount, zeroForOne = true, status 
 
 export interface Fixture { state: State; record: Recorded; read: MakerRead | null }
 
+/** The head the rows were read at: made-up swaps can be later than the record's. */
+const headOf = (rows: readonly SwapRow[]) => rows.reduce((max, r) => (r.block > max ? r.block : max), HEAD)
+
 /** The state the store would hold: these rows over the record's. */
 function state(record: Recorded, over: Partial<State> = {}): State {
   const rows = over.rows ?? [...record.rows].reverse()
   return {
     rows, totals: totals(rows), events: (record.events ?? []).filter((e) => e.name.startsWith('Maker')),
-    registry: record.registry, phase: 'upToDate', completeTo: { block: HEAD, timestamp: null }, gap: null, found: 0,
+    registry: record.registry, phase: 'upToDate', completeTo: { block: headOf(rows), timestamp: null }, gap: null, found: 0,
     arrived: null, ...over,
   }
 }
@@ -89,7 +96,9 @@ export function activity(record: Recorded, name: ActivityName): Fixture & { time
     'Reading newer swaps': () => withRows(two, { phase: 'record', gap: two.at(-1)!.block, totals: totals(record.rows) }),
     'Not all read': () => withRows(two, { phase: 'capped', gap: two.at(-1)!.block, totals: totals(record.rows) }),
     'No answer': () => state(record, { phase: 'noAnswer', completeTo: { block: 67_314_696n, timestamp: 1_798_060_000 } }),
-    'The maker was out': () => withRows([swap({ at: 1_798_198_500, amount: 1000, status: 2 }), swap({ at: 1_798_195_200, amount: 300 })]),
+    'The maker was out': () => withRows([
+      swap({ at: 1_798_198_500, amount: 1000, zeroForOne: false, status: 2 }), swap({ at: 1_798_195_200, amount: 300 }),
+    ]),
     'Evicted twice': () => {
       const out = [event('MakerEvicted', 1_798_195_200, 0), event('MakerRegistered', 1_798_196_100),
         event('MakerEvicted', 1_798_198_500, 2), event('MakerRegistered', 1_798_199_400)]
@@ -116,9 +125,14 @@ const TAKE: [bigint, bigint] = [2_067_928_057n, 1_985_548_014_975_465_827_004n]
 export function maker(record: Recorded, name: MakerStateName): Fixture {
   const slot = record.registry[0]!
   const start = record.makers![slot.strategyHash.toLowerCase()]!.balances
-  const forty = Array.from({ length: 44 }, (_, j) => made(slot.strategyHash, {
-    at: 1_798_990_000 - j * 52_000, amount: [1000, 100, 250, 1000, 500][j % 5]!, zeroForOne: j % 2 === 0, status: j % 11 === 7 ? 2 : 0,
-  }))
+  // Forty-four swaps after the record's, newest first, their prices to both sides of the opening one.
+  const forty = Array.from({ length: 44 }, (_, j) => {
+    const amount = [1000, 100, 250, 1000, 500][j % 5]!
+    return made(slot.strategyHash, {
+      at: 1_798_103_000 + j * 52_000, amount, zeroForOne: j % 2 === 0, status: j % 11 === 7 ? 2 : 0,
+      away: (j % 2 ? 1 : -1) * Math.round(amount * 0.055 + ((j * 37) % 22)),
+    })
+  }).reverse()
   const missed = [made(slot.strategyHash, { at: 1_798_207_200, amount: 500, status: 2 }),
     made(slot.strategyHash, { at: 1_798_203_600, amount: 1000, status: 2 })]
   const newer = name === 'Forty fills' ? forty : name === 'Out, for its price' ? missed : []
@@ -129,7 +143,7 @@ export function maker(record: Recorded, name: MakerStateName): Fixture {
   const status: [number, number] = name === 'Out, for its price' ? [2, 2] : name === 'Out, price running' ? [3, 3]
     : name === 'One direction out' ? [0, 4] : [0, 0]
   const read: MakerRead | null = name === 'Reading' ? null : {
-    block: HEAD,
+    block: headOf(rows),
     limits: registry.map((s) => ({ strategyHash: s.strategyHash, in: [status[0] ? 0n : TAKE[0], status[1] ? 0n : TAKE[1]], status })),
     balances: Object.fromEntries(registry.map((s) => [s.strategyHash.toLowerCase(),
       [should[0] + (name === 'Books don’t match' ? 25_000_000n : 0n), should[1]] as [bigint, bigint]])),

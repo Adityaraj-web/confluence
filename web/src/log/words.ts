@@ -94,8 +94,9 @@ export function liveLine({ phase, completeTo, gap, found, arrived, rows }: State
   const to = `${grouped(completeTo.block)}${completeTo.timestamp === null ? '' : `, ${shortDay(completeTo.timestamp)}`}`
   if (phase === 'noAnswer') return { text: `Unichain didn’t answer. This is complete to block ${to}.`, bad: true }
   if (phase === 'capped') {
-    const oldest = rows.findLast((r) => gap !== null && r.block >= gap)
-    return say(`Many swaps${oldest ? ` since ${shortDay(oldest.timestamp)}` : ''}. Not all are read yet.`)
+    // The newest swap on the far side of the break: what came between it and here is not all read.
+    const known = rows.find((r) => gap !== null && r.block < gap)
+    return say(`Many swaps${known ? ` since ${shortDay(known.timestamp)}` : ''}. Not all are read yet.`)
   }
   if (gap !== null && found > 0) return say(`${found} newer ${found === 1 ? 'swap' : 'swaps'} found. Reading further back…`)
   if (arrived) return say(`Just now: ${headline(arrived)}.`)

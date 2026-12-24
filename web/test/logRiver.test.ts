@@ -29,6 +29,31 @@ describe('test_P303_riverShape', () => {
     })
   }
 
+  it('the thin water meanders whatever its rows lean to: it crosses the column’s middle at every join', () => {
+    // A run of dust swaps: with any seeds, neighbours often lean the same way.
+    const thin = [3, 5, 8, 13, 21, 34, 55, 89].map((seed, i) => seg(36 + i * 72, { seed, h: 72, w: 5, s: 0 }))
+    const { points } = river(thin, [], 290, 576)
+    const off = (y: number) => {
+      const p = at(points, y)
+      return (p.L + p.R) / 2 - 145
+    }
+    for (const [i, g] of thin.entries()) {
+      assert.ok(Math.abs(off(g.y)) > 15, `row ${i} is straight: ${off(g.y)}`)
+      if (i) assert.ok(Math.abs(off(g.y - 36)) < 1.5, `the join above row ${i} is off the middle: ${off(g.y - 36)}`)
+    }
+  })
+
+  it('the line between two makers’ shares stops short of the number written across it', () => {
+    const [W, H] = [290, 108]
+    const g = seg(54, { s: 0.55, splits: [0.64] })
+    const foam = river([g], [], W, H).paths.filter((p) => p.stroke === '#F8F6EA')
+    assert.equal(foam.length, 2, 'the seam and the line between the makers')
+    const heights = (d: string) => [...d.matchAll(/[ML]-?[\d.]+ (-?[\d.]+)/g)].map((m) => Number(m[1]))
+    assert.ok(heights(foam[1]!.d).every((y) => Math.abs(y - g.y) >= 13), 'the line crosses the label')
+    assert.ok(heights(foam[1]!.d).some((y) => y < g.y) && heights(foam[1]!.d).some((y) => y > g.y), 'a line on both sides')
+    assert.ok(heights(foam[0]!.d).some((y) => Math.abs(y - g.y) < 13), 'the seam runs through')
+  })
+
   it('grows with the square root of the amount, up to the column', () => {
     assert.ok(Math.abs(widthOf(400, 290) - 6 - 2 * (widthOf(100, 290) - 6)) < 1e-9)
     assert.equal(widthOf(1_000_000, 290), 290 * 0.86)
