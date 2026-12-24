@@ -63,7 +63,7 @@ At block 67358026 the maker holds what its starting balances and the recorded fi
 The record: 9,671 B, 1,922 B gzipped (limit 60,000; it was 1,616 B before the new fields).
 
 ## Tests
-- Unit: 302 pass (201 before; the new ones were run red first, for want of the modules).
+- Unit: 302 pass (201 before). The new ones were run red first, for want of the modules, except two store tests added after the store; undoing each fix makes them fail.
 - Live, read-only: 22 tests; the walk on Tenderly alone fails at times (above), the rest pass.
 - Browser: 100 of 100 pass, on the build with the stub.
 - `git diff main --stat -- contracts scripts deployments reference`: empty. No forge run.
