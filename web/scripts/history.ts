@@ -7,19 +7,20 @@
 //      pnpm --dir web history --full   (from the hook's deploy block)
 // UNICHAIN_RPC_URL from the shell if set; it must serve old blocks and 1,000 of logs.
 import { readFileSync, writeFileSync } from 'node:fs'
-import { createClient, decodeEventLog, http, numberToHex, toEventSelector } from 'viem'
-import { getBlock, getLogs, getTransaction, getTransactionReceipt, readContract } from 'viem/actions'
+import { createClient, http, numberToHex, toEventSelector } from 'viem'
+import { getBlock, getTransaction, getTransactionReceipt, readContract } from 'viem/actions'
 import { unichain } from 'viem/chains'
 import dep from '../../deployments/unichain.json' with { type: 'json' }
 import { aquaAbi } from '../src/abi/aqua.ts'
-import { hookEventsAbi, hookReadAbi } from '../src/abi/hook.ts'
+import { hookReadAbi } from '../src/abi/hook.ts'
 import { lensAbi } from '../src/abi/lens.ts'
 import { AQUA, CHAIN_ID, HOOK, LENS, POOL_ID, POOL_KEY, ROUTER, TOKENS } from '../src/chain/constants.ts'
 import type { Hex } from '../src/chain/reader.ts'
 import { ANCHOR_SLOT, decodeAnchor } from '../src/log/anchor.ts'
-import { eventsOf, filledLegs, readRecord, type RawLog, type RecordFile, type SwapRow } from '../src/log/row.ts'
+import { filledLegs, readRecord, type RecordFile, type SwapRow } from '../src/log/row.ts'
 import { books, difference, type Pair } from '../src/log/sums.ts'
 import { walk } from '../src/log/walk.ts'
+import { disagreement, scan, scanHead, type Entry } from './scan.ts'
 
 const FILE = new URL('../src/data/history.json', import.meta.url)
 const deployed = dep.contracts.hook.block
@@ -32,56 +33,14 @@ function fail(why: string): never {
   process.exit(1)
 }
 
-type Entry = RecordFile['events'][number] & { tx: Hex }
 type Old = RecordFile & { demo: unknown }
 const old = JSON.parse(readFileSync(FILE, 'utf8')) as Old
 /** A record without these fields is from before P3-03 and is read again from the start. */
 const full = process.argv.includes('--full') || !old.makers
 const from = BigInt(full ? deployed : old.readAt.block + 1)
 
-/** The endpoint serves 1,000 blocks of logs a request and limits the rate: four ranges at a time with a pause. */
-const SPAN = 1_000n
-const head = await getBlock(client)
-
-async function listed() {
-  const starts: bigint[] = []
-  for (let at = from; at <= head.number; at += SPAN) starts.push(at)
-  const all: { blockNumber: bigint; logIndex: number; transactionHash: Hex }[] = []
-  for (let i = 0; i < starts.length; i += 4) {
-    await new Promise((done) => setTimeout(done, 400))
-    const pages = await Promise.all(starts.slice(i, i + 4).map((fromBlock) => {
-      const last = fromBlock + SPAN - 1n
-      return getLogs(client, { address: HOOK, fromBlock, toBlock: last < head.number ? last : head.number })
-    }))
-    all.push(...pages.flat())
-  }
-  return all.sort((a, b) => Number(a.blockNumber - b.blockNumber) || a.logIndex - b.logIndex)
-}
-
-const receipts = new Map<Hex, Awaited<ReturnType<typeof getTransactionReceipt>>>()
-async function receiptOf(hash: Hex) {
-  const held = receipts.get(hash) ?? (await getTransactionReceipt(client, { hash }))
-  receipts.set(hash, held)
-  return held
-}
-
-const found: Entry[] = []
-for (const entry of await listed()) {
-  const receipt = await receiptOf(entry.transactionHash)
-  const log = receipt.logs.find((l) => l.logIndex === entry.logIndex)
-  if (!log || log.address.toLowerCase() !== HOOK.toLowerCase() || receipt.blockNumber !== entry.blockNumber)
-    fail(`${entry.transactionHash} log ${entry.logIndex}: the receipt does not have the listed log`)
-  const { eventName, args } = decodeEventLog({ abi: hookEventsAbi, data: log.data, topics: log.topics, strict: true })
-  const event: Entry = { name: eventName, block: Number(entry.blockNumber), logIndex: entry.logIndex, tx: entry.transactionHash, args }
-  if (eventName === 'ConfluenceSwap') {
-    // The PoolManager's Swap for this pool that follows it in the same receipt.
-    const after = eventsOf(receipt.logs as unknown as RawLog[]).find((e) => e.name === 'Swap' && e.logIndex > entry.logIndex)
-    if (after?.name !== 'Swap') fail(`${entry.transactionHash}: no Swap after the ConfluenceSwap`)
-    const { amount0, amount1, sqrtPriceX96 } = after.args
-    event.pool = { amount0: String(amount0), amount1: String(amount1), sqrtPriceX96: String(sqrtPriceX96) }
-  }
-  found.push(event)
-}
+const head = await scanHead(client)
+const found = await scan(client, from, head.number)
 
 // The walk, from what the hook's slot held at the scan's head down to where this scan started.
 const walked: SwapRow[] = []
@@ -98,11 +57,9 @@ for (;;) {
   if (result.end !== 'limit') fail(`the walk stopped at block ${result.rest?.block}: no endpoint answered it`)
   next = result.rest!
 }
-const blocksOf = (blocks: number[]) => [...new Set(blocks)].sort((a, b) => a - b).join(' ')
-const scanned = blocksOf(found.filter((e) => e.name === 'ConfluenceSwap').map((e) => e.block))
-const walkedBlocks = blocksOf(walked.map((r) => Number(r.block)))
-if (scanned !== walkedBlocks) fail(`the walk and the scan disagree.\n scan: ${scanned}\n walk: ${walkedBlocks}`)
-console.log(`walk and scan agree: ${walkedBlocks ? walkedBlocks.split(' ').length : 0} swap blocks from ${from} to ${head.number}`)
+const apart = disagreement(found, walked)
+if (apart) fail(apart)
+console.log(`walk and scan agree: ${walked.length} swaps from ${from} to ${head.number}`)
 
 // Whether the position's range was free of other ticks, as the walk read it.
 for (const event of found) {
@@ -160,7 +117,7 @@ async function demoSwap(exactIn: boolean) {
     zeroForOne: boolean; amountSpecified: bigint; legs: readonly { amountIn: bigint; amountOut: bigint; status: number }[]
   }
   const [receipt, transaction, block] = await Promise.all([
-    receiptOf(event.tx),
+    getTransactionReceipt(client, { hash: event.tx }),
     getTransaction(client, { hash: event.tx }),
     getBlock(client, { blockNumber: BigInt(event.block) }),
   ])
