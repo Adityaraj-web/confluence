@@ -1,0 +1,203 @@
+// The record first, at once; then the walk; then the walk again every 30 s while the tab is shown. Rows appear as
+// they are read. Totals are the record's until what was read reaches it: they never mix a part.
+import { readContract } from 'viem/actions'
+import { hookReadAbi } from '../abi/hook.ts'
+import type { Options } from '../chain/client.ts'
+import { HOOK, POOL_ID } from '../chain/constants.ts'
+import { EVERY_MS } from '../page/timing.ts'
+import { sameAnchor, type Anchor } from './anchor.ts'
+import type { Ev, Recorded, Slot, SwapRow } from './row.ts'
+import { totals, type Totals } from './sums.ts'
+import { walk, type Known, type Step, type WalkResult } from './walk.ts'
+
+export type { Recorded }
+
+export interface State {
+  /** Newest first. */
+  rows: SwapRow[]
+  totals: Totals
+  /** The maker events read, the record's and newer, in log order. */
+  events: Ev[]
+  /** `strategiesOf` as last read; null until then. */
+  registry: readonly Slot[] | null
+  /** 'capped': the walk stopped after 100 steps, and `more` goes on. */
+  phase: 'record' | 'upToDate' | 'noAnswer' | 'capped'
+  /** To which block the page is complete. */
+  completeTo: { block: bigint; timestamp: number | null }
+  /** The oldest row above a part that is not read. */
+  gap: bigint | null
+  /** Rows newer than the record. */
+  found: number
+  /** The latest swap that came in while the page was open. */
+  arrived: SwapRow | null
+}
+
+export interface StoreOptions extends Options { hidden?: () => boolean }
+
+const newestFirst = (a: SwapRow, b: SwapRow) => Number(b.block - a.block) || b.logIndex - a.logIndex
+const isMaker = (e: Ev) => e.name === 'MakerRegistered' || e.name === 'MakerUnregistered' || e.name === 'MakerEvicted'
+
+export function createLogStore(record: Recorded, { hidden = () => document.hidden, ...options }: StoreOptions = {}) {
+  /** The blocks read since the page opened. */
+  const read = new Map<bigint, Step>()
+  const recordTop = record.rows.reduce((max, r) => (r.block > max ? r.block : max), 0n)
+  /** What the hook's slot held at the head, as last read. */
+  let top: Anchor | null = null
+  let topAt = 0n
+  /** The totals of the last time everything down to the record was read. */
+  let wholeTotals = totals(record.rows)
+  /** The first block left unread when the walk stopped after its steps. */
+  let capped: Anchor | null = null
+  let completeTo: State['completeTo'] = record.readAt
+  let registry: readonly Slot[] | null = null
+  let registryAt: bigint | null = null
+  let looked = false
+  let arrived: SwapRow | null = null
+  let phase: State['phase'] = 'record'
+  let busy = false
+  const listeners = new Set<() => void>()
+
+  const inRecord = (next: Anchor) => {
+    const held = record.anchors.get(next.block)
+    return held !== undefined && sameAnchor(held, next)
+  }
+  const inRead = (next: Anchor) => {
+    const step = read.get(next.block)
+    return step && sameAnchor(step.anchor, next) ? step : undefined
+  }
+
+  /** The blocks reached from the head, and what is left below them. */
+  function chain() {
+    const steps: Step[] = []
+    let next = top
+    while (next && next.block > 0n && !inRecord(next)) {
+      const step = inRead(next)
+      if (!step) break
+      steps.push(step)
+      next = step.prev
+    }
+    const whole = !next || next.block === 0n || inRecord(next)
+    return { steps, next, whole }
+  }
+
+  function view(): State {
+    const { steps, next, whole } = chain()
+    // Whole: the chain and the record below where they meet. Not whole: also all that was read further down.
+    const below = next ? next.block : null
+    const older = whole ? [] : [...read.values()].filter((s) => s.anchor.block < below!)
+    const live = [...steps, ...older]
+    const held = new Set(live.map((s) => s.anchor.block))
+    const fromRecord = record.rows.filter((r) => !held.has(r.block) &&
+      (below === null || below === 0n || (whole ? r.block <= below : r.block < below)))
+    const rows = [...live.flatMap((s) => s.rows), ...fromRecord].sort(newestFirst)
+    const events = [...(record.events ?? []).filter((e) => !held.has(e.block)), ...live.flatMap((s) => s.events)]
+      .filter(isMaker)
+      .sort((a, b) => Number(a.block - b.block) || a.logIndex - b.logIndex)
+    return {
+      rows,
+      totals: whole ? (wholeTotals = totals(rows)) : wholeTotals,
+      events,
+      registry,
+      phase,
+      completeTo,
+      gap: whole ? null : (steps.at(-1)?.anchor.block ?? null),
+      found: rows.filter((r) => r.block > recordTop).length,
+      arrived,
+    }
+  }
+
+  let state = view()
+  const publish = () => {
+    state = view()
+    for (const listener of listeners) listener()
+  }
+
+  const known: Known = (next) => (inRecord(next) ? 'met' : (inRead(next)?.prev ?? null))
+  const highest = () => [...read.keys()].reduce((max, b) => (b > max ? b : max), recordTop)
+
+  /** A walk from the head names it with its first block, so that rows show at once. */
+  function keep(step: Step, fromHead: boolean) {
+    if (fromHead && step.anchor.block > highest()) top = step.anchor
+    read.set(step.anchor.block, step)
+    publish()
+  }
+
+  /** After a walk: the head it named, where it stopped and how complete the page is. */
+  function settle(result: WalkResult, fromHead: boolean, before: readonly SwapRow[]) {
+    // An endpoint behind what is already held takes nothing away. A block the chain no longer has is not reached
+    // from a later head, so it leaves the page.
+    if (fromHead && result.head && result.at! >= highest()) {
+      top = result.head
+      topAt = result.at!
+    }
+    if (result.end === 'met' || result.end === 'start') capped = null
+    else if (result.end !== 'failed' || !fromHead) capped = result.rest
+    const { whole } = chain()
+    phase = result.end === 'failed' ? 'noAnswer' : whole ? 'upToDate' : 'capped'
+    if (phase === 'upToDate' && topAt > completeTo.block) completeTo = { block: topAt, timestamp: null }
+    publish()
+    const newest = state.rows[0]
+    if (looked && newest && newest.block > (before[0]?.block ?? 0n)) {
+      arrived = newest
+      publish()
+    }
+    if (phase === 'upToDate') looked = true
+  }
+
+  async function readRegistry({ client, at }: WalkResult) {
+    const newest = state.rows[0]?.block ?? 0n
+    if (!client || at === null || (registry !== null && registryAt === newest)) return
+    try {
+      registry = await readContract(client, {
+        address: HOOK, abi: hookReadAbi, functionName: 'strategiesOf', args: [POOL_ID], blockNumber: at,
+      }) as readonly Slot[]
+      registryAt = newest
+      publish()
+    } catch {
+      // Asked again after the next walk.
+    }
+  }
+
+  async function run(job: () => Promise<void>) {
+    if (busy) return
+    busy = true
+    try {
+      await job()
+    } finally {
+      busy = false
+    }
+  }
+
+  const poll = () => run(async () => {
+    const before = state.rows
+    const stopAt = capped
+    const result = await walk({
+      ...options,
+      known: (next) => (stopAt && next.block === stopAt.block && !inRecord(next) ? 'stop' : known(next)),
+      onBlock: (step) => keep(step, true),
+    })
+    settle(result, true, before)
+    await readRegistry(result)
+  })
+
+  return {
+    get: () => state,
+    subscribe(listener: () => void) {
+      listeners.add(listener)
+      return () => void listeners.delete(listener)
+    },
+    poll,
+    /** Goes on where the walk stopped. */
+    more: () => run(async () => {
+      if (!capped) return
+      const before = state.rows
+      settle(await walk({ ...options, known, onBlock: (step) => keep(step, false), from: capped }), false, before)
+    }),
+    start() {
+      const look = () => void (hidden() || poll())
+      look()
+      const timer = setInterval(look, EVERY_MS)
+      return () => clearInterval(timer)
+    },
+  }
+}

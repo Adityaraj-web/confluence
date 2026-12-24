@@ -1,0 +1,133 @@
+// The walk: from the head back through the blocks that hold a swap. The hook's slot names the latest one, and the
+// same slot read just before that block names the one before. A block's logs are believed only if they agree with
+// the slot; when an endpoint fails, the next one goes on from the last block that checked out (P3-03).
+import { keccak256, encodeAbiParameters, numberToHex } from 'viem'
+import { readContract } from 'viem/actions'
+import { extsloadManyAbi } from '../abi/poolLog.ts'
+import { atOneBlock, type Client, type Options } from '../chain/client.ts'
+import { HOOK, POOL_ID, POOL_MANAGER, WALK_ENDPOINTS } from '../chain/constants.ts'
+import { onlyEnds, TICK_WORDS } from './alone.ts'
+import { ANCHOR_SLOT, decodeAnchor, type Anchor } from './anchor.ts'
+import { eventsOf, filledLegs, swapRows, type Ev, type RawLog, type SwapRow } from './row.ts'
+
+/** One read, at one endpoint and its head, is at most this many steps; the whole walk this many. */
+export const READ_STEPS = 25
+export const WALK_STEPS = 100
+
+/** v4-core StateLibrary: a pool's state is at keccak256(poolId, 6), its tick bitmap the mapping five slots on. */
+const POOL_SLOT = BigInt(keccak256(encodeAbiParameters([{ type: 'bytes32' }, { type: 'uint256' }], [POOL_ID, 6n])))
+export const BITMAP_SLOTS = TICK_WORDS.map((word) =>
+  keccak256(encodeAbiParameters([{ type: 'int16' }, { type: 'uint256' }], [word, POOL_SLOT + 5n])))
+
+export interface Step {
+  anchor: Anchor
+  /** The anchor of the swap block before this one. */
+  prev: Anchor
+  events: Ev[]
+  rows: SwapRow[]
+}
+
+/** What the caller already has of the block an anchor names. 'met': this and everything before. 'stop': leave the
+ *  rest. An anchor: this block is read, go on at that one. Null: read it. */
+export type Known = (next: Anchor) => 'met' | 'stop' | Anchor | null
+
+export interface WalkOptions extends Options {
+  known: Known
+  onBlock(step: Step): void
+  /** Go on from here instead of from the head. */
+  from?: Anchor
+}
+
+export type End = 'met' | 'start' | 'stopped' | 'limit' | 'failed'
+
+export interface WalkResult {
+  end: End
+  /** The block the head was read at; null when no head was read. */
+  at: bigint | null
+  /** What the hook's slot held there. */
+  head: Anchor | null
+  /** Where to go on: the first block not read. */
+  rest: Anchor | null
+  client: Client | null
+}
+
+const word = async (client: Client, block: bigint) =>
+  decodeAnchor((await client.request({ method: 'eth_getStorageAt', params: [HOOK, ANCHOR_SLOT, numberToHex(block)] }))!)
+
+/** Whether the position's range held no other tick just before the block and just after it. Null: not read. */
+async function ticksFree(client: Client, block: bigint): Promise<boolean | null> {
+  try {
+    const words = await Promise.all([block - 1n, block].map((blockNumber) => readContract(client, {
+      address: POOL_MANAGER, abi: extsloadManyAbi, functionName: 'extsload', args: [BITMAP_SLOTS], blockNumber,
+    })))
+    return words.every((answer) => onlyEnds(answer.map(BigInt)))
+  } catch {
+    return null
+  }
+}
+
+async function readBlock(client: Client, anchor: Anchor): Promise<Step> {
+  const hex = numberToHex(anchor.block)
+  const [logs, prev] = await Promise.all([
+    client.request({
+      method: 'eth_getLogs',
+      params: [{ address: [HOOK, POOL_MANAGER], topics: [null, [POOL_ID]], fromBlock: hex, toBlock: hex }],
+    }),
+    word(client, anchor.block - 1n),
+  ])
+  const events = eventsOf(logs as RawLog[])
+  const updated = events.find((e) => e.name === 'AnchorUpdated')
+  if (!updated || updated.block !== anchor.block || updated.args.snapTick !== anchor.snapTick ||
+    updated.args.emaTickX !== anchor.emaTickX || updated.args.timestamp !== anchor.timestamp)
+    throw new Error(`block ${anchor.block}: the logs do not match the hook's slot`)
+  const rows = swapRows(events)
+  if (rows.length === 0) throw new Error(`block ${anchor.block}: the slot names it, and its logs hold no swap`)
+  if (prev.block >= anchor.block) throw new Error(`block ${anchor.block}: the block before it is not lower`)
+  if (rows.some((r) => filledLegs(r.legs).length > 0)) {
+    const clean = await ticksFree(client, anchor.block)
+    for (const r of rows) r.clean = clean
+  }
+  return { anchor, prev, events, rows }
+}
+
+export async function walk({ urls = WALK_ENDPOINTS, fetchFn, timeout, known, onBlock, from }: WalkOptions): Promise<WalkResult> {
+  const read = atOneBlock({ urls, fetchFn, timeout })
+  const got: Omit<WalkResult, 'end' | 'rest'> = { at: null, head: null, client: null }
+  let next: Anchor | null = from ?? null
+  let end: End | null = null
+  let steps = 0
+  while (end === null) {
+    try {
+      await read(async (client, head) => {
+        if (!next) {
+          next = await word(client, head)
+          got.at = head
+          got.head = next
+          got.client = client
+        }
+        for (let i = 0; i < READ_STEPS; i++) {
+          for (;;) {
+            if (next.block === 0n) return void (end = 'start')
+            const have: ReturnType<Known> = known(next)
+            if (have === 'met') return void (end = 'met')
+            if (have === 'stop') return void (end = 'stopped')
+            if (!have) break
+            if (have.block >= next.block) throw new Error(`block ${next.block}: the block before it is not lower`)
+            next = have
+          }
+          if (steps === WALK_STEPS) return void (end = 'limit')
+          const step: Step = await readBlock(client, next)
+          steps++
+          got.client = client
+          onBlock(step)
+          next = step.prev
+        }
+      })
+    } catch {
+      end = 'failed'
+    }
+  }
+  // The assignments are inside the read's closure, which the compiler does not follow.
+  const how = end as End
+  return { ...got, end: how, rest: how === 'met' || how === 'start' ? null : next }
+}

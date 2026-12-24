@@ -1,0 +1,151 @@
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
+import { decodeAnchor } from '../src/log/anchor.ts'
+import { eventsOf, swapRows, type SwapRow } from '../src/log/row.ts'
+import { createLogStore, type Recorded } from '../src/log/store.ts'
+import { Node, URLS, logsOf, wordOf, type Block } from './fixtures/node.ts'
+
+const rowsOf = (blocks: Block[]): SwapRow[] => blocks.flatMap((b) => swapRows(eventsOf(logsOf(b))).map((r) => ({ ...r, clean: true })))
+const recordOf = (blocks: Block[]): Recorded => ({
+  readAt: { block: BigInt(blocks.at(-1)!.block + 5), timestamp: 1 },
+  rows: rowsOf(blocks),
+  anchors: new Map(blocks.map((b) => [BigInt(b.block), decodeAnchor(wordOf(b))])),
+  registry: [],
+})
+const OLD: Block[] = [{ block: 100 }, { block: 120 }]
+const many = (n: number) => Array.from({ length: n }, (_, i) => ({ block: 200 + i * 3 }))
+
+function start(node: Node, record = recordOf(OLD), hidden = () => false) {
+  return createLogStore(record, { urls: URLS, fetchFn: node.fetchFn, hidden })
+}
+const blocks = (rows: SwapRow[]) => rows.map((r) => Number(r.block))
+
+describe('test_P303_walk: the store', () => {
+  it('the record first, newest on top, before anything is asked', () => {
+    const store = start(new Node(OLD))
+    assert.deepEqual(blocks(store.get().rows), [120, 100])
+    assert.equal(store.get().phase, 'record')
+    assert.equal(store.get().totals.swaps, 2)
+  })
+
+  it('with no endpoint answering it stays whole and says to which block', async () => {
+    const node = new Node(OLD)
+    for (const url of URLS) node.down.add(url)
+    const store = start(node)
+    await store.poll()
+    assert.deepEqual([store.get().phase, store.get().completeTo.block, store.get().rows.length], ['noAnswer', 125n, 2])
+  })
+
+  it('newer swaps come in on top; the first catch-up is not "just now", a later swap is', async () => {
+    const node = new Node([...OLD, { block: 200 }])
+    const store = start(node)
+    await store.poll()
+    assert.deepEqual(blocks(store.get().rows), [200, 120, 100])
+    assert.deepEqual([store.get().phase, store.get().found, store.get().arrived], ['upToDate', 1, null])
+    assert.equal(store.get().totals.swaps, 3)
+    node.blocks.push({ block: 300 })
+    node.head = 310
+    await store.poll()
+    assert.equal(Number(store.get().arrived!.block), 300)
+    assert.deepEqual(blocks(store.get().rows), [300, 200, 120, 100])
+  })
+
+  it('more than 100 newer: the totals stay the record’s, the next look does not read on, "more" does', async () => {
+    const node = new Node([...OLD, ...many(105)])
+    const store = start(node)
+    await store.poll()
+    assert.equal(store.get().phase, 'capped')
+    assert.equal(store.get().rows.length, 102)
+    assert.equal(store.get().totals.swaps, 2)
+    assert.equal(store.get().gap, BigInt(200 + 5 * 3))
+    const reads = node.count('eth_getLogs')
+    await store.poll()
+    assert.equal(node.count('eth_getLogs'), reads)
+    assert.equal(store.get().phase, 'capped')
+    await store.more()
+    assert.deepEqual([store.get().phase, store.get().rows.length, store.get().totals.swaps, store.get().gap], ['upToDate', 107, 107, null])
+  })
+
+  it('a walk that fails half way leaves no hole: the next one reads the rest', async () => {
+    const node = new Node([...OLD, { block: 200 }, { block: 210 }, { block: 220 }])
+    for (const url of URLS) node.missing.set(url, new Set([210]))
+    const store = start(node)
+    await store.poll()
+    assert.deepEqual([store.get().phase, blocks(store.get().rows), store.get().totals.swaps], ['noAnswer', [220, 120, 100], 2])
+    node.missing.clear()
+    node.blocks.push({ block: 230 })
+    node.head = 240
+    await store.poll()
+    assert.deepEqual([store.get().phase, blocks(store.get().rows), store.get().totals.swaps], ['upToDate', [230, 220, 210, 200, 120, 100], 6])
+  })
+
+  it('a row the chain no longer has is dropped', async () => {
+    const node = new Node([...OLD, { block: 200 }, { block: 210 }])
+    const store = start(node)
+    await store.poll()
+    node.blocks = [...OLD, { block: 200 }, { block: 215 }]
+    node.head = 225
+    await store.poll()
+    assert.deepEqual(blocks(store.get().rows), [215, 200, 120, 100])
+    // And when nothing took its place.
+    node.blocks = [...OLD, { block: 200 }]
+    await store.poll()
+    assert.deepEqual(blocks(store.get().rows), [200, 120, 100])
+  })
+
+  it('an endpoint that is behind takes nothing away', async () => {
+    const node = new Node([...OLD, { block: 200 }])
+    const store = start(node)
+    await store.poll()
+    for (const url of URLS) node.behind.set(url, node.head - 150)
+    await store.poll()
+    assert.deepEqual(blocks(store.get().rows), [200, 120, 100])
+  })
+
+  it('the registry is read once, and again with each new swap', async () => {
+    const node = new Node(OLD)
+    const store = start(node)
+    const calls = () => node.log.filter((r) => r.method === 'eth_call').length
+    await store.poll()
+    assert.equal(calls(), 1)
+    assert.deepEqual(store.get().registry, [])
+    await store.poll()
+    assert.equal(calls(), 1)
+    node.blocks.push({ block: 200, leg: false })
+    node.head = 210
+    await store.poll()
+    assert.equal(calls(), 2)
+  })
+
+  it('rows show as they are found, newest first, before the walk ends', async () => {
+    const node = new Node([...OLD, { block: 200 }, { block: 210 }])
+    const store = start(node)
+    const seen: number[][] = []
+    store.subscribe(() => seen.push(blocks(store.get().rows)))
+    await store.poll()
+    assert.deepEqual(seen[0], [210, 120, 100])
+    assert.equal(store.get().arrived, null)
+  })
+
+  it('totals only ever go from one whole set to the next', async () => {
+    const node = new Node([...OLD, { block: 200 }])
+    const store = start(node)
+    const seen: number[] = []
+    store.subscribe(() => seen.push(store.get().totals.swaps))
+    await store.poll()
+    node.blocks.push({ block: 300 }, { block: 310 })
+    node.head = 320
+    await store.poll()
+    assert.deepEqual(seen.filter((n, i) => n !== seen[i - 1]), [3, 5])
+    assert.equal(Number(store.get().arrived!.block), 310)
+  })
+
+  it('a hidden tab reads nothing', async () => {
+    const node = new Node(OLD)
+    const store = start(node, recordOf(OLD), () => true)
+    const stop = store.start()
+    await new Promise((done) => setTimeout(done, 20))
+    stop()
+    assert.equal(node.log.length, 0)
+  })
+})
