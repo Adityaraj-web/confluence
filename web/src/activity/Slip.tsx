@@ -6,8 +6,7 @@ import { filledLegs, type Recorded, type SwapRow } from '../log/row.ts'
 import { gainOf } from '../log/sums.ts'
 import { clockTime, shortDay } from '../log/words.ts'
 import Ruler from '../swap/Ruler.tsx'
-
-export const shortAddress = (address: string) => `${address.slice(0, 6)}…${address.slice(-4)}`
+import { shortAddress } from './address.ts'
 
 const places = (token: number) => (token ? 4 : 2)
 const figure = (value: bigint, token: 0 | 1, up = false) =>

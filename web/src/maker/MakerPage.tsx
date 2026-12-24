@@ -2,7 +2,7 @@
 // and one read of the maker; until the read comes, what only the chain can say is not shown.
 import { useState, useSyncExternalStore } from 'react'
 import Frame, { Paths } from '../activity/Frame.tsx'
-import { shortAddress } from '../activity/Slip.tsx'
+import { shortAddress } from '../activity/address.ts'
 import type { Source } from '../activity/ActivityPage.tsx'
 import { TOKENS } from '../chain/constants.ts'
 import type { Recorded } from '../log/row.ts'
