@@ -922,6 +922,16 @@ Measured on Dec 24, read-only.
 6. **The link after a live swap** is in the slip's stamp line. **C4** ends with `history`, the record committed, and `watch` at 0.
 7. A page past its limit stops the work; no limit is raised.
 
-## D-121 P3-03: totals during a later walk (Dec 24, 2026)
+## D-121 P3-03: totals during a later walk (Dec 24, 2026; accepted by Adityaraj)
 
 The spec: until the walk meets the record, the totals are the record's, and they never mix a part. Once a walk has met it, a later walk keeps **the last complete totals** while it reads, and after a walk that fails half way, instead of dropping back to the record's. They are still one whole set, and the figures do not go down and up again with each new swap. The rows show as found. Before the first meeting the totals are the record's, as the spec says.
+
+## D-122 P3-03: the live walk test resumes a walk that slowness stopped (Dec 24, 2026; Adityaraj)
+
+The public endpoints sometimes leave a request unanswered past the walk's 6 s, or answer 429. The live test walks each endpoint alone, so it failed for that with nothing wrong.
+
+- **Resumed only after** a timeout, a dropped connection, a 429 or a 5xx. A missing log, a mismatched anchor, a wrong row or any other bad answer fails at once.
+- **How:** from the last block that checked out, through the page's own walk (`from`). `walk` now also returns what stopped it (`error`); the page does not read it. The patience is test code (`test/fixtures/resume.ts`).
+- **Three per endpoint**, shared by its two walks. Each is printed with the endpoint and block, and so is every fault.
+- **Unchanged:** the 6 s timeout, the endpoint order, the assertions. "Two requests with nothing new" counts the walk that finished, not a stopped one before it.
+- **Not covered:** a failed bitmap read, which does not stop the walk; and P3-02's live tests. Figures in `docs/evidence/p3-03-index.md`.

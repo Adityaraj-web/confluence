@@ -20,18 +20,37 @@ From the head to the pool's start, with nothing known (`pnpm --dir web run test:
 - 24 requests: the head, its word, two a block, and two bitmap reads for each of the five blocks with a filled leg. The page adds one `strategiesOf` on load.
 - The table is one run. Read the seconds as rough.
 
-## Tenderly is sometimes slow to answer (open)
-Of seven full `test:live` runs, three passed and four failed one or two tests. In the three failing runs whose output was kept, each failure was Tenderly alone: a request with no answer in the walk's 6 s, so the walk on that one endpoint ended as `failed`. No wrong answer and no disagreement with the scan was seen.
+## Slow endpoints (D-122)
+**Before D-122.** Of seven full `test:live` runs, three passed and four failed one or two tests. In the three failing runs whose output was kept, each failure was the walk on Tenderly alone, with a request unanswered in 6 s. The fourth has no output, so its cause is not known.
 
-150 reads of the hook's slot at old blocks, one at a time:
+**After D-122**, the full suite twenty times in a row, every output in `p3-03-live-runs/`:
+
+| Runs | Code | Passed all 22 | Failed one test |
+| --- | --- | ---: | ---: |
+| 01 to 10 | `cda22ee` | 9 | 1 (run 02) |
+| 11 to 20 | `9b6f6dd` | 7 | 3 (runs 12, 17, 19) |
+
+All four failures are a request unanswered in time. None is a wrong answer, a missing log or a disagreement.
+
+| Run | Test | What did not answer |
+| --- | --- | --- |
+| 02 | P3-02 rehearsal, drpc | `eth_blockNumber` |
+| 12 | P3-02 rehearsal, publicnode | the quoter's `eth_call` |
+| 17 | P3-02 rehearsal, drpc | the quoter's `eth_call` |
+| 19 | P3-03 walk, Tenderly | the bitmap's `eth_call` |
+
+- **Resumes:** nine, in seven runs (six on Tenderly, three on drpc). No walk that was resumed failed to finish.
+- **Not only Tenderly:** drpc and publicnode left requests unanswered too.
+- **A failed bitmap read is not covered.** It does not stop the walk: the row is shown with no pool-alone figure, as the spec says, so there is nothing to resume, and the row then differs from the record's in `clean`. Seen twice: run 19 (no answer) and a trial before the runs (Tenderly, HTTP 429, `trial-429.txt`).
+- **Runs 01 to 10 lack some fault lines.** The test's printing threw on a request with no params (`eth_blockNumber`). After a timeout only the line was lost; after a 429, a 5xx or a dropped connection the thrown error would have replaced the real one and stopped the resume. No walk test failed in those runs. Fixed, with tests, in `9b6f6dd`.
+
+150 reads of the hook's slot at old blocks, one at a time, taken before the runs:
 
 | Endpoint | Median | 99th | Over 6 s |
 | --- | ---: | ---: | ---: |
 | unichain.drpc.org | 200 ms | 832 ms | 0 |
 | mainnet.unichain.org | 293 ms | 1,003 ms | 0 |
 | gateway.tenderly.co | 355 ms | 10,574 ms | 2 (one past 20 s) |
-
-The page asks Tenderly only after the other two have failed, and the next look goes on where the walk stopped. The test and the timeout are unchanged.
 
 ## Walk against log scan
 `pnpm --dir web history` (a full run, since the old record had none of the new fields):
@@ -63,9 +82,9 @@ At block 67358026 the maker holds what its starting balances and the recorded fi
 The record: 9,671 B, 1,922 B gzipped (limit 60,000; it was 1,616 B before the new fields).
 
 ## Tests
-- Unit: 302 pass (201 before). The new ones were run red first, for want of the modules, except two store tests added after the store; undoing each fix makes them fail.
-- Live, read-only: 22 tests; the walk on Tenderly alone fails at times (above), the rest pass.
-- Browser: 100 of 100 pass, on the build with the stub.
+- Unit: 320 pass (201 before C1). The new ones were run red first, except two store tests added after the store (undoing each fix makes them fail) and two of D-122's cases (the 429 with an error body, and the params case of the printing).
+- Live, read-only: 22 tests. 16 of 20 full runs pass all of them; the other four each fail one on a slow endpoint (above).
+- Browser: 100 of 100 pass, on the build with the stub. Not run again for D-122: no page imports what changed.
 - `git diff main --stat -- contracts scripts deployments reference`: empty. No forge run.
 
 ## Mutations
