@@ -935,3 +935,12 @@ The public endpoints sometimes leave a request unanswered past the walk's 6 s, o
 - **Three per endpoint**, shared by its two walks. Each is printed with the endpoint and block, and so is every fault.
 - **Unchanged:** the 6 s timeout, the endpoint order, the assertions. "Two requests with nothing new" counts the walk that finished, not a stopped one before it.
 - **Not covered:** a failed bitmap read, which does not stop the walk; and P3-02's live tests. Figures in `docs/evidence/p3-03-index.md`.
+
+## D-123 P3-03: C1's review (Dec 24, 2026; Adityaraj)
+
+- **This pool only.** The hook serves any pool. The log scan asks the hook and the PoolManager for logs whose first topic is the pool's id, and the record's reader leaves other pools' entries out.
+- **A swap the hook did not report** (an amount past `int128`) is in the record as a `Swap` entry and reads back as a row the pool filled alone. Scan and walk are compared swap by swap (transaction and log index), not block by block.
+- **A failed tick read** is asked again at each later look, endpoint by endpoint. Until then the totals stay at the last complete ones.
+- **`history` reads to two blocks behind the head** (D-64).
+- **The water's figures with no decimals** cut what was paid, as the reference does; with two they still add up to the headline.
+- The scan moved from `history.ts` to `web/scripts/scan.ts`, so that it can be tested and `watch` can use it.

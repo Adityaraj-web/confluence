@@ -87,6 +87,9 @@ The record: 9,671 B, 1,922 B gzipped (limit 60,000; it was 1,616 B before the ne
 - Browser: 100 of 100 pass, on the build with the stub. Not run again for D-122: no page imports what changed.
 - `git diff main --stat -- contracts scripts deployments reference`: empty. No forge run.
 
+## After the review (D-123)
+Five fixes, each red first. `history --full` afterwards: 13 events, the six rows and `demo` unchanged (only `readAt` differs); walk and scan agree on 6 swaps from 66532630 to 67365464; the books add up. One live run: 22 of 22, no faults (`p3-03-live-runs/run-21-review.txt`). Unit tests: 328.
+
 ## Mutations
 Each applied, the unit suite run, the file restored:
 
