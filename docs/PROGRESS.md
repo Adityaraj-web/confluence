@@ -534,3 +534,13 @@ Entry format:
 - **Before the merge, Adityaraj's, on the preview:** Lighthouse on `/swap` (accessibility 100) and its `frame-ancestors` header.
 - **Follow-ups:** the faucet's source on Blockscout, uploaded by hand (`contracts/out-faucet/standard-input.json`); progress lines sit below the fold at 1520x730.
 - **Next:** P3-03. The merge of this branch makes swapping public.
+
+## 2026-12-24 · P3-02 · Adityaraj · Merged, with the checks left from before it
+- **Merged** to `main` (PR #17, `ce85c52`).
+- **Lighthouse on `/swap`** (Adityaraj, as the P3-03 spec gives them): accessibility 100 mobile and desktop; performance 98 mobile, 100 desktop.
+- **Header:** `content-security-policy: frame-ancestors 'none'` on the live `/swap` (Dec 24; checked again with `curl` the same day).
+- **Hidden-tab river test:** its first wait is 15 s (was Playwright's 5 s), for that test only.
+
+## 2026-12-24 · P3-03 · Adityaraj · Plan approved
+- **Plan:** read-only; all [VERIFY] answered except the preview path (C2). Eleven corrections to the spec, D-109 to D-119; the choices at approval, D-120. No daily job (D-103).
+- **Next:** C1, the data. No page code.

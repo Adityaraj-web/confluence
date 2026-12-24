@@ -883,3 +883,41 @@ Changes D-58's listing source. Blockscout's API now answers scripts with a Cloud
 ## D-101 P3-02: two sentences that could be untrue (Dec 23, 2026)
 
 Adityaraj's change to the approved look, made in the build and in `docs/design/p3-02-swap.html`. A stopped press says "The price moved past your limit. Nothing was sent." whether or not anything was signed (before: "while you were signing"). A wallet under the gas threshold is told "This wallet doesn’t have enough ETH on Unichain to pay for gas.", whether it holds some or none (before: "has no ETH").
+
+## D-102 to D-108 P3-03: the spec's seven decisions (Dec 24, 2026; approved by Adityaraj)
+
+Reasons and measurements are in `docs/specs/P3-03-activity.md`.
+
+- **D-102 The index is the hook's own storage plus a committed record.** The hook's first slot holds the block of the latest swap, so the swaps are walked back block by block from the head to the record. No server, no database, no job that writes. Amends D-99: the full log scan stays, as the check on the walk.
+- **D-103 No daily GitHub job.** The spec offered one; Adityaraj said no. `pnpm --dir web watch` is run by hand. It exits 0 when all is clear, 1 on a problem, and 2 with "NOT CHECKED" printed when no endpoint answers: by hand, that must not look like a pass.
+- **D-104 Two more HTML pages, no router** (as D-74). The record ships as its own file, not inside the JavaScript.
+- **D-105 "The pool alone" is computed from the swap's own log**, never from today's state, and not shown where that can't be done exactly.
+- **D-106 No trader's address.** A swap links to its transaction. No list per person, no search by address, no labels. The page never asks who sent a swap.
+- **D-107 The water of the record is engraved and still.** Living water stays on Home and Swap.
+- **D-108 viem's offchain-lookup code is left out of every bundle.** None of our contracts use CCIP read.
+
+## D-109 to D-119 P3-03: what the plan found wrong in the spec (Dec 24, 2026; all eleven accepted by Adityaraj)
+
+Measured on Dec 24, read-only.
+
+- **D-109 The pool-alone maths steps as v4 does.** v4 also splits a step at each tick-bitmap word edge (276,420 up, 276,480 down, both inside the position). Against the Lens, one step is off by about 5e11 wei on exact output across 276,420 and by 1 wei at 2,500 exact input; stepping at the edges gives 0 wei. The five live swaps cross no edge, so edge-crossing Lens fixtures are added.
+- **D-110 The position is a constant.** `Ruler.tsx` took it from `recorded.ts`, which puts all of `recorded.json` (11.3 kB gzip) in any page that draws a ruler; `/activity` would have been at 127,244 B of 130,000 before any code of its own. A test keeps the constant equal to the record.
+- **D-111 The Ruler gets an optional label as well as the pin below**: its faint pin's words are about a rehearsal. `/swap` draws what it did.
+- **D-112 No pool-alone figure when another tick is initialized inside the position.** The log's liquidity is only the active one, so a position added away from the price would leave it unchanged and the figure would overstate the gain.
+- **D-113 The record holds times.** Registry events and the pool's opening carry none.
+- **D-114 The books compare at one block**: the walk complete to the block the maker was read at, and the rows up to it.
+- **D-115 `budget.ts` exempts the record's own file** from its check for the history's events. The 60,000 B limit is gzipped.
+- **D-116 "Nothing new" on load is three requests**, not two: `strategiesOf` is compared with the record's `registry`, once on load and again with each new swap.
+- **D-117 A known block is met only if its anchor matches too** (tick, EMA, timestamp), so a reorganised block with another swap is read again.
+- **D-118 The file list grows**: `Header.tsx`, `Record.tsx`, `SwapView.tsx`, `model.ts`, `swap.css`, `scripts/abis.ts`, `scripts/pool.ts` with a new `poolState.ts`, `package.json`, `e2e/chain.ts`, the state galleries, new specs and fixtures.
+- **D-119 Small:** the recorded-events test ignores the new `pool` key and takes the first 13; "No maker then." after a maker has left; a `?tx=` with several swaps picks the first; a maker known only by strategy hash is "a maker"; the drift is shown to the nearest 0.1% with a trailing .0 dropped; with no job, churn (D-48) is noticed only when `watch` is run.
+
+## D-120 P3-03: choices made when the plan was approved (Dec 24, 2026; Adityaraj)
+
+1. **Other ticks:** both bitmap words in one `extsload(bytes32[])` call per block, at b-1 and at b: two requests a swap. A failed read shows the row with no pool-alone figure. A position added and removed around one swap inside one block still passes.
+2. **`/swap`'s header on a phone:** first only hide "Maker" at 430 px and below. Keep it if the header is one row and the wallet label does not wrap from 320 to 430 px, connected or not; otherwise smaller type and gaps at 430 px and below, and the nav on its own row below 344 px. Reported at C3.
+3. **`watch`** exits 0, 1 or 2 (D-103).
+4. **"No maker yet."** before the first registration ever; **"No maker then."** after a maker has left.
+5. **`pnpm --dir web pool`** prints the same after its reading moves to `poolState.ts`; both outputs are shown for one block.
+6. **The link after a live swap** is in the slip's stamp line. **C4** ends with `history`, the record committed, and `watch` at 0.
+7. A page past its limit stops the work; no limit is raised.

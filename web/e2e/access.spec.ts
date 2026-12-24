@@ -7,12 +7,12 @@ import { wet } from './pixels.ts'
 const DESKTOP = { width: 1440, height: 900 }
 const PHONE = { width: 390, height: 844 }
 
-async function open(page: Page, size = DESKTOP, still = true) {
+async function open(page: Page, size = DESKTOP, still = true, firstQuoteMs?: number) {
   await new Chain().attach(page)
   await page.setViewportSize(size)
   if (still) await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
-  await expect(page.locator('.quote .src')).toContainText('Read from the contract')
+  await expect(page.locator('.quote .src')).toContainText('Read from the contract', { timeout: firstQuoteMs })
   await page.evaluate(() => document.fonts.ready.then(() => undefined))
 }
 
@@ -208,7 +208,8 @@ test('test_P301_contextLoss: the flat river stands in while the WebGL context is
 })
 
 test('test_P301_hiddenTabDoesNotDraw: the loop rests while the tab is hidden', async ({ page }) => {
-  await open(page, DESKTOP, false)
+  // The moving river under software GL holds the page's thread, so the first quote can take longer than 5 s.
+  await open(page, DESKTOP, false, 15_000)
   const first = await drawn(page)
   await expect.poll(() => drawn(page)).toBeGreaterThan(first)
   await setHidden(page, true)
