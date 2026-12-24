@@ -3,6 +3,7 @@ import { describe, it } from 'node:test'
 import { decodeAnchor } from '../src/log/anchor.ts'
 import { eventsOf, swapRows, type SwapRow } from '../src/log/row.ts'
 import { createLogStore, type Recorded } from '../src/log/store.ts'
+import { liveLine } from '../src/log/words.ts'
 import { Node, URLS, logsOf, wordOf, type Block } from './fixtures/node.ts'
 
 const rowsOf = (blocks: Block[]): SwapRow[] => blocks.flatMap((b) => swapRows(eventsOf(logsOf(b))).map((r) => ({ ...r, clean: true })))
@@ -162,6 +163,20 @@ describe('test_P303_walk: the store', () => {
     const calls = node.count('eth_call')
     await store.poll()
     assert.equal(node.count('eth_call'), calls)
+  })
+
+  it('“Just now” gives way to “Up to date” at the next look that finds nothing new', async () => {
+    const node = new Node([...OLD])
+    const store = start(node)
+    await store.poll()
+    node.blocks.push({ block: 200 })
+    node.head = 1_100
+    await store.poll()
+    assert.match(liveLine(store.get()).text, /^Just now: /)
+    node.head = 1_200
+    await store.poll()
+    assert.equal(store.get().arrived, null)
+    assert.equal(liveLine(store.get()).text, 'Up to date at block 1,198.')
   })
 
   it('a hidden tab reads nothing', async () => {

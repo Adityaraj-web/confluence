@@ -141,6 +141,10 @@ export function createLogStore(record: Recorded, { hidden = () => document.hidde
     if (looked && newest && newest.block > (before[0]?.block ?? 0n)) {
       arrived = newest
       publish()
+    } else if (arrived && fromHead && phase === 'upToDate') {
+      // “Just now” lasts until a look finds nothing new.
+      arrived = null
+      publish()
     }
     if (phase === 'upToDate') looked = true
   }
