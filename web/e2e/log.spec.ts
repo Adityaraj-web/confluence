@@ -217,6 +217,22 @@ test('test_P303_makerStates: in, out for band and for drift, one way out, severa
   await expect(page.locator('.ok.bad')).toHaveText('It holds 25 mUSDC more than these swaps explain.')
 })
 
+test('test_P303_riverRows: a second eviction keeps its reason, and the rows that are no swap stand as notes', async ({ page }) => {
+  await state(page, 'activity', 'Evicted twice')
+  const second = page.locator('.log li', { hasText: 'The second time in a day.' })
+  await expect(second).toContainText('It had nothing left to fill with')
+  await expect(second.locator('b')).toHaveClass('alarm')
+  // The two sentences are two lines.
+  const tops = await second.locator('.what .q').evaluateAll((all) => all.map((e) => e.getClientRects()[0]!.y))
+  expect(tops[1]! - tops[0]!).toBeGreaterThan(10)
+  await state(page, 'activity', 'Reading newer swaps')
+  await expect(page.getByRole('button', { name: 'Read the swaps between' })).toHaveCount(0)
+  await state(page, 'activity', 'Forty swaps')
+  await expect(page.locator('.log li.note .row .what button')).toHaveText('Further upstream')
+  await page.getByRole('button', { name: 'Further upstream' }).click()
+  await expect(swaps(page)).toHaveCount(46)
+})
+
 /** Tabs through a page: every stop shows where it is, and is in view. */
 async function tabbed(page: Page, stops: number) {
   const seen: string[] = []
