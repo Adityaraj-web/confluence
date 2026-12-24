@@ -76,7 +76,11 @@ describe('test_P303_words', () => {
     assert.equal(driftPercent(250), '2.5%')
   })
 
-  it('the two figures on the water add up to the headline’s paid, 1,000 random amounts', () => {
+  it('with no decimals on the water, what was paid is cut, as the reference does', () => {
+    assert.deepEqual(waterFigures(at(67_143_046), 0), { maker: '557', pool: '454' })
+  })
+
+  it('the two figures on the water add up to what was paid: rounded up at 2 places, cut at 0; 1,000 random amounts', () => {
     // A fixed generator, so a failure repeats.
     let seed = 0x2545f491n
     const random = (below: bigint) => (seed = (seed * 6_364_136_223_846_793_005n + 1n) % (1n << 64n)) % below
@@ -89,7 +93,8 @@ describe('test_P303_words', () => {
       for (const places of [0, 2]) {
         const { maker, pool } = waterFigures({ ...at(67_137_473), zeroForOne, paid, makerIn, poolIn: paid - makerIn }, places)
         const step = one / 10n ** BigInt(places)
-        assert.equal(number(maker) + number(pool), (paid + step - 1n) / step, `${paid} ${makerIn} at ${places}`)
+        const whole = places === 0 ? paid / step : (paid + step - 1n) / step
+        assert.equal(number(maker) + number(pool), whole, `${paid} ${makerIn} at ${places}`)
         assert.equal(number(maker), makerIn / step)
       }
     }

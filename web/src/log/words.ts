@@ -47,12 +47,13 @@ export function underLine(row: SwapRow, alone: Alone, hadMaker: boolean): { text
   return { text: `${shown} ${row.exactIn ? 'more' : 'cheaper'} than the pool alone`, gain: true }
 }
 
-/** The two figures on a row's water. They add up to what the headline says was paid. */
+/** The two figures on a row's water. At two places they add up to what the headline says was paid; with none, what
+ *  was paid is cut, as the reference does. */
 export function waterFigures(row: SwapRow, places: number) {
   const { decimals } = sides(row)[0]
   const step = 10n ** BigInt(decimals - places)
   const maker = row.makerIn / step
-  const pool = (row.paid + step - 1n) / step - maker
+  const pool = (places === 0 ? row.paid / step : (row.paid + step - 1n) / step) - maker
   return { maker: cut(maker * step, decimals, places), pool: cut(pool * step, decimals, places) }
 }
 
