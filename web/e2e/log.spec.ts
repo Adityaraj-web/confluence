@@ -11,6 +11,10 @@ import { activity, ACTIVITY, HEAD_TIME, made, MAKERS, type ActivityName, type Ma
 import { FROZEN_FILE as file, frozenRecord as record } from '../test/fixtures/frozen.ts'
 import { Chain, serveFrozen } from './chain.ts'
 
+// Without the config's software GL, as logLive.spec.ts (D-130): neither page uses WebGL, and under it a page of the
+// gallery took up to 12 s to draw, past the 5 s a load is given.
+test.use({ launchOptions: { args: [] } })
+
 const DESKTOP = { width: 1440, height: 900 }
 const PHONE = { width: 390, height: 844 }
 const GALLERY = 'http://localhost:4179'

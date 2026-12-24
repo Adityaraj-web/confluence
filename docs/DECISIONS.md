@@ -1026,6 +1026,8 @@ The reference counts its noise from the source and alternates the lean down the 
 
 The browser tests start Chromium with SwiftShader, which `/swap`'s and Home's WebGL need. It also draws `/activity`'s SVG on a software GPU: each frame of the opening river took about half a second and the page stopped for 10 to 20 s. `e2e/logLive.spec.ts` runs without those flags: the river opens in 1.09 s with no gap over 33 ms, five runs of five. Nothing was measured on a real phone; C4 sees an arrival there.
 
+**`e2e/log.spec.ts` too** (Dec 24). One full run failed on a gallery page that took over 5 s to show its heading. Timed over 25 loads of three states: with software GL the slowest took 7.7 to 12.4 s, without it 0.5 to 1.4 s. No assertion or wait is changed.
+
 ## D-131 P3-03: making room in Home's header (Dec 24, 2026; Adityaraj)
 
 With "Activity" added, "GitHub" reached over the river and `test_P301_geometry` failed at 821, 900, 1280 and 1366 px; it needed up to 60 px back. In `web/src/index.css`, which is added to the spec's file list:
