@@ -944,3 +944,54 @@ The public endpoints sometimes leave a request unanswered past the walk's 6 s, o
 - **`history` reads to two blocks behind the head** (D-64).
 - **The water's figures with no decimals** cut what was paid, as the reference does; with two they still add up to the headline.
 - The scan moved from `history.ts` to `web/scripts/scan.ts`, so that it can be tested and `watch` can use it.
+
+## D-124 P3-03: what /activity and /maker leave out of their bundles (Dec 24, 2026; Adityaraj)
+
+`/maker` passed 130,000 B at C2 (130,086). No limit was raised; two changes, each its own commit.
+
+| Gzipped JS, B | home | swap | activity | maker |
+| --- | ---: | ---: | ---: | ---: |
+| `shortAddress` in its own file, so `/maker` does not carry the slip | 142,636 | 155,724 | 128,378 | 129,311 |
+| `demo.setupTxs` and every `constructorArgs` of `unichain.json` left out | 141,091 | 154,181 | 126,837 | 127,770 |
+| End of C2 | 141,091 | 154,181 | 127,083 | 127,914 |
+
+The record is 1,863 B of 60,000 and the fonts 81,140 B of 90,000. A build whose code asks for a field left out fails; a build with `CONFLUENCE_DEPLOYMENTS` naming another file still works.
+
+## D-125 P3-03: each row of the river is its own swap's (Dec 24, 2026; Adityaraj)
+
+The reference counts its noise from the source and alternates the lean down the list, so "Further upstream" moved the top row's banks by up to 48 px and a slip opened on a phone moved the rows above it by 9 px.
+
+- Bend, bank roughness and engraving are seeded by the swap (`block * 31 + logIndex`), and height is measured from the row's own middle. A row changes only where it joins a neighbour that changed.
+- Every join sits on the column's middle, so a row's bend does not depend on its neighbours and thin water always meanders. The bend starts at 0.4 of the way from the middle to the join.
+- The seam runs true at a swap's middle, so the width there is the maker's share.
+- "Just now: …" goes back to "Up to date at block N." at the next look that finds nothing new.
+
+## D-126 P3-03: C2 against the reference (Dec 24, 2026)
+
+`web/e2e/shots-log.ts` shoots every state at 1520x730, 1440x900, 1024x768 and 390x844, beside the reference's, and prints every box or font more than 1.5 px off.
+
+**Fixed after comparing:** a break was drawn while the swaps between were still being read; a second eviction lost its reason; "Further upstream" was not a row of the river; "Not all are read yet" gave the wrong date; thin water ran straight where neighbours leaned alike; a row's second line was 1 px a line tighter; the maker page's sums and bars sat 4 to 6 px off; with no maker the sums block collapsed; the line between two makers ran through the number.
+
+**Left, made-up data** (the build prices invented swaps with its own maths, the reference types them in):
+- Amounts, gains, percentages, sums, ruler pins, slip figures and the block in "Up to date at block" differ. "A swap arrives" got 246.37 mMUMB, not 245.83.
+- "Forty swaps": 46 swaps, 51%, 94.79 mUSDC + 137.51 mMUMB; the reference types 43, 52%, 61.23 + 58.41. The sums are 16 to 22 px wider.
+- "Forty fills": 45 fills and larger books; the first date under the channel is 26 Dec, not 21 Dec; at 390 "earned in fees" wraps to a second line and everything below is 68 px lower.
+
+**Left, the river** (D-125):
+- Each row leans its own way, not by turns, so labels sit up to about 40 px to the other side.
+- Banks and engraving differ row by row. The thin water has shorter, squarer bends and returns to the middle at every join.
+- Beside an open slip the land's contour lines run straight; the reference's still wander.
+- A maker's stream meets the river on a straighter stretch, so the junction is more angular.
+- Which share's number fits differs on some rows: at 1024, one row shows 448.32 and another hides 454.03, the other way round in the reference; a 500 row shows 275 where the reference's shows none.
+
+**Left, content:**
+- "Evicted twice" shows each eviction's reason, as the spec asks; the reference shows none. Those rows are taller.
+- "Forty fills" draws the newest 40, as the spec says; the reference draws all 44.
+- A direction that is out has a full-width dry bed. In the two "Out" states the reference keeps the second at 96%: the page knows no size for a direction that can take nothing.
+- The books' empty corner is a `td`, not a `th` (an empty header fails axe). It looks the same.
+
+**No reference state** (looked at alone): two makers (the second is "a maker" when its address is unknown), one direction out, the maker still being read, and both pages from the record.
+
+**Until C3:** neither page reads the chain, so `/maker` says "Reading the maker…" and shows no "On chain now" and no two prices.
+
+**Also not as the reference:** the river's `svg` is outside the `ol`; a row is named by its own words, not an `aria-label`.

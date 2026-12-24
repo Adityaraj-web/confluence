@@ -551,3 +551,12 @@ Entry format:
 - **Sizes:** home 141,455 B, swap 154,071 B.
 - **Choice:** D-121 (totals during a later walk).
 - **Next:** C2, both pages from the record and fixtures. Then C3 live, C4 the live swap.
+
+## 2026-12-24 · P3-03 · Adityaraj · C2, the pages
+- **Built:** `/activity` and `/maker` from the record and fixtures; every state on `states-log.html`; browser tests (`e2e/log.spec.ts`); screenshots of every state at four sizes (`e2e/shots-log.ts`).
+- **Sizes:** home 141,091 B, swap 154,181 B, activity 127,083 B, maker 127,914 B (D-124).
+- **Checks:** unit 382, typecheck, lint, build, e2e 109/109 (20.8 min). `contracts/`, `scripts/`, `deployments/` and `reference/` are as on `main`.
+- **Screenshots:** the build's 80 are committed in `web/screenshots/log/`; the side-by-sides are not (the script makes them again).
+- **Choices:** D-124 (what the bundles leave out), D-125 (the river), D-126 (every difference from the reference).
+- **For C3:** `/maker` needs the live read, with 2,086 B left; "Try a swap of 1,000" pays mUSDC even when only the other direction is in; the preview path and its header are still to check.
+- **Next:** Adityaraj reads the screenshots and pushes for a preview. Then C3.
