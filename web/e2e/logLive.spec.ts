@@ -1,20 +1,18 @@
 // /activity and /maker with a chain behind them: the built pages, the walk and the maker's read answered by the walk's
 // scripted node, whose blocks go on from the record's last.
 import { expect, test, type Page } from '@playwright/test'
-import { readFileSync } from 'node:fs'
 import { numberToHex } from 'viem'
-import { readRecord, type RecordFile } from '../src/log/row.ts'
+import { frozenRecord as record } from '../test/fixtures/frozen.ts'
 import { Node, type Block } from '../test/fixtures/node.ts'
-import { attachLog, Chain, setHidden } from './chain.ts'
+import { attachLog, Chain, serveFrozen, setHidden } from './chain.ts'
 import { MockWallet } from './mockWallet.ts'
 
 // Without the config's software GL, which /swap's and Home's WebGL need and these pages don't: it also rasterises SVG
 // on a software GPU, where each frame of the opening river takes half a second and the page stops for 10 to 20 s.
 test.use({ launchOptions: { args: [] } })
 
-const file = JSON.parse(readFileSync(new URL('../src/data/history.json', import.meta.url), 'utf8')) as RecordFile
-const record = readRecord(file)
-/** The record was read at this block; the node's swaps come after it. */
+/** The pages are given the frozen record, so that their counts hold however long the committed one grows.
+ *  It was read at this block; the node's swaps come after it. */
 const TOP = Number(record.readAt.block)
 const last = [...record.anchors.values()].reduce((a, b) => (b.block > a.block ? b : a))
 const LAST_WORD = numberToHex(
@@ -29,6 +27,13 @@ function chainAfter(...after: number[]) {
   return node
 }
 
+/** The chain's three endpoints, and the frozen record in place of the committed one. */
+async function attach(page: Page, node: Node, hold?: Parameters<typeof attachLog>[2]) {
+  const served = await serveFrozen(page)
+  await attachLog(page, node, hold)
+  return served
+}
+
 const live = (page: Page) => page.locator('.live').first()
 const swaps = (page: Page) => page.locator('.log li[data-kind="swap"]')
 const count = (page: Page) => page.locator('.sums dd').first()
@@ -41,10 +46,11 @@ async function look(page: Page) {
 
 test('test_P303_arrives: a swap lands while the page is open: announced, drawn, the choice and the view unmoved', async ({ page }) => {
   const node = chainAfter()
-  await attachLog(page, node)
+  const served = await attach(page, node)
   await page.setViewportSize({ width: 1440, height: 700 })
   await page.goto('/activity')
   await expect(live(page)).toHaveText(upTo(TOP + 300))
+  expect(served(), 'the page was not given the frozen record').toBeGreaterThan(0)
   await swaps(page).nth(2).locator('.row').click()
   await page.evaluate(() => scrollTo(0, 220))
   const slip = await page.locator('.slipbox').textContent()
@@ -94,7 +100,7 @@ test('test_P303_catchUp: the totals stay the record’s until the walk meets it'
   let release!: () => void
   const held = new Promise<void>((done) => { release = done })
   // The slot before the oldest of the three: the step that would meet the record.
-  await attachLog(page, node, async (method, params) => {
+  await attach(page, node, async (method, params) => {
     if (method === 'eth_getStorageAt' && Number(params[2]) === TOP + 9) await held
   })
   await page.goto('/activity')
@@ -109,7 +115,7 @@ test('test_P303_catchUp: the totals stay the record’s until the walk meets it'
 test('test_P303_notAllRead: after 100 steps the walk stops, says so, and goes on when asked', async ({ page }) => {
   test.setTimeout(150_000)
   const node = chainAfter(...Array.from({ length: 105 }, (_, i) => 10 + i * 2))
-  await attachLog(page, node)
+  await attach(page, node)
   await page.goto('/activity')
   // A hundred blocks, four requests each.
   await expect(live(page)).toHaveText(/^Many swaps since \d+ \w+\. Not all are read yet\.$/, { timeout: 60_000 })
@@ -126,7 +132,7 @@ test('test_P303_notAllRead: after 100 steps the walk stops, says so, and goes on
 
 test('test_P303_hiddenTab: a hidden tab asks nothing, and looks at once when it is shown', async ({ page }) => {
   const node = chainAfter()
-  await attachLog(page, node)
+  await attach(page, node)
   await page.clock.install()
   await page.goto('/activity')
   await expect(live(page)).toHaveText(upTo(TOP + 300))
@@ -149,7 +155,7 @@ test('test_P303_hiddenTab: a hidden tab asks nothing, and looks at once when it 
 test('test_P303_makerLive: the maker is read with each look, and silence is said', async ({ page }) => {
   const node = chainAfter()
   node.makerFails = true
-  await attachLog(page, node)
+  await attach(page, node)
   await page.goto('/maker')
   const silent = page.locator('#maker .live.bad')
   const most = page.locator('.take .most')
@@ -211,7 +217,7 @@ test('test_P303_links: from Home and Swap to the two pages, and between them', a
   await between('/swap')
   // The other two pages ask the chain other things.
   await page.unrouteAll({ behavior: 'ignoreErrors' })
-  await attachLog(page, chainAfter())
+  await attach(page, chainAfter())
   await between('/activity')
   await between('/maker')
 })

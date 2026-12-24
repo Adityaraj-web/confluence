@@ -1,13 +1,12 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
 import { limits } from '../src/maker/channel.ts'
 import { makerView, readMaker } from '../src/maker/model.ts'
 import type { Hex } from '../src/chain/reader.ts'
-import { readRecord, type Ev, type RecordFile } from '../src/log/row.ts'
+import type { Ev } from '../src/log/row.ts'
+import { frozenRecord as record } from './fixtures/frozen.ts'
 import { maker, OTHERS, type MakerStateName } from './fixtures/logStates.ts'
 
-const record = readRecord(JSON.parse(readFileSync(new URL('../src/data/history.json', import.meta.url), 'utf8')) as RecordFile)
 const view = (name: MakerStateName, choice: string | null = null) => {
   const { state, read } = maker(record, name)
   return makerView(state, record, read, choice)

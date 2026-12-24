@@ -1,12 +1,10 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
 import { keyOf, listItems, readTx } from '../src/activity/list.ts'
-import { readRecord, type RecordFile } from '../src/log/row.ts'
 import { liveLine } from '../src/log/words.ts'
+import { frozenRecord as record } from './fixtures/frozen.ts'
 import { activity, type ActivityName } from './fixtures/logStates.ts'
 
-const record = readRecord(JSON.parse(readFileSync(new URL('../src/data/history.json', import.meta.url), 'utf8')) as RecordFile)
 const list = (name: ActivityName, shown = 25) => {
   const { state, times } = activity(record, name)
   return listItems(state, { opened: record.opened!, times }, shown)

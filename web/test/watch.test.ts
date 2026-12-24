@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
 import { createClient, encodeAbiParameters, encodeEventTopics, http } from 'viem'
 import { unichain } from 'viem/chains'
@@ -9,9 +8,9 @@ import { hookEventsAbi } from '../src/abi/hook.ts'
 import { HOOK, POOL_ID } from '../src/chain/constants.ts'
 import type { Hex } from '../src/chain/reader.ts'
 import type { RecordFile } from '../src/log/row.ts'
+import { FROZEN_FILE as file } from './fixtures/frozen.ts'
 import { logsOf, Node, txOf, URLS, type Block } from './fixtures/node.ts'
 
-const file = JSON.parse(readFileSync(new URL('../src/data/history.json', import.meta.url), 'utf8')) as RecordFile
 const TOP = file.readAt.block
 const MAKER = `0x${'ab'.repeat(20)}` as Hex
 const HASH = `0x${'cd'.repeat(32)}` as Hex

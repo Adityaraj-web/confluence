@@ -1,4 +1,4 @@
-// Every state of /activity and /maker, from the committed record and made-up swaps. The made-up swaps are priced by
+// Every state of /activity and /maker, from the frozen record (frozen.ts) and made-up swaps. The made-up swaps are priced by
 // the page's own maths, so their figures agree with each other. For the tests, the screenshots and states-log.html.
 import { POSITION } from '../../src/chain/constants.ts'
 import { sqrtPriceAtTick } from '../../src/chain/guard.ts'
@@ -9,7 +9,7 @@ import type { Ev, Recorded, Slot, SwapRow } from '../../src/log/row.ts'
 import type { State } from '../../src/log/store.ts'
 import { books, totals } from '../../src/log/sums.ts'
 
-// The made-up swaps go on from here: the block and time the record was read at C4, after its last swap. Their times
+// The made-up swaps go on from here: the block and time the frozen record was read at, after its last swap. Their times
 // are written from HEAD_TIME, so that each stays newer than every recorded one.
 export const HEAD = 67_400_788n
 export const HEAD_TIME = 1_798_149_147

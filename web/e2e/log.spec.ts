@@ -1,4 +1,5 @@
-// /activity and /maker: the built pages drawing the record, and every state from fixtures (states-log.html).
+// /activity and /maker: the built pages drawing the frozen record (test/fixtures/frozen.ts), and every state from
+// fixtures (states-log.html). One test gives them the committed record, which grows.
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
@@ -7,14 +8,13 @@ import { createServer, type ViteDevServer } from 'vite'
 import { ENDPOINTS } from '../src/chain/constants.ts'
 import { readRecord, type RecordFile, type SwapRow } from '../src/log/row.ts'
 import { activity, ACTIVITY, HEAD_TIME, made, MAKERS, type ActivityName, type MakerStateName } from '../test/fixtures/logStates.ts'
-import { Chain } from './chain.ts'
+import { FROZEN_FILE as file, frozenRecord as record } from '../test/fixtures/frozen.ts'
+import { Chain, serveFrozen } from './chain.ts'
 
 const DESKTOP = { width: 1440, height: 900 }
 const PHONE = { width: 390, height: 844 }
 const GALLERY = 'http://localhost:4179'
 
-const file = JSON.parse(readFileSync(new URL('../src/data/history.json', import.meta.url), 'utf8')) as RecordFile
-const record = readRecord(file)
 const newestFirst = [...record.rows].reverse()
 
 let server: ViteDevServer
@@ -35,11 +35,13 @@ async function open(page: Page, path: string, size = DESKTOP) {
   const chain = new Chain()
   for (const url of ENDPOINTS) chain.down.add(url)
   await chain.attach(page)
+  const served = await serveFrozen(page)
   await page.setViewportSize(size)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto(path)
   await expect(page.locator('h1')).toBeVisible()
   await expect(page.locator(path.startsWith('/maker') ? '.chan' : '.log .row').first()).toBeVisible()
+  expect(served(), 'the page was not given the frozen record').toBeGreaterThan(0)
   await settled(page)
 }
 
@@ -71,6 +73,22 @@ test('test_P303_recordFirst: with no endpoint answering, /activity is complete a
   // What only the chain can say is not shown until it is read.
   await expect(page.locator('.books')).not.toContainText('On chain now')
   await expect(page.locator('#maker .live.bad')).toHaveText('Unichain didn’t answer.')
+})
+
+test('test_P303_recordFirst: the built pages draw the committed record, whatever its length', async ({ page }) => {
+  const committed = readRecord(
+    JSON.parse(readFileSync(new URL('../src/data/history.json', import.meta.url), 'utf8')) as RecordFile)
+  const chain = new Chain()
+  for (const url of ENDPOINTS) chain.down.add(url)
+  await chain.attach(page)
+  await page.goto('/activity')
+  const day = new Date(committed.readAt.timestamp * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })
+  await expect(page.locator('.live')).toHaveText(
+    `Unichain didn’t answer. This is complete to block ${committed.readAt.block.toLocaleString('en-US')}, ${day}.`)
+  await expect(page.locator('.sums dd').first()).toHaveText(committed.rows.length.toLocaleString('en-US'))
+  await page.goto('/maker')
+  // With or without a maker: the record may come to hold either.
+  await expect(page.locator('.who')).toContainText(`${committed.registry.length} of 6 places taken`)
 })
 
 /** A picture with the page's text taken off the water, to be read by colour. */
