@@ -33,6 +33,9 @@ h1{font-size:clamp(38px,min(3.9vw,6.4vh),56px);line-height:1}
 .log{position:relative;--when:128px;--run:290px}
 .log ol{margin:0;padding:0;list-style:none}
 .log>svg{position:absolute;left:var(--when);top:0;width:var(--run);height:100%;display:block;overflow:visible;pointer-events:none;z-index:0}
+/* A swap that arrives goes in at the top. The browser keeps what is being read where it is by holding to a row; the
+   river's drawing starts above them all and would not move. */
+.log>svg{overflow-anchor:none}
 .log li{position:relative;z-index:1}
 .row{display:grid;grid-template-columns:var(--when) var(--run) minmax(0,1fr);align-items:center;min-height:108px;text-decoration:none;color:inherit;width:100%;border:0;background:none;padding:0;text-align:left;font:inherit;line-height:1.35;border-radius:0}
 .row:hover{background:none;color:inherit} .row:hover .what b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}

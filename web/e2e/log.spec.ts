@@ -59,7 +59,8 @@ test('test_P303_recordFirst: with no endpoint answering, /activity is complete a
   await open(page, '/activity')
   await expect(swaps(page)).toHaveCount(6)
   const day = new Date(file.readAt.timestamp * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })
-  await expect(page.locator('.live')).toHaveText(`Complete to block ${file.readAt.block.toLocaleString('en-US')}, ${day}.`)
+  await expect(page.locator('.live')).toHaveText(
+    `Unichain didn’t answer. This is complete to block ${file.readAt.block.toLocaleString('en-US')}, ${day}.`)
   await expect(page.locator('.sums dd').first()).toHaveText('6')
   await expect(page.locator('.log li').last()).toContainText('The pool opens')
   await open(page, '/activity/')
@@ -69,7 +70,7 @@ test('test_P303_recordFirst: with no endpoint answering, /activity is complete a
   await expect(page.locator('.books')).toContainText('So it should hold')
   // What only the chain can say is not shown until it is read.
   await expect(page.locator('.books')).not.toContainText('On chain now')
-  await expect(page.locator('#maker')).toContainText('Reading the maker…')
+  await expect(page.locator('#maker .live.bad')).toHaveText('Unichain didn’t answer.')
 })
 
 /** A picture with the page's text taken off the water, to be read by colour. */

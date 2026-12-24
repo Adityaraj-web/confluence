@@ -7,7 +7,7 @@ import type { State } from '../log/store.ts'
 import { makerPercent } from '../log/sums.ts'
 import { clockTime, liveLine, shortDay, waterFigures } from '../log/words.ts'
 import Frame, { Paths } from './Frame.tsx'
-import { keyOf, listItems, PAGE, readTx, type Item } from './list.ts'
+import { keyOf, listItems, PAGE, readTx, swapKey, type Item } from './list.ts'
 import { at, river, widthOf, type Mark, type Path, type Seg } from './river.ts'
 import Slip from './Slip.tsx'
 
@@ -18,6 +18,8 @@ export interface Source {
   more(): Promise<void>
 }
 
+/** How long the river takes to open for a swap that has just arrived, as the reference's. */
+const OPEN_MS = 1_100
 /** At this width and narrower the slip opens under its row. */
 const THIN = '(max-width: 1060px)'
 const useThin = () => useSyncExternalStore(
@@ -53,8 +55,11 @@ const seedOf = (item: Item) => {
   return { gap: 1, more: 2, source: 3 }[item.kind]
 }
 
-/** The river for these rows, measured where the page has put them. */
-function draw(wrap: HTMLElement, items: readonly Item[], events: State['events']): Drawing {
+/** The river for these rows, measured where the page has put them. `opening`: the row whose water is still coming in,
+ *  and how far, 0 to 1. */
+function draw(
+  wrap: HTMLElement, items: readonly Item[], events: State['events'], opening: { key: string; grown: number } | null,
+): Drawing {
   const box = wrap.getBoundingClientRect()
   const svg = wrap.querySelector(':scope > svg')!
   const column = wrap.querySelector<HTMLElement>('.run')
@@ -75,7 +80,7 @@ function draw(wrap: HTMLElement, items: readonly Item[], events: State['events']
     if (item.kind !== 'swap') return seg
     const { paid, got, zeroForOne, makerIn, legs } = item.row
     const filled = filledLegs(legs)
-    seg.w = widthOf(usdc(zeroForOne ? paid : got), W)
+    seg.w = widthOf(usdc(zeroForOne ? paid : got), W) * (opening?.key === item.key ? opening.grown : 1)
     seg.s = paid === 0n ? 0 : Number((makerIn * 10_000n) / paid) / 10_000
     seg.dry = legs.length > 0 && filled.length === 0 && seg.w > 12
     if (filled.length > 1) {
@@ -132,14 +137,31 @@ export default function ActivityPage({ source, record, search }: {
 
   const wrap = useRef<HTMLDivElement>(null)
   const [drawing, setDrawing] = useState<Drawing | null>(null)
+  const arrived = state.arrived ? swapKey(state.arrived) : null
+  /** Since when the river has been opening for the swap that arrived last. Reduced motion: it is simply there. */
+  const opened = useRef<{ key: string; since: number } | null>(null)
   useLayoutEffect(() => {
     const element = wrap.current!
-    const redraw = () => setDrawing(draw(element, items, state.events))
-    redraw()
+    if (arrived && opened.current?.key !== arrived)
+      opened.current = { key: arrived, since: matchMedia('(prefers-reduced-motion: reduce)').matches ? -OPEN_MS : performance.now() }
+    let frame = 0
+    const redraw = () => {
+      const at = opened.current
+      const t = at ? Math.min(1, (performance.now() - at.since) / OPEN_MS) : 1
+      setDrawing(draw(element, items, state.events, at && { key: at.key, grown: 1 - (1 - t) ** 3 }))
+      return t
+    }
+    const step = () => {
+      if (redraw() < 1) frame = requestAnimationFrame(step)
+    }
+    step()
     const sizes = new ResizeObserver(redraw)
     sizes.observe(element)
-    return () => sizes.disconnect()
-  }, [items, state.events, chosen, thin])
+    return () => {
+      cancelAnimationFrame(frame)
+      sizes.disconnect()
+    }
+  }, [items, state.events, chosen, thin, arrived])
 
   const line = liveLine(state)
   const { swaps, gain } = state.totals
