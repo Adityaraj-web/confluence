@@ -16,7 +16,7 @@ import { sameAnchor } from '../../src/log/anchor.ts'
 import { filledLegs, readRecord, type RecordFile, type SwapRow } from '../../src/log/row.ts'
 import { books, difference, type Pair } from '../../src/log/sums.ts'
 import { walk, type Step } from '../../src/log/walk.ts'
-import { patientWalk, RESUMES, slowness } from '../fixtures/resume.ts'
+import { patientWalk, RESUMES, slowness, watched } from '../fixtures/resume.ts'
 
 const file = JSON.parse(readFileSync(new URL('../../src/data/history.json', import.meta.url), 'utf8')) as RecordFile
 const record = readRecord(file)
@@ -26,28 +26,6 @@ const seen: Record<string, string | number>[] = []
 const budgets = new Map(WALK_ENDPOINTS.map((url) => [url, { left: RESUMES }]))
 const why = (error: unknown) => (error ? `${slowness(error) ?? 'not slowness'}: ${(error as Error).message.split('\n')[0]}` : '')
 
-/** fetch, counted, with every fault printed: the walk itself says only that it stopped. */
-function watched(url: string, count: () => void): typeof fetch {
-  const host = new URL(url).host
-  return async (input, init) => {
-    count()
-    const { method, params } = JSON.parse(String(init?.body)) as { method: string; params: unknown[] }
-    const started = performance.now()
-    const fault = (what: string) => console.log(
-      `fault: ${host} ${method} ${JSON.stringify(params).slice(0, 120)} after ${Math.round(performance.now() - started)} ms: ${what}`)
-    try {
-      const response = await fetch(input, init)
-      const body = await response.clone().text()
-      if (!response.ok || body.includes('"error"')) fault(`HTTP ${response.status} ${body.slice(0, 200)}`)
-      return response
-    } catch (error) {
-      const { name, message, cause } = error as Error & { cause?: { code?: string } }
-      fault(`${name} ${message} ${cause?.code ?? ''}`)
-      throw error
-    }
-  }
-}
-
 describe('test_P303_walkLive', () => {
   after(() => console.table(seen))
 
@@ -55,7 +33,7 @@ describe('test_P303_walkLive', () => {
     it(`${new URL(url).host}: down to the start, the record’s rows`, { timeout: 120_000 }, async () => {
       let requests = 0
       let resumes = 0
-      const fetchFn = watched(url, () => requests++)
+      const fetchFn = watched(url, () => requests++, console.log)
       const budget = budgets.get(url)!
       const say = (line: string) => (resumes++, console.log(line))
       const steps: Step[] = []
@@ -81,7 +59,7 @@ describe('test_P303_walkLive', () => {
       let resumes = 0
       let read = 0
       const result = await patientWalk({
-        urls: [url], fetchFn: watched(url, () => requests++), onBlock: () => read++,
+        urls: [url], fetchFn: watched(url, () => requests++, console.log), onBlock: () => read++,
         known: (next) => {
           const held = record.anchors.get(next.block)
           return held && sameAnchor(held, next) ? 'met' : null

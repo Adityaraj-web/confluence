@@ -32,3 +32,27 @@ export async function patientWalk(
     note(`resume: ${host} from ${from ? `block ${from.block}` : 'the head'} after ${why}; ${budget.left} left`)
   }
 }
+
+/** fetch, counted, with every fault printed: the walk itself says only that it stopped. */
+export function watched(
+  url: string, count: () => void, print: (line: string) => void, inner: typeof fetch = fetch,
+): typeof fetch {
+  const host = new URL(url).host
+  return async (input, init) => {
+    count()
+    const { method, params } = JSON.parse(String(init?.body)) as { method: string; params: unknown[] }
+    const started = performance.now()
+    const fault = (what: string) => print(
+      `fault: ${host} ${method} ${JSON.stringify(params ?? []).slice(0, 120)} after ${Math.round(performance.now() - started)} ms: ${what}`)
+    try {
+      const response = await inner(input, init)
+      const body = await response.clone().text()
+      if (!response.ok || body.includes('"error"')) fault(`HTTP ${response.status} ${body.slice(0, 200)}`)
+      return response
+    } catch (error) {
+      const { name, message, cause } = error as Error & { cause?: { code?: string } }
+      fault(`${name} ${message} ${cause?.code ?? ''}`)
+      throw error
+    }
+  }
+}

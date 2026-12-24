@@ -117,7 +117,14 @@ export class Node {
     this.log.at(-1)!.block = at
     const i = this.faults.findIndex((f) => f.method === method && (f.block === undefined || f.block === at))
     const fault = i < 0 ? undefined : this.faults.splice(i, 1)[0]!.fault
-    if (fault === 'slow') await new Promise((done) => setTimeout(done, 200))
+    // As fetch does, a slow request rejects when its caller gives up on it.
+    if (fault === 'slow') await new Promise<void>((done, fail) => {
+      const timer = setTimeout(done, 200)
+      init?.signal?.addEventListener('abort', () => {
+        clearTimeout(timer)
+        fail(new DOMException('This operation was aborted', 'AbortError'))
+      })
+    })
     if (fault === 'drop') throw new TypeError('fetch failed')
     if (fault === 'garbled') return new Response('{"jsonrpc":', { headers })
     if (fault === 'rpcError') return json({ error: { code: -32000, message: 'missing trie node' } })

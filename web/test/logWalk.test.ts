@@ -3,7 +3,7 @@ import { describe, it } from 'node:test'
 import { decodeAnchor, type Anchor } from '../src/log/anchor.ts'
 import { walk, type Known, type Step, type WalkOptions } from '../src/log/walk.ts'
 import { Node, URLS, wordOf, type Block } from './fixtures/node.ts'
-import { patientWalk, RESUMES, slowness } from './fixtures/resume.ts'
+import { patientWalk, RESUMES, slowness, watched } from './fixtures/resume.ts'
 
 /** The record holds these blocks: the walk meets them by block, tick, EMA and time. */
 const recordOf = (blocks: Block[]): Known => (next) =>
@@ -216,6 +216,23 @@ describe('test_P303_walk: the live test’s resume (D-122)', () => {
       assert.equal(logsAsked(node, 120), 1)
       assert.equal(slowness(got.error), null)
     })
+  }
+
+  // eth_blockNumber has no params, and the printed line must cope.
+  for (const [name, method] of [['a request with params', 'eth_getLogs'], ['one with none', 'eth_blockNumber']] as const) {
+    for (const [kind, fault] of [['a 429', 429], ['a dropped connection', 'drop'], ['a slow answer', 'slow']] as const) {
+      it(`the live test’s printing leaves the error as it was: ${kind} on ${name}`, async () => {
+        const node = new Node(chain)
+        node.faults.push({ method, fault })
+        const lines: string[] = []
+        const result = await patientWalk({
+          urls: [URLS[0]!], fetchFn: watched(URLS[0]!, () => {}, (line) => lines.push(line), node.fetchFn), timeout: 50,
+          known: () => null, onBlock: () => {},
+        }, { left: RESUMES }, () => {})
+        assert.equal(result.end, 'start')
+        assert.equal(lines.filter((l) => l.startsWith(`fault: a.test ${method} `)).length, 1)
+      })
+    }
   }
 
   it('a missing log is never retried', async () => {
