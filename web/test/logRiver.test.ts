@@ -43,6 +43,41 @@ describe('test_P303_riverShape', () => {
     }
   })
 
+  // Small rows, as the river has between swaps: a maker joins at the middle one, or leaves it.
+  const around = (kind: 'joins' | 'leaves') => {
+    const before = kind === 'leaves'
+    const thin = [3, 5, 8].map((seed, i) => seg(36 + i * 72, {
+      seed, h: 72, w: 5, s: 0, above: i === 1 ? !before : i === 0 ? !before : before, below: i === 1 ? before : i === 2 ? before : !before,
+    }))
+    return { g: thin[1]!, ...river(thin, [{ kind, seg: 1 }], 290, 216) }
+  }
+
+  it('the thin water curves into its joins without a kink: its bend runs the whole half row', () => {
+    const thin = [3, 5, 8, 13, 21, 34, 55, 89].map((seed, i) => seg(36 + i * 72, { seed, h: 72, w: 5, s: 0 }))
+    const { points } = river(thin, [], 290, 576)
+    for (let i = 1; i < points.length; i++) {
+      const moved = Math.abs((points[i]!.L + points[i]!.R) / 2 - (points[i - 1]!.L + points[i - 1]!.R) / 2)
+      assert.ok(moved <= 3, `at y ${points[i]!.y}: ${moved.toFixed(1)} px sideways in one step`)
+    }
+  })
+
+  for (const [kind, side] of [['joins', -1], ['leaves', 1]] as const)
+    it(`where a maker ${kind}, the jade in the thin water ends at its stream, and the stream ends on the river`, () => {
+      const { g, points, paths } = around(kind)
+      const meets = g.y + side * 14
+      for (const p of points.filter((p) => Math.abs(p.y - g.y) <= g.h / 2)) {
+        // The side of the meeting that the maker's water is on: above it where it joins, below it where it leaves.
+        const past = (p.y - meets) * side
+        if (past >= 2) assert.ok((p.M - p.L) / (p.R - p.L) > 0.4, `y ${p.y}: no jade on the maker's side of its stream`)
+        if (past <= -2) assert.ok(p.M - p.L < 0.1, `y ${p.y}: a stub of jade past the stream, ${(p.M - p.L).toFixed(1)} px`)
+      }
+      const stream = paths.find((p) => p.stroke === (kind === 'joins' ? '#0B645B' : 'url(#dry)'))!
+      const [x, y] = stream.d.split(' ').slice(-2).map(Number) as [number, number]
+      const bank = at(points, y)
+      assert.equal(y, meets)
+      assert.ok(x >= bank.L && x <= bank.R, `the stream ends at ${x}, the water there is ${bank.L.toFixed(1)} to ${bank.R.toFixed(1)}`)
+    })
+
   it('the line between two makers’ shares stops short of the number written across it', () => {
     const [W, H] = [290, 108]
     const g = seg(54, { s: 0.55, splits: [0.64] })

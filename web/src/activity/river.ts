@@ -47,6 +47,8 @@ const SILT = '#C18E53'
 const FOAM = '#F8F6EA'
 /** Half the height a share's label takes across its row's middle, in px. */
 const LABEL = 13
+/** A maker's stream meets the river this far above a row's middle where it joins, and below it where it leaves. */
+const MEETS = 14
 const STEP = 3
 
 const smooth = (a: number, b: number, v: number) => {
@@ -94,16 +96,18 @@ export function river(segs: readonly Seg[], marks: readonly Mark[], W: number, H
     for (let v = Math.ceil(from / STEP) * STEP; v < to; v += STEP) if (v > from) heights.push(v)
     heights.push(to)
     const seed = g.seed * 13.37
+    // The thin water is half jade while the maker is there: from where its stream arrives, or up to where it turns off.
+    const met = marks.find((m) => m.seg === k)?.kind
+    const turn = met === 'joins' ? -MEETS : met === 'leaves' ? MEETS : 0
     return heights.map((v) => {
       const t = Math.abs(v) / (g.h / 2)
       const b = 1 - smooth(0.16, 1, t)
       const w = thread + (Math.max(g.w, thread) - thread) * b
-      const next = v < 0 ? k - 1 : k + 1
-      // Every join sits on the column's middle, so a row's bend is its own and the thin water always meanders. The
-      // bend starts well away from the row's middle.
-      const x = segs[next] ? middle(k) + (cx - middle(k)) * smooth(0.4, 1, t) : middle(k)
+      // Every join sits on the column's middle, and so do the river's two ends: a row's bend is its own, whatever is
+      // beside it, and the thin water always meanders. The bend runs the whole half row, so no join has a kink.
+      const x = middle(k) + (cx - middle(k)) * smooth(0, 1, t)
       const share = g.s > 0 ? g.s : 0
-      const thin = (v < 0 ? g.above : g.below) ? 0.5 : 0
+      const thin = (v < turn ? g.above : g.below) ? 0.5 : 0
       const sh = share ? thin + (share - thin) * smooth(0, 0.5, b) : g.w <= thread ? thin : thin * (1 - smooth(0, 0.2, b))
       const rough = Math.min(1, b * 1.6) * Math.min(1, g.w / 70)
       const e1 = (noise(v * 0.045 + seed) * 5 + noise(v * 0.17 + seed + 40) * 2) * rough
@@ -195,12 +199,14 @@ export function river(segs: readonly Seg[], marks: readonly Mark[], W: number, H
     const p = at(points, g.y)
     if (kind === 'joins' || kind === 'leaves') {
       const s = kind === 'joins' ? 1 : -1
+      // The bank where the stream meets it: the river has bent by then.
+      const bank = at(points, g.y - s * MEETS).L
       paths.push({
-        d: `M-6 ${g.y + s * 30}C${W * 0.2} ${g.y + s * 32} ${W * 0.34} ${g.y + s * 4} ${p.L + 2} ${g.y - s * 14}`,
+        d: `M-6 ${g.y + s * 30}C${W * 0.2} ${g.y + s * 32} ${W * 0.34} ${g.y + s * 4} ${bank + 2} ${g.y - s * MEETS}`,
         stroke: kind === 'joins' ? JADE : DRY, width: kind === 'joins' ? 9 : 11, round: true,
       })
       if (kind === 'joins') paths.push({
-        d: `M-2 ${g.y + s * 29}C${W * 0.2} ${g.y + s * 31} ${W * 0.34} ${g.y + s * 4} ${p.L} ${g.y - s * 13}`,
+        d: `M-2 ${g.y + s * 29}C${W * 0.2} ${g.y + s * 31} ${W * 0.34} ${g.y + s * 4} ${bank} ${g.y - s * (MEETS - 1)}`,
         stroke: '#32A794', width: 1.6, dash: '22 9 8 12',
       })
     } else if (kind === 'source') {

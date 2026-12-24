@@ -962,7 +962,9 @@ The record is 1,863 B of 60,000 and the fonts 81,140 B of 90,000. A build whose 
 The reference counts its noise from the source and alternates the lean down the list, so "Further upstream" moved the top row's banks by up to 48 px and a slip opened on a phone moved the rows above it by 9 px.
 
 - Bend, bank roughness and engraving are seeded by the swap (`block * 31 + logIndex`), and height is measured from the row's own middle. A row changes only where it joins a neighbour that changed.
-- Every join sits on the column's middle, so a row's bend does not depend on its neighbours and thin water always meanders. The bend starts at 0.4 of the way from the middle to the join.
+- Every join sits on the column's middle, and so do the river's two ends, so a row's bend is its own whatever is beside it and thin water always meanders.
+- The bend runs the whole way from a row's middle to its join, as the reference's does. It first started at 0.4 of the way, which kinked the thin water at the joins (Adityaraj, at C2's approval).
+- Where a maker joins, the thin water's jade begins where its stream meets the river, 14 px above the row's middle; where one leaves, it ends where the stream turns off, 14 px below. Running it to the middle left a stub past the stream. Adityaraj asked for the join; the leave is its mirror.
 - The seam runs true at a swap's middle, so the width there is the maker's share.
 - "Just now: …" goes back to "Up to date at block N." at the next look that finds nothing new.
 
@@ -979,9 +981,9 @@ The reference counts its noise from the source and alternates the lean down the 
 
 **Left, the river** (D-125):
 - Each row leans its own way, not by turns, so labels sit up to about 40 px to the other side.
-- Banks and engraving differ row by row. The thin water has shorter, squarer bends and returns to the middle at every join.
+- Banks and engraving differ row by row. The thin water has the reference's curve but returns to the middle at every join, so where two neighbours lean alike it swings out and back; at the river's two ends it bends to the middle too, where the reference's runs straight out.
+- The jade in the thin water stops at a maker's stream; the reference runs it 14 px past, to the row's middle.
 - Beside an open slip the land's contour lines run straight; the reference's still wander.
-- A maker's stream meets the river on a straighter stretch, so the junction is more angular.
 - Which share's number fits differs on some rows: at 1024, one row shows 448.32 and another hides 454.03, the other way round in the reference; a 500 row shows 275 where the reference's shows none.
 
 **Left, content:**
