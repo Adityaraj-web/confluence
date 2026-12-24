@@ -56,13 +56,21 @@ export interface WalkResult {
 const word = async (client: Client, block: bigint) =>
   decodeAnchor((await client.request({ method: 'eth_getStorageAt', params: [HOOK, ANCHOR_SLOT, numberToHex(block)] }))!)
 
-/** Whether the position's range held no other tick just before the block and just after it. Null: not read. */
-async function ticksFree(client: Client, block: bigint): Promise<boolean | null> {
+/** Whether the position's range held no other tick just before the block and just after it. */
+async function ticksAt(client: Client, block: bigint): Promise<boolean> {
+  const words = await Promise.all([block - 1n, block].map((blockNumber) => readContract(client, {
+    address: POOL_MANAGER, abi: extsloadManyAbi, functionName: 'extsload', args: [BITMAP_SLOTS], blockNumber,
+  })))
+  return words.every((answer) => onlyEnds(answer.map(BigInt)))
+}
+
+/** A filled leg and no verdict on the ticks: its figure, and so the totals, are not known yet. */
+export const ticksUnread = (row: SwapRow) => row.clean === null && filledLegs(row.legs).length > 0
+
+/** The ticks of a block again, after a read that failed: each endpoint in turn. Null: none answered. */
+export async function rereadTicks(block: bigint, { urls = WALK_ENDPOINTS, fetchFn, timeout }: Options = {}) {
   try {
-    const words = await Promise.all([block - 1n, block].map((blockNumber) => readContract(client, {
-      address: POOL_MANAGER, abi: extsloadManyAbi, functionName: 'extsload', args: [BITMAP_SLOTS], blockNumber,
-    })))
-    return words.every((answer) => onlyEnds(answer.map(BigInt)))
+    return (await atOneBlock({ urls, fetchFn, timeout })((client) => ticksAt(client, block))).value
   } catch {
     return null
   }
@@ -86,7 +94,8 @@ async function readBlock(client: Client, anchor: Anchor): Promise<Step> {
   if (rows.length === 0) throw new Error(`block ${anchor.block}: the slot names it, and its logs hold no swap`)
   if (prev.block >= anchor.block) throw new Error(`block ${anchor.block}: the block before it is not lower`)
   if (rows.some((r) => filledLegs(r.legs).length > 0)) {
-    const clean = await ticksFree(client, anchor.block)
+    // A failed read does not stop the walk: the row has no figure until the read is asked again.
+    const clean = await ticksAt(client, anchor.block).catch(() => null)
     for (const r of rows) r.clean = clean
   }
   return { anchor, prev, events, rows }

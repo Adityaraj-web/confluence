@@ -1,5 +1,6 @@
 // The record first, at once; then the walk; then the walk again every 30 s while the tab is shown. Rows appear as
-// they are read. Totals are the record's until what was read reaches it: they never mix a part.
+// they are read. Totals are the record's until what was read reaches it: they never mix a part, and they wait for
+// a tick read that failed.
 import { readContract } from 'viem/actions'
 import { hookReadAbi } from '../abi/hook.ts'
 import type { Options } from '../chain/client.ts'
@@ -8,7 +9,7 @@ import { EVERY_MS } from '../page/timing.ts'
 import { sameAnchor, type Anchor } from './anchor.ts'
 import type { Ev, Recorded, Slot, SwapRow } from './row.ts'
 import { totals, type Totals } from './sums.ts'
-import { walk, type Known, type Step, type WalkResult } from './walk.ts'
+import { rereadTicks, ticksUnread, walk, type Known, type Step, type WalkResult } from './walk.ts'
 
 export type { Recorded }
 
@@ -95,7 +96,7 @@ export function createLogStore(record: Recorded, { hidden = () => document.hidde
       .sort((a, b) => Number(a.block - b.block) || a.logIndex - b.logIndex)
     return {
       rows,
-      totals: whole ? (wholeTotals = totals(rows)) : wholeTotals,
+      totals: whole && !live.some((s) => s.rows.some(ticksUnread)) ? (wholeTotals = totals(rows)) : wholeTotals,
       events,
       registry,
       phase,
@@ -158,6 +159,18 @@ export function createLogStore(record: Recorded, { hidden = () => document.hidde
     }
   }
 
+  /** A tick read that failed is asked again at each later look. */
+  async function askAgain(blocks: readonly bigint[]) {
+    for (const block of blocks) {
+      const step = read.get(block)
+      if (!step?.rows.some(ticksUnread)) continue
+      const clean = await rereadTicks(block, options)
+      if (clean === null) continue
+      read.set(block, { ...step, rows: step.rows.map((r) => (ticksUnread(r) ? { ...r, clean } : r)) })
+      publish()
+    }
+  }
+
   async function run(job: () => Promise<void>) {
     if (busy) return
     busy = true
@@ -171,12 +184,15 @@ export function createLogStore(record: Recorded, { hidden = () => document.hidde
   const poll = () => run(async () => {
     const before = state.rows
     const stopAt = capped
+    // Those that failed at an earlier look: this look's own are left to the next one.
+    const unread = [...read.values()].filter((s) => s.rows.some(ticksUnread)).map((s) => s.anchor.block)
     const result = await walk({
       ...options,
       known: (next) => (stopAt && next.block === stopAt.block && !inRecord(next) ? 'stop' : known(next)),
       onBlock: (step) => keep(step, true),
     })
     settle(result, true, before)
+    await askAgain(unread)
     await readRegistry(result)
   })
 

@@ -140,6 +140,30 @@ describe('test_P303_walk: the store', () => {
     assert.equal(Number(store.get().arrived!.block), 310)
   })
 
+  it('a tick read that failed is asked again at each look, endpoint by endpoint; until then the totals wait', async () => {
+    const node = new Node([...OLD, { block: 200 }])
+    node.ticksFail = true
+    const store = start(node)
+    await store.poll()
+    const before = store.get().totals
+    assert.deepEqual([store.get().rows[0]!.clean, before.swaps], [null, 2])
+    await store.poll()
+    assert.deepEqual([store.get().rows[0]!.clean, store.get().totals.swaps], [null, 2])
+
+    node.ticksFail = false
+    // The first endpoint fails once more; the second answers.
+    node.faults.push({ method: 'eth_call', fault: 503 })
+    await store.poll()
+    const after = store.get().totals
+    assert.deepEqual([store.get().rows[0]!.clean, after.swaps], [true, 3])
+    assert.ok(after.gain[1] > before.gain[1])
+    assert.ok(node.log.some((r) => r.url === URLS[1] && r.method === 'eth_call' && r.block === 199))
+    // And once it is known, it is not asked for again.
+    const calls = node.count('eth_call')
+    await store.poll()
+    assert.equal(node.count('eth_call'), calls)
+  })
+
   it('a hidden tab reads nothing', async () => {
     const node = new Node(OLD)
     const store = start(node, recordOf(OLD), () => true)
