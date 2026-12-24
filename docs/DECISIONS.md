@@ -997,3 +997,49 @@ The reference counts its noise from the source and alternates the lean down the 
 **Until C3:** neither page reads the chain, so `/maker` says "Reading the maker…" and shows no "On chain now" and no two prices.
 
 **Also not as the reference:** the river's `svg` is outside the `ol`; a row is named by its own words, not an `aria-label`.
+
+## D-127 P3-03: C3, the pages read the chain (Dec 24, 2026)
+
+1. **The maker is read with each look**, at the block the walk was read at, from one endpoint (`web/src/maker/makerReader.ts`): `strategiesOf`, the Lens's `makerLimits`, two Aqua balances each and slot0. A failed read says "Unichain didn’t answer."; an earlier read stays, with its block. A lagging endpoint's older read does not replace a newer one.
+2. **Books, fills and fees take only a whole walk's rows.** The books compare when the walk has reached the block of the maker's read.
+3. **A tab shown again looks at once** and starts its 30 s again.
+4. **An arriving swap** opens over 1.1 s, as in the reference; with reduced motion it is simply there. It is marked as arrived when first listed, so it is never drawn whole and then opened. The chosen swap and the view do not move: the river's `svg` is left out of the browser's scroll anchoring, which would otherwise hold to it.
+5. **"Try a swap of 1,000"** pays a token the maker can take now, mUSDC if both, and there is no link if neither.
+6. **"See it in Activity"** follows a live swap only; a rehearsal sends nothing.
+7. **Four existing browser tests changed**, none loosened: `/activity` and `/maker` with no endpoint now say "Unichain didn’t answer." (`log.spec`); the live swap's slip has two links, so the Uniscan one is found by name (`swapWallet.spec`); two focus orders gain the new links (`access.spec`, `swap.spec`).
+
+## D-128 P3-03: the phone header on `/swap` (Dec 24, 2026; D-120's rule applied)
+
+- **Hiding "Maker" alone is not enough:** the wallet label wraps at 320, 340 and 360 px (two lines, header 75 px), connected or not; from 375 to 430 px it fits.
+- So D-120's other branch: smaller mark, gaps and type on a phone, smaller again below 375 px, and below 344 px the links on a row of their own (header 104 px). "Maker" shows at every width.
+- **Two widths D-120 did not name:** with four links the label also wrapped at 431 and at 561 px, so the small sizes run to 479 px and Home and GitHub stay hidden to 620 px.
+- **Measured:** 344 to 1024 px, connected or not, one row and one line of label; 64 px high to 479 px, 72 px above (`test_P303_swapHeader`).
+- Home keeps "Activity" on phones.
+
+## D-129 P3-03: what `watch` calls a problem (Dec 24, 2026)
+
+- **Churn (D-48):** a maker evicted twice within 24 hours, or off and back on twice within 24 hours, in one transaction or two. Said only if the second is after the record or less than a day before the head, or an old one would be said on every run.
+- **The pool:** only `repair` is a problem. Advice it cannot give (`unknown`) is "NOT CHECKED", as is any part that fails to read: exit 2, or 1 if a problem was found beside it.
+- The walk's loop moved from `history.ts` to `scan.ts` (`walked`), which both use.
+
+## D-130 P3-03: the live browser tests run without software GL (Dec 24, 2026)
+
+The browser tests start Chromium with SwiftShader, which `/swap`'s and Home's WebGL need. It also draws `/activity`'s SVG on a software GPU: each frame of the opening river took about half a second and the page stopped for 10 to 20 s. `e2e/logLive.spec.ts` runs without those flags: the river opens in 1.09 s with no gap over 33 ms, five runs of five. Nothing was measured on a real phone; C4 sees an arrival there.
+
+## D-131 P3-03: making room in Home's header (Dec 24, 2026; Adityaraj)
+
+With "Activity" added, "GitHub" reached over the river and `test_P301_geometry` failed at 821, 900, 1280 and 1366 px; it needed up to 60 px back. In `web/src/index.css`, which is added to the spec's file list:
+
+- **"The guard" is hidden up to 1279 px** (the reference: 1180).
+- **The header's links are 14 px apart from 821 to 1439 px** (the reference: up to 1180).
+- **"Inside a swap" is hidden from 821 to 999 px.**
+
+**First tried:** "The guard" hidden up to 1399 px. `test_P301_headerLinks` clicks it at 1280 px, so that failed. With 14 px only up to 1399 px, 1400 px had 4 px to spare.
+
+**Room to spare** is how far the header's links can move right before the water test's own check finds one wet, the least of three states (filled, maker out, 3,000 all from the maker):
+
+| px | 821 | 900 | 999 | 1000 | 1024 | 1180 | 1181 | 1279 | 1280 | 1366 | 1399 | 1400 | 1439 | 1440 | 1520 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| spare | 52 | 89 | 134 | 25 | 35 | 67 | 67 | 98 | 12 | 46 | 60 | 60 | 74 | 14 | 48 |
+
+No P3-01 test is changed for this. The two other ways first offered, dropping "GitHub" from the header or "Activity" from Home, were not taken.

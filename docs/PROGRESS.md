@@ -556,7 +556,17 @@ Entry format:
 - **Built:** `/activity` and `/maker` from the record and fixtures; every state on `states-log.html`; browser tests (`e2e/log.spec.ts`); screenshots of every state at four sizes (`e2e/shots-log.ts`).
 - **Sizes:** home 141,091 B, swap 154,181 B, activity 127,083 B, maker 127,914 B (D-124).
 - **Checks:** unit 382, typecheck, lint, build, e2e 109/109 (20.8 min). `contracts/`, `scripts/`, `deployments/` and `reference/` are as on `main`.
-- **Screenshots:** the build's 80 are committed in `web/screenshots/log/`; the side-by-sides are not (the script makes them again).
+- **Screenshots:** not committed. `e2e/shots-log.ts` writes them to the git-ignored `web/screenshots/log/`.
 - **Choices:** D-124 (what the bundles leave out), D-125 (the river), D-126 (every difference from the reference).
 - **For C3:** `/maker` needs the live read, with 2,086 B left; "Try a swap of 1,000" pays mUSDC even when only the other direction is in; the preview path and its header are still to check.
 - **Next:** Adityaraj reads the screenshots and pushes for a preview. Then C3.
+
+## 2026-12-24 · P3-03 · Adityaraj · C3, the pages read the chain
+- **Built:** the walk and the maker's read behind `/activity` and `/maker`, arriving swaps, the links from Home and `/swap`, "See it in Activity" after a live swap, `pnpm --dir web watch`, `pool`'s read moved to `poolState.ts`. Before it, two river fixes (the bend, the jade at a maker's stream). Reviewed and approved by Adityaraj.
+- **Headers:** `/swap`'s phone header took D-120's fallback (D-128). Home's made room for "Activity" (D-131).
+- **Sizes:** home 141,446 B, swap 154,588 B, activity 127,658 B, maker 129,473 B (527 B under its limit; nothing more goes into `/maker`).
+- **Checks:** unit 408, typecheck, lint, build, live 25, e2e 116/116 (22.6 min). No P3-01 test loosened: two focus orders gained the new links. `contracts/`, `scripts/`, `deployments/` and `reference/` are as on `main`.
+- **`watch`, live:** exit 0, no swap since the record. **`pool`:** the same output before and after the move at block 67,384,170.
+- **Choices:** D-127 to D-131. Screenshots are not committed.
+- **Open:** `e2e/logLive.spec.ts` runs without software GL (D-130); an arrival has not been seen on a real phone.
+- **Next:** C4, one live swap, Adityaraj's; then `history`, `watch` at 0, the docs, `spec-reviewer`, the PR.
