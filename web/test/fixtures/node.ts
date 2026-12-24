@@ -62,6 +62,8 @@ export class Node {
   /** The two bitmap words. By default only the position's two ends are set. */
   ticks: [bigint, bigint] = [1n << BigInt(4595 - 17 * 256), 1n << BigInt(4615 - 18 * 256)]
   ticksFail = false
+  /** Each happens once, to the first request of its method (and block, if one is named). */
+  faults: { method: string; block?: number; fault: 'slow' | 'drop' | 'garbled' | 'rpcError' | 'limited' | 'wrongLogs' | number }[] = []
   registered: { maker: Hex; strategyHash: Hex; params: { feeE9: number; bandBps: number; driftTicks: number; exclusive: boolean; salt: bigint } }[] = []
   log: { url: string; method: string; block?: number }[] = []
 
@@ -82,18 +84,15 @@ export class Node {
     if (method === 'eth_blockNumber') return numberToHex(this.head - (this.behind.get(url) ?? 0))
     if (method === 'eth_getStorageAt') {
       const at = Number(params[2] as Hex)
-      this.log.at(-1)!.block = at
       return this.stuck.get(url) ?? wordOf(this.latest(at))
     }
     if (method === 'eth_getLogs') {
       const at = Number((params[0] as { fromBlock: Hex }).fromBlock)
-      this.log.at(-1)!.block = at
       const found = this.blocks.find((b) => b.block === at)
       return found && !this.missing.get(url)?.has(at) ? logsOf(found) : []
     }
     if (method === 'eth_call') {
       const { data } = params[0] as { data: Hex }
-      this.log.at(-1)!.block = Number(params[1] as Hex)
       if (data.startsWith(toFunctionSelector('extsload(bytes32[])'))) {
         if (this.ticksFail) throw new Error('no state')
         const { args } = decodeFunctionData({ abi: extsloadManyAbi, data })
@@ -110,7 +109,28 @@ export class Node {
     if (this.down.has(url)) return new Response('down', { status: 502 })
     const { id, method, params } = JSON.parse(String(init!.body))
     this.log.push({ url, method })
-    const json = (body: object) => new Response(JSON.stringify({ jsonrpc: '2.0', id, ...body }), { headers: { 'content-type': 'application/json' } })
+    const headers = { 'content-type': 'application/json' }
+    const json = (body: object) => new Response(JSON.stringify({ jsonrpc: '2.0', id, ...body }), { headers })
+    const at = method === 'eth_getStorageAt' ? Number(params[2])
+      : method === 'eth_getLogs' ? Number(params[0].fromBlock) : method === 'eth_call' ? Number(params[1]) : undefined
+    // Recorded before any fault, so that a faulted request is counted against its block too.
+    this.log.at(-1)!.block = at
+    const i = this.faults.findIndex((f) => f.method === method && (f.block === undefined || f.block === at))
+    const fault = i < 0 ? undefined : this.faults.splice(i, 1)[0]!.fault
+    if (fault === 'slow') await new Promise((done) => setTimeout(done, 200))
+    if (fault === 'drop') throw new TypeError('fetch failed')
+    if (fault === 'garbled') return new Response('{"jsonrpc":', { headers })
+    if (fault === 'rpcError') return json({ error: { code: -32000, message: 'missing trie node' } })
+    if (typeof fault === 'number') return new Response('no', { status: fault })
+    // Tenderly's answer when it limits: a 429 with a JSON-RPC error in it, which viem wraps as another class.
+    if (fault === 'limited') {
+      const body = { jsonrpc: '2.0', id, error: { code: -32005, message: 'rate limit exceeded' } }
+      return new Response(JSON.stringify(body), { status: 429, headers })
+    }
+    if (fault === 'wrongLogs') {
+      const found = this.blocks.find((b) => b.block === at)!
+      return json({ result: logsOf({ ...found, snapTick: tickIn(found) + 1 }) })
+    }
     try {
       return json({ result: this.answer(url, method, params ?? []) })
     } catch (error) {

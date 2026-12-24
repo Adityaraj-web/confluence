@@ -49,6 +49,8 @@ export interface WalkResult {
   /** Where to go on: the first block not read. */
   rest: Anchor | null
   client: Client | null
+  /** What stopped a walk that failed. */
+  error?: unknown
 }
 
 const word = async (client: Client, block: bigint) =>
@@ -123,8 +125,9 @@ export async function walk({ urls = WALK_ENDPOINTS, fetchFn, timeout, known, onB
           next = step.prev
         }
       })
-    } catch {
+    } catch (error) {
       end = 'failed'
+      got.error = error
     }
   }
   // The assignments are inside the read's closure, which the compiler does not follow.

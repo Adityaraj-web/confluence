@@ -3,6 +3,7 @@ import { describe, it } from 'node:test'
 import { decodeAnchor, type Anchor } from '../src/log/anchor.ts'
 import { walk, type Known, type Step, type WalkOptions } from '../src/log/walk.ts'
 import { Node, URLS, wordOf, type Block } from './fixtures/node.ts'
+import { patientWalk, RESUMES, slowness } from './fixtures/resume.ts'
 
 /** The record holds these blocks: the walk meets them by block, tick, EMA and time. */
 const recordOf = (blocks: Block[]): Known => (next) =>
@@ -154,5 +155,74 @@ describe('test_P303_walk', () => {
     const node = new Node([{ block: 100, leg: false }])
     await run(node)
     assert.equal(node.count('eth_call'), 0)
+  })
+})
+
+describe('test_P303_walk: the live test’s resume (D-122)', () => {
+  const patient = async (node: Node, budget = { left: RESUMES }) => {
+    const notes: string[] = []
+    const blocks: number[] = []
+    const result = await patientWalk({
+      urls: [URLS[0]!], fetchFn: node.fetchFn, timeout: 50, known: () => null,
+      onBlock: (s) => blocks.push(Number(s.anchor.block)),
+    }, budget, (line) => notes.push(line))
+    return { end: result.end, error: result.error, blocks, notes, left: budget.left }
+  }
+  const logsAsked = (node: Node, block: number) => node.log.filter((r) => r.method === 'eth_getLogs' && r.block === block).length
+
+  for (const [name, fault] of [['slow', 'slow'], ['a dropped connection', 'drop'], ['429', 429], ['a 429 with an error body', 'limited'], ['503', 503]] as const) {
+    it(`${name}: resumes from the last block that checked out, and gives the full list`, async () => {
+      const node = new Node(chain)
+      node.faults.push({ method: 'eth_getLogs', block: 120, fault })
+      const got = await patient(node)
+      assert.deepEqual([got.end, got.blocks, got.left], ['start', [135, 120, 100], 2])
+      assert.equal(logsAsked(node, 135), 1)
+      assert.equal(logsAsked(node, 120), 2)
+      assert.equal(got.notes.length, 1)
+      assert.match(got.notes[0]!, /a\.test from block 120 /)
+    })
+  }
+
+  it('slow before the head is read: resumes from the head', async () => {
+    const node = new Node(chain)
+    node.faults.push({ method: 'eth_blockNumber', fault: 'slow' })
+    const got = await patient(node)
+    assert.deepEqual([got.end, got.blocks], ['start', [135, 120, 100]])
+    assert.match(got.notes[0]!, /from the head /)
+  })
+
+  it('three resumes and no more, whatever walks they are spent on', async () => {
+    const node = new Node(chain)
+    const budget = { left: RESUMES }
+    for (let i = 0; i < 3; i++) node.faults.push({ method: 'eth_getLogs', block: 120, fault: 503 })
+    assert.equal((await patient(node, budget)).end, 'start')
+    node.faults.push({ method: 'eth_getLogs', block: 120, fault: 503 })
+    const got = await patient(node, budget)
+    assert.deepEqual([got.end, got.blocks, got.notes, got.left], ['failed', [135], [], 0])
+  })
+
+  const wrong: [string, Node['faults'][number]][] = [
+    ['a mismatched anchor', { method: 'eth_getLogs', block: 120, fault: 'wrongLogs' }],
+    ['a 403', { method: 'eth_getLogs', block: 120, fault: 403 }],
+    ['a broken body', { method: 'eth_getLogs', block: 120, fault: 'garbled' }],
+    ['an error answered by the node', { method: 'eth_getLogs', block: 120, fault: 'rpcError' }],
+  ]
+  for (const [name, fault] of wrong) {
+    it(`${name} is never retried`, async () => {
+      const node = new Node(chain)
+      node.faults.push(fault)
+      const got = await patient(node)
+      assert.deepEqual([got.end, got.blocks, got.notes, got.left], ['failed', [135], [], 3])
+      assert.equal(logsAsked(node, 120), 1)
+      assert.equal(slowness(got.error), null)
+    })
+  }
+
+  it('a missing log is never retried', async () => {
+    const node = new Node(chain)
+    node.missing.set(URLS[0]!, new Set([120]))
+    const got = await patient(node)
+    assert.deepEqual([got.end, got.blocks, got.notes, got.left], ['failed', [135], [], 3])
+    assert.equal(logsAsked(node, 120), 1)
   })
 })
