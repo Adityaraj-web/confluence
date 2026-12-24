@@ -90,6 +90,11 @@ write('erc20', 'contracts/out/IERC20.sol', { erc20Abi: pick('IERC20', 'function'
 write('bandGuard', 'contracts/out/BandGuardV2.sol', {
   bandGuardAbi: pick('BandGuardV2', 'function', ['extruction', 'build']),
 })
+// For the activity and maker pages: the pool's part of a swap, and two bitmap words in one call.
+write('poolLog', 'contracts/out/IPoolManager.sol', {
+  poolSwapAbi: pick('IPoolManager', 'event', ['Swap']),
+  extsloadManyAbi: pick('IPoolManager', 'function', ['extsload'], ['bytes32[]']),
+})
 // For the swap page only, each in its own export so the home page's bundle does not grow.
 write('quoterOut', 'contracts/out/IV4Quoter.sol', {
   quoterExactOutAbi: pick('IV4Quoter', 'function', ['quoteExactOutputSingle']),
