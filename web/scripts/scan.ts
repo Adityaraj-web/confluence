@@ -1,13 +1,42 @@
 // The log scan the record is written from, and that the walk is checked against (D-99). `history` uses it, and
 // `watch`. Read-only.
-import { numberToHex, type PublicClient } from 'viem'
+import { createClient, http, numberToHex, type PublicClient } from 'viem'
 import { getBlock, getBlockNumber, getTransactionReceipt } from 'viem/actions'
+import { unichain } from 'viem/chains'
+import type { Options } from '../src/chain/client.ts'
 import { HEAD_LAG, HOOK, POOL_ID, POOL_MANAGER } from '../src/chain/constants.ts'
 import type { Hex } from '../src/chain/reader.ts'
+import { ANCHOR_SLOT, decodeAnchor } from '../src/log/anchor.ts'
 import { eventsOf, type RawLog, type RecordFile, type SwapRow } from '../src/log/row.ts'
+import { walk } from '../src/log/walk.ts'
 
 export type Entry = RecordFile['events'][number] & { tx: Hex }
 export type ScanClient = Pick<PublicClient, 'request'> & Parameters<typeof getBlock>[0]
+
+/** UNICHAIN_RPC_URL from the shell if set; it must serve old blocks and 1,000 of logs. */
+export const scanClient = () => createClient({
+  chain: unichain,
+  transport: http(process.env.UNICHAIN_RPC_URL || 'https://mainnet.unichain.org', { retryCount: 7, retryDelay: 500, timeout: 20_000 }),
+})
+
+/** The pages' walk, from what the hook's slot held at block `head` down to block `from`. */
+export async function walked(client: ScanClient, from: bigint, head: bigint, options?: Options): Promise<SwapRow[]> {
+  const rows: SwapRow[] = []
+  let next = decodeAnchor((await client.request({
+    method: 'eth_getStorageAt', params: [HOOK, ANCHOR_SLOT, numberToHex(head)],
+  }))!)
+  for (;;) {
+    const result = await walk({
+      ...options,
+      from: next,
+      known: (anchor) => (anchor.block < from ? 'met' : null),
+      onBlock: (step) => void rows.push(...step.rows),
+    })
+    if (result.end === 'met' || result.end === 'start') return rows
+    if (result.end !== 'limit') throw new Error(`the walk stopped at block ${result.rest?.block}: no endpoint answered it`)
+    next = result.rest!
+  }
+}
 
 /** The endpoint serves 1,000 blocks of logs a request and limits the rate: four ranges at a time with a pause. */
 const SPAN = 1_000n

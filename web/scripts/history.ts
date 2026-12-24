@@ -7,25 +7,21 @@
 //      pnpm --dir web history --full   (from the hook's deploy block)
 // UNICHAIN_RPC_URL from the shell if set; it must serve old blocks and 1,000 of logs.
 import { readFileSync, writeFileSync } from 'node:fs'
-import { createClient, http, numberToHex, toEventSelector } from 'viem'
+import { toEventSelector } from 'viem'
 import { getBlock, getTransaction, getTransactionReceipt, readContract } from 'viem/actions'
-import { unichain } from 'viem/chains'
 import dep from '../../deployments/unichain.json' with { type: 'json' }
 import { aquaAbi } from '../src/abi/aqua.ts'
 import { hookReadAbi } from '../src/abi/hook.ts'
 import { lensAbi } from '../src/abi/lens.ts'
 import { AQUA, CHAIN_ID, HOOK, LENS, POOL_ID, POOL_KEY, ROUTER, TOKENS } from '../src/chain/constants.ts'
 import type { Hex } from '../src/chain/reader.ts'
-import { ANCHOR_SLOT, decodeAnchor } from '../src/log/anchor.ts'
-import { filledLegs, ofThisPool, readRecord, type RecordFile, type SwapRow } from '../src/log/row.ts'
+import { filledLegs, ofThisPool, readRecord, type RecordFile } from '../src/log/row.ts'
 import { books, difference, type Pair } from '../src/log/sums.ts'
-import { walk } from '../src/log/walk.ts'
-import { disagreement, scan, scanHead, type Entry } from './scan.ts'
+import { disagreement, scan, scanClient, scanHead, walked, type Entry } from './scan.ts'
 
 const FILE = new URL('../src/data/history.json', import.meta.url)
 const deployed = dep.contracts.hook.block
-const rpc = process.env.UNICHAIN_RPC_URL || 'https://mainnet.unichain.org'
-const client = createClient({ chain: unichain, transport: http(rpc, { retryCount: 7, retryDelay: 500, timeout: 20_000 }) })
+const client = scanClient()
 const TRANSFER = toEventSelector('Transfer(address,address,uint256)')
 
 function fail(why: string): never {
@@ -42,28 +38,14 @@ const from = BigInt(full ? deployed : old.readAt.block + 1)
 const head = await scanHead(client)
 const found = await scan(client, from, head.number)
 
-// The walk, from what the hook's slot held at the scan's head down to where this scan started.
-const walked: SwapRow[] = []
-let next = decodeAnchor((await client.request({
-  method: 'eth_getStorageAt', params: [HOOK, ANCHOR_SLOT, numberToHex(head.number)],
-}))!)
-for (;;) {
-  const result = await walk({
-    from: next,
-    known: (anchor) => (anchor.block < from ? 'met' : null),
-    onBlock: (step) => void walked.push(...step.rows),
-  })
-  if (result.end === 'met' || result.end === 'start') break
-  if (result.end !== 'limit') fail(`the walk stopped at block ${result.rest?.block}: no endpoint answered it`)
-  next = result.rest!
-}
-const apart = disagreement(found, walked)
+const rows = await walked(client, from, head.number).catch((error: Error) => fail(error.message))
+const apart = disagreement(found, rows)
 if (apart) fail(apart)
-console.log(`walk and scan agree: ${walked.length} swaps from ${from} to ${head.number}`)
+console.log(`walk and scan agree: ${rows.length} swaps from ${from} to ${head.number}`)
 
 // Whether the position's range was free of other ticks, as the walk read it.
 for (const event of found) {
-  const row = walked.find((r) => r.tx === event.tx && r.logIndex === event.logIndex)
+  const row = rows.find((r) => r.tx === event.tx && r.logIndex === event.logIndex)
   if (!event.pool || !row || filledLegs(row.legs).length === 0) continue
   if (row.clean === null) fail(`block ${event.block}: the tick bitmap could not be read`)
   event.pool.clean = row.clean
