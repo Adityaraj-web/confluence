@@ -61,9 +61,9 @@ test('test_P303_arrives: a swap lands while the page is open: announced, drawn, 
   node.blocks.push(block(350))
   node.head = TOP + 360
   await look(page)
-  await expect(swaps(page)).toHaveCount(7)
+  await expect(swaps(page)).toHaveCount(8)
   await expect(live(page)).toHaveText('Just now: 1,000 mUSDC for 991 mMUMB.')
-  await expect(count(page)).toHaveText('7')
+  await expect(count(page)).toHaveText('8')
   // The river opens at the top in about a second, and then is still.
   await page.waitForTimeout(2500)
   const drawn = await page.evaluate(() => (window as unknown as { drawn: number[] }).drawn)
@@ -74,6 +74,19 @@ test('test_P303_arrives: a swap lands while the page is open: announced, drawn, 
   await expect(swaps(page).nth(3).locator('.row')).toHaveAttribute('aria-pressed', 'true')
   expect(await page.locator('.slipbox').textContent()).toBe(slip)
   expect(Math.abs((await place(3)) - before)).toBeLessThanOrEqual(1)
+
+  // A second one the same day: the row under it gives up its date, which moves what is written inside that row.
+  const day = () => swaps(page).nth(0).locator('.when i').textContent()
+  const first = await day()
+  node.blocks.push(block(400))
+  node.head = TOP + 410
+  await look(page)
+  await expect(swaps(page)).toHaveCount(9)
+  await page.waitForTimeout(2500)
+  expect(await day()).toBe(first)
+  await expect(swaps(page).nth(1).locator('.when i')).toHaveCount(0)
+  await expect(swaps(page).nth(4).locator('.row')).toHaveAttribute('aria-pressed', 'true')
+  expect(Math.abs((await place(4)) - before)).toBeLessThanOrEqual(1)
 })
 
 test('test_P303_catchUp: the totals stay the record’s until the walk meets it', async ({ page }) => {
@@ -86,10 +99,10 @@ test('test_P303_catchUp: the totals stay the record’s until the walk meets it'
   })
   await page.goto('/activity')
   await expect(live(page)).toHaveText('2 newer swaps found. Reading further back…')
-  await expect(swaps(page)).toHaveCount(8)
-  await expect(count(page)).toHaveText('6')
+  await expect(swaps(page)).toHaveCount(9)
+  await expect(count(page)).toHaveText('7')
   release()
-  await expect(count(page)).toHaveText('9')
+  await expect(count(page)).toHaveText('10')
   await expect(live(page)).toHaveText(upTo(TOP + 300))
 })
 
@@ -100,13 +113,13 @@ test('test_P303_notAllRead: after 100 steps the walk stops, says so, and goes on
   await page.goto('/activity')
   // A hundred blocks, four requests each.
   await expect(live(page)).toHaveText(/^Many swaps since \d+ \w+\. Not all are read yet\.$/, { timeout: 60_000 })
-  await expect(count(page)).toHaveText('6')
+  await expect(count(page)).toHaveText('7')
   const more = page.getByRole('button', { name: 'Further upstream' })
   const between = page.getByRole('button', { name: 'Read the swaps between' })
   // The break is below the 100 rows the walk read, 25 to a page.
   for (let i = 0; i < 4; i++) await more.click()
   await between.click()
-  await expect(count(page)).toHaveText('111', { timeout: 30_000 })
+  await expect(count(page)).toHaveText('112', { timeout: 30_000 })
   await expect(live(page)).toHaveText(upTo(TOP + 300))
   await expect(between).toHaveCount(0)
 })
@@ -162,8 +175,8 @@ test('test_P303_makerLive: the maker is read with each look, and silence is said
   node.head = TOP + 360
   node.balances = [node.balances[0] + 550_000_000n, node.balances[1] - 546_000_000_000_000_000_000n]
   await look(page)
-  await expect(page.locator('.sums dd').first()).toHaveText('6')
-  await expect(page.locator('.books tr.chain td').first()).toHaveText('101,099.531869')
+  await expect(page.locator('.sums dd').first()).toHaveText('7')
+  await expect(page.locator('.books tr.chain td').first()).toHaveText('101,237.398974')
   await expect(page.locator('.ok')).toHaveText('It adds up to the last digit.')
 
   // Only the other way in: the link pays that token. Neither: no link.

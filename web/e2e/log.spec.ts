@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { createServer, type ViteDevServer } from 'vite'
 import { ENDPOINTS } from '../src/chain/constants.ts'
 import { readRecord, type RecordFile, type SwapRow } from '../src/log/row.ts'
-import { activity, ACTIVITY, made, MAKERS, type ActivityName, type MakerStateName } from '../test/fixtures/logStates.ts'
+import { activity, ACTIVITY, HEAD_TIME, made, MAKERS, type ActivityName, type MakerStateName } from '../test/fixtures/logStates.ts'
 import { Chain } from './chain.ts'
 
 const DESKTOP = { width: 1440, height: 900 }
@@ -57,16 +57,16 @@ const chosen = (page: Page) => page.locator('.log .row[aria-pressed="true"]')
 
 test('test_P303_recordFirst: with no endpoint answering, /activity is complete and says to which block', async ({ page }) => {
   await open(page, '/activity')
-  await expect(swaps(page)).toHaveCount(6)
+  await expect(swaps(page)).toHaveCount(7)
   const day = new Date(file.readAt.timestamp * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })
   await expect(page.locator('.live')).toHaveText(
     `Unichain didn’t answer. This is complete to block ${file.readAt.block.toLocaleString('en-US')}, ${day}.`)
-  await expect(page.locator('.sums dd').first()).toHaveText('6')
+  await expect(page.locator('.sums dd').first()).toHaveText('7')
   await expect(page.locator('.log li').last()).toContainText('The pool opens')
   await open(page, '/activity/')
-  await expect(swaps(page)).toHaveCount(6)
+  await expect(swaps(page)).toHaveCount(7)
   await open(page, '/maker')
-  await expect(page.locator('.sums dd').first()).toHaveText('5')
+  await expect(page.locator('.sums dd').first()).toHaveText('6')
   await expect(page.locator('.books')).toContainText('So it should hold')
   // What only the chain can say is not shown until it is read.
   await expect(page.locator('.books')).not.toContainText('On chain now')
@@ -126,7 +126,7 @@ test('test_P303_engraving: the water at a row’s middle is shared as the swap w
       if (out) expect([jade, hatch > 0], `${name}, row ${i}`).toEqual([0, true])
       else expect(hatch, `${name}, row ${i}`).toBe(0)
     }
-    expect(wide, name).toBeGreaterThanOrEqual(5)
+    expect(wide, name).toBeGreaterThanOrEqual(6)
     const labels = await page.locator('.lab').evaluateAll((all) => all.map((e) => {
       const box = e.getBoundingClientRect()
       return { tone: e.classList.contains('j') ? 'jade' : 'silt', box: {
@@ -151,7 +151,7 @@ test('test_P303_tx: ?tx= chooses a listed swap, one that arrives later, and noth
   await open(page, '/activity?tx=0x12')
   await expect(page.locator('.slipbox .stamp').first()).toContainText(`Block ${newestFirst[0]!.block.toLocaleString('en-US')},`)
 
-  const coming = made(record.registry[0]!.strategyHash, { at: 1_798_102_500, amount: 250 })
+  const coming = made(record.registry[0]!.strategyHash, { at: HEAD_TIME + 300, amount: 250 })
   const block = `Block ${coming.block.toLocaleString('en-US')},`
   await state(page, 'activity', 'Up to date', DESKTOP, `&tx=${coming.tx}`)
   await expect(page.locator('.slipbox')).not.toContainText(block)
@@ -163,7 +163,7 @@ test('test_P303_tx: ?tx= chooses a listed swap, one that arrives later, and noth
   await swaps(page).nth(2).locator('.row').click()
   const before = await page.locator('.slipbox').textContent()
   await page.evaluate(() => (window as unknown as { arrive: () => void }).arrive())
-  await expect(swaps(page)).toHaveCount(7)
+  await expect(swaps(page)).toHaveCount(8)
   await expect(swaps(page).nth(3).locator('.row')).toHaveAttribute('aria-pressed', 'true')
   expect(await page.locator('.slipbox').textContent()).toBe(before)
 
@@ -182,7 +182,7 @@ test('test_P303_makerStates: in, out for band and for drift, one way out, severa
   await expect(h2).toHaveText('The most it can take in one swap')
   await expect(page.locator('.take .most')).toHaveText(['2,067mUSDC', '1,985mMUMB'])
   await expect(page.locator('.ok')).toHaveText('It adds up to the last digit.')
-  await expect(page.locator('.chan circle')).toHaveCount(5)
+  await expect(page.locator('.chan circle')).toHaveCount(6)
   await expect(page.locator('.ruler [data-pin="own"]')).toHaveCount(1)
 
   await state(page, 'maker', 'Out, for its price')
@@ -231,7 +231,7 @@ test('test_P303_riverRows: a second eviction keeps its reason, and the rows that
   await state(page, 'activity', 'Forty swaps')
   await expect(page.locator('.log li.note .row .what button')).toHaveText('Further upstream')
   await page.getByRole('button', { name: 'Further upstream' }).click()
-  await expect(swaps(page)).toHaveCount(46)
+  await expect(swaps(page)).toHaveCount(47)
 })
 
 /** Tabs through a page: every stop shows where it is, and is in view. */
@@ -265,15 +265,15 @@ test('test_P303_keyboard: every control is reached in order, shows where the foc
   const names = await swaps(page).locator('.row').evaluateAll((all) => all.map((e) => e.textContent!.trim()))
   expect(await tabbed(page, 30)).toEqual([...NAV, ...names, 'See it on Uniscan', 'Try the same swap', ...FOOT])
   // A row's name is what it shows: the whole sentence.
-  await expect(swaps(page).nth(4).locator('.row')).toHaveAccessibleName('20:43 1,000 mUSDC for 991.54 mMUMB 6.61 more than the pool alone')
-  await swaps(page).nth(4).locator('.row').focus()
+  await expect(swaps(page).nth(5).locator('.row')).toHaveAccessibleName('20:43 1,000 mUSDC for 991.54 mMUMB 6.61 more than the pool alone')
+  await swaps(page).nth(5).locator('.row').focus()
   await page.keyboard.press('Enter')
-  await expect(swaps(page).nth(4).locator('.row')).toHaveAttribute('aria-pressed', 'true')
+  await expect(swaps(page).nth(5).locator('.row')).toHaveAttribute('aria-pressed', 'true')
   await expect(page.locator('.slipbox h2')).toHaveText('1,000 mUSDC in')
 
   await open(page, '/maker')
   const fills = await page.locator('.chan a').evaluateAll((all) => all.map((e) => e.getAttribute('aria-label')!))
-  expect(fills).toHaveLength(5)
+  expect(fills).toHaveLength(6)
   expect(await tabbed(page, 30)).toEqual([...NAV, '0xe4B6…61DD', ...fills, 'See it on Uniscan', ...FOOT])
 
   await state(page, 'maker', 'Three makers')
@@ -325,7 +325,7 @@ test('test_P303_reducedMotion: nothing moves, and a swap that arrives is simply 
   await page.waitForTimeout(1500)
   expect(await water()).toBe(before)
   await page.evaluate(() => (window as unknown as { arrive: () => void }).arrive())
-  await expect(swaps(page)).toHaveCount(7)
+  await expect(swaps(page)).toHaveCount(8)
   await expect.poll(water).not.toBe(before)
   const arrived = await water()
   await page.waitForTimeout(1500)

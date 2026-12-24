@@ -7,7 +7,7 @@ import { readRecord, type RecordFile } from '../src/log/row.ts'
 import type { State } from '../src/log/store.ts'
 import { totals } from '../src/log/sums.ts'
 import MakerPage from '../src/maker/MakerPage.tsx'
-import { activity, made, maker, type ActivityName, type MakerStateName } from '../test/fixtures/logStates.ts'
+import { activity, HEAD_TIME, made, maker, type ActivityName, type MakerStateName } from '../test/fixtures/logStates.ts'
 // As text: the build's plugin keeps only the two told swaps of history.json.
 import history from '../src/data/history.json?raw'
 
@@ -32,7 +32,7 @@ const source: Source = {
 }
 Object.assign(window, {
   arrive() {
-    const row = made(record.registry[0]!.strategyHash, { at: 1_798_102_500, amount: 250 })
+    const row = made(record.registry[0]!.strategyHash, { at: HEAD_TIME + 300, amount: 250 })
     const rows = [row, ...state.rows]
     state = { ...state, rows, totals: totals(rows), found: state.found + 1, arrived: row }
     for (const listener of listeners) listener()

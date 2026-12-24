@@ -9,8 +9,10 @@ import type { Ev, Recorded, Slot, SwapRow } from '../../src/log/row.ts'
 import type { State } from '../../src/log/store.ts'
 import { books, totals } from '../../src/log/sums.ts'
 
-export const HEAD = 67_353_846n
-const HEAD_TIME = 1_798_102_200
+// The made-up swaps go on from here: the block and time the record was read at C4, after its last swap. Their times
+// are written from HEAD_TIME, so that each stays newer than every recorded one.
+export const HEAD = 67_400_788n
+export const HEAD_TIME = 1_798_149_147
 const TICK = 276_214
 export const OTHERS = ['0x71C3b2aE40D3c5a1F6B0e9D2c8A7f4E1b3C99A0f', '0x18bE4F7cA09d2b6E3a5C8f1D7e0B4a9C6d2E44c2'] as Hex[]
 
@@ -86,29 +88,29 @@ export function activity(record: Recorded, name: ActivityName): Fixture & { time
   }
   const withRows = (newer: SwapRow[], over: Partial<State> = {}) =>
     state(record, { rows: [...newer, ...rows], found: newer.length, ...over })
-  const two = [swap({ at: 1_798_201_800, amount: 500, zeroForOne: false }), swap({ at: 1_798_198_500, amount: 1000 })]
+  const two = [swap({ at: HEAD_TIME + 99_600, amount: 500, zeroForOne: false }), swap({ at: HEAD_TIME + 96_300, amount: 1000 })]
   const states: Record<ActivityName, () => State> = {
     'Up to date': () => state(record),
     'A swap arrives': () => {
-      const row = swap({ at: 1_798_102_290, amount: 250 })
+      const row = swap({ at: HEAD_TIME + 90, amount: 250 })
       return withRows([row], { arrived: row })
     },
     'Reading newer swaps': () => withRows(two, { phase: 'record', gap: two.at(-1)!.block, totals: totals(record.rows) }),
     'Not all read': () => withRows(two, { phase: 'capped', gap: two.at(-1)!.block, totals: totals(record.rows) }),
-    'No answer': () => state(record, { phase: 'noAnswer', completeTo: { block: 67_314_696n, timestamp: 1_798_060_000 } }),
+    'No answer': () => state(record, { phase: 'noAnswer', completeTo: { block: 67_400_600n, timestamp: HEAD_TIME - 188 } }),
     'The maker was out': () => withRows([
-      swap({ at: 1_798_198_500, amount: 1000, zeroForOne: false, status: 2 }), swap({ at: 1_798_195_200, amount: 300 }),
+      swap({ at: HEAD_TIME + 96_300, amount: 1000, zeroForOne: false, status: 2 }), swap({ at: HEAD_TIME + 93_000, amount: 300 }),
     ]),
     'Evicted twice': () => {
-      const out = [event('MakerEvicted', 1_798_195_200, 0), event('MakerRegistered', 1_798_196_100),
-        event('MakerEvicted', 1_798_198_500, 2), event('MakerRegistered', 1_798_199_400)]
+      const out = [event('MakerEvicted', HEAD_TIME + 93_000, 0), event('MakerRegistered', HEAD_TIME + 93_900),
+        event('MakerEvicted', HEAD_TIME + 96_300, 2), event('MakerRegistered', HEAD_TIME + 97_200)]
       return state(record, { events: [...state(record).events, ...out] })
     },
     'Forty swaps': () => withRows(Array.from({ length: 40 }, (_, j) => swap({
-      at: 1_798_990_000 - j * 31_000, amount: [1000, 100, 250, 1000, 40, 500, 1400][j % 7]!, zeroForOne: j % 3 !== 1,
+      at: HEAD_TIME + 887_800 - j * 31_000, amount: [1000, 100, 250, 1000, 40, 500, 1400][j % 7]!, zeroForOne: j % 3 !== 1,
       status: j % 9 === 5 ? 2 : 0,
     }))),
-    'Two makers': () => withRows([swap({ at: 1_798_102_290, amount: 1000, second: 20 })]),
+    'Two makers': () => withRows([swap({ at: HEAD_TIME + 90, amount: 1000, second: 20 })]),
   }
   return { state: states[name](), record, read: null, times }
 }
@@ -129,12 +131,12 @@ export function maker(record: Recorded, name: MakerStateName): Fixture {
   const forty = Array.from({ length: 44 }, (_, j) => {
     const amount = [1000, 100, 250, 1000, 500][j % 5]!
     return made(slot.strategyHash, {
-      at: 1_798_103_000 + j * 52_000, amount, zeroForOne: j % 2 === 0, status: j % 11 === 7 ? 2 : 0,
+      at: HEAD_TIME + 800 + j * 52_000, amount, zeroForOne: j % 2 === 0, status: j % 11 === 7 ? 2 : 0,
       away: (j % 2 ? 1 : -1) * Math.round(amount * 0.055 + ((j * 37) % 22)),
     })
   }).reverse()
-  const missed = [made(slot.strategyHash, { at: 1_798_207_200, amount: 500, status: 2 }),
-    made(slot.strategyHash, { at: 1_798_203_600, amount: 1000, status: 2 })]
+  const missed = [made(slot.strategyHash, { at: HEAD_TIME + 105_000, amount: 500, status: 2 }),
+    made(slot.strategyHash, { at: HEAD_TIME + 101_400, amount: 1000, status: 2 })]
   const newer = name === 'Forty fills' ? forty : name === 'Out, for its price' ? missed : []
   const rows = [...newer, ...[...record.rows].reverse()]
   const should = books(start, slot.strategyHash, rows).should

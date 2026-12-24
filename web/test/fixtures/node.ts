@@ -107,7 +107,7 @@ export class Node {
   registered: { maker: Hex; strategyHash: Hex; params: { feeE9: number; bandBps: number; driftTicks: number; exclusive: boolean; salt: bigint } }[] = []
   /** What the maker's read finds: the most each way takes in and why not, its two Aqua balances, slot0's price. */
   takes: { in: [bigint, bigint]; status: [number, number] } = { in: [2_067_928_057n, 1_985_548_014_975_465_827_004n], status: [0, 0] }
-  balances: [bigint, bigint] = [100_549_531_869n, 99_458_735_005_502_398_294_675n]
+  balances: [bigint, bigint] = [100_687_398_974n, 99_322_958_256_601_375_204_856n]
   price = 78796722992729812567148784896901478n
   /** Every `eth_call` of the maker's read is refused. */
   makerFails = false

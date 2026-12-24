@@ -37,7 +37,7 @@ describe('test_P303_recordKept', () => {
 
   it('it reads into rows, and the books balance from it', () => {
     const record = readRecord(now as RecordFile)
-    assert.equal(record.rows.length >= 6, true)
+    assert.equal(record.rows.length >= 7, true)
     assert.equal(record.anchors.size, new Set(record.rows.map((r) => r.block)).size)
     const walk = read('./fixtures/walk.json')
     const chain: [bigint, bigint] = [BigInt(walk.maker.now[0]), BigInt(walk.maker.now[1])]

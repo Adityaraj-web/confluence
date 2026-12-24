@@ -81,7 +81,7 @@ describe('test_P303_walkLive', () => {
 describe('test_P303_poolAloneLive', () => {
   it('equals the Lens one block before, to the wei, for every recorded swap with a leg', { timeout: 60_000 }, async () => {
     const legged = record.rows.filter((r) => filledLegs(r.legs).length > 0 && r.filledInFull)
-    assert.ok(legged.length >= 5)
+    assert.ok(legged.length >= 6)
     const { value, url } = await atOneBlock({ urls: WALK_ENDPOINTS })(async (client) => {
       const quotes = []
       for (const r of legged) {

@@ -15,9 +15,9 @@ const short = (name: ActivityName, shown?: number) => list(name, shown).map((i) 
   i.kind === 'swap' ? i.head.split(' for ')[0] : i.kind === 'maker' ? i.head : i.kind)
 
 describe('test_P303_list: what the river lists, newest first', () => {
-  it('the record: six swaps, the maker joining between the first and the second, the source at the bottom', () => {
+  it('the record: seven swaps, the maker joining between the first and the second, the source at the bottom', () => {
     assert.deepEqual(short('Up to date'), [
-      '99.16 mMUMB', '100 mUSDC', '1,000 mMUMB', '1,011.07 mUSDC', '1,000 mUSDC', 'A maker joins', '0.000001 mUSDC', 'source',
+      '250 mUSDC', '99.16 mMUMB', '100 mUSDC', '1,000 mMUMB', '1,011.07 mUSDC', '1,000 mUSDC', 'A maker joins', '0.000001 mUSDC', 'source',
     ])
   })
 
@@ -45,14 +45,14 @@ describe('test_P303_list: what the river lists, newest first', () => {
 
   it('the line under the heading, by what is known', () => {
     const line = (name: ActivityName) => liveLine(activity(record, name).state).text
-    assert.equal(line('Up to date'), 'Up to date at block 67,353,846.')
+    assert.equal(line('Up to date'), 'Up to date at block 67,400,788.')
     assert.equal(line('A swap arrives'), 'Just now: 250 mUSDC for ' + line('A swap arrives').split(' for ')[1])
     assert.match(line('Reading newer swaps'), /^2 newer swaps found\. Reading further back…$/)
     // Since the newest swap on the far side of the break, not the oldest one already read on this side.
-    assert.equal(line('Not all read'), 'Many swaps since 23 December. Not all are read yet.')
-    assert.equal(line('No answer'), 'Unichain didn’t answer. This is complete to block 67,314,696, 23 December.')
+    assert.equal(line('Not all read'), 'Many swaps since 24 December. Not all are read yet.')
+    assert.equal(line('No answer'), 'Unichain didn’t answer. This is complete to block 67,400,600, 24 December.')
     assert.equal(liveLine({ ...activity(record, 'Up to date').state, phase: 'record', completeTo: record.readAt }).text,
-      'Complete to block 67,365,464, 24 December.')
+      'Complete to block 67,400,788, 24 December.')
   })
 })
 

@@ -13,23 +13,23 @@ const view = (name: MakerStateName, choice: string | null = null) => {
 }
 
 describe('test_P303_makerStates: what /maker says', () => {
-  it('in: what it can take, its five fills, books that add up', () => {
+  it('in: what it can take, its six fills, books that add up', () => {
     const v = view('In')
     assert.deepEqual([v.places, v.since], [1, 'since 21 December 2026'])
     assert.deepEqual(v.take, { out: false, pay: 'mUSDC', sides: [{ shown: '2,067', fraction: 1, why: '' }, { shown: '1,985', fraction: v.take!.sides[1]!.fraction, why: '' }] })
     assert.ok(v.take!.sides[1]!.fraction > 0.95 && v.take!.sides[1]!.fraction < 0.97)
-    assert.equal(v.fills.length, 5)
+    assert.equal(v.fills.length, 6)
     assert.deepEqual(v.books!.verdict, { ok: true, text: 'It adds up to the last digit.' })
     assert.deepEqual(v.books!.rows.map((r) => r[0]), ['Brought', 'Took in', 'Gave out', 'So it should hold', 'On chain now'])
-    assert.equal(v.books!.rows[3]![1], '100,549.531869')
-    assert.equal(v.books!.rows[4]![2], '99,458.735005502398294675')
+    assert.equal(v.books!.rows[3]![1], '100,687.398974')
+    assert.equal(v.books!.rows[4]![2], '99,322.958256601375204856')
     assert.deepEqual(v.rules, [['Fee', '0.30%'], ['Limit, from the opening price', '2%'], ['Pauses if the price runs', '3%'],
       ['Can be filled by', 'Confluence only'], ['Times evicted', '0']])
   })
 
   it('each fill is at its price net of the fee, as the guard measured it', () => {
-    // The reference's figures, in bps from the block's opening price.
-    assert.deepEqual(view('In').fills.map((f) => Math.round(f.away)), [-55, -55, 56, -5, 6])
+    // In bps from the block's opening price: the reference's five, and the swap of C4.
+    assert.deepEqual(view('In').fills.map((f) => Math.round(f.away)), [-55, -55, 56, -5, 6, -13])
   })
 
   it('out for its price: nothing either way, a cross at the bank for each swap it missed', () => {
@@ -37,7 +37,7 @@ describe('test_P303_makerStates: what /maker says', () => {
     assert.equal(v.take!.out, true)
     assert.deepEqual(v.take!.sides.map((s) => [s.shown, s.why]), [['0', 'The price is outside the maker’s limit.'], ['0', 'The price is outside the maker’s limit.']])
     assert.deepEqual(v.fills.filter((f) => f.out).map((f) => Math.abs(f.away)), [200, 200])
-    assert.equal(v.count, 5)
+    assert.equal(v.count, 6)
   })
 
   it('out for drift, and out one way only', () => {
@@ -102,7 +102,7 @@ describe('test_P303_makerStates: what /maker says', () => {
     assert.equal(makerView({ ...before.state, makerSilent: true }, record, null, null).silence, 'Unichain didn’t answer.')
     const { state, read } = maker(record, 'In')
     const v = makerView({ ...state, makerSilent: true }, record, read, null)
-    assert.equal(v.silence, 'Unichain didn’t answer. This is the maker at block 67,353,846.')
+    assert.equal(v.silence, 'Unichain didn’t answer. This is the maker at block 67,400,788.')
     assert.equal(v.take!.sides[0]!.shown, '2,067')
     assert.equal(v.books!.verdict!.ok, true)
   })
@@ -119,9 +119,9 @@ describe('test_P303_makerStates: what /maker says', () => {
     const forty = maker(record, 'Forty fills')
     const { state, read } = maker(record, 'In')
     // Newer swaps are in the list, but the walk has not reached the record yet.
-    const part = { ...state, rows: forty.state.rows, gap: forty.state.rows.at(-6)!.block, phase: 'record' as const }
+    const part = { ...state, rows: forty.state.rows, gap: forty.state.rows.at(-7)!.block, phase: 'record' as const }
     const v = makerView(part, record, read, null)
-    assert.equal(v.count, 5)
+    assert.equal(v.count, 6)
     assert.deepEqual(v.fees, makerView(state, record, read, null).fees)
     // And the read it holds still compares: those rows reached its block.
     assert.equal(v.books!.verdict!.ok, true)
