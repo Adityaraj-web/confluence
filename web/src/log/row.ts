@@ -233,6 +233,11 @@ export function readRecord(file: RecordFile) {
       const args = { snapTick: a.snapTick!, emaTickX: BigInt(a.emaTickX!), timestamp: a.timestamp! }
       events.push({ ...at, name: 'AnchorUpdated', args })
       anchors.set(at.block, { block: at.block, ...args })
+    } else if (e.name === 'Swap') {
+      // A swap the hook did not report.
+      events.push({ ...at, name: 'Swap', args: {
+        amount0: BigInt(a.amount0!), amount1: BigInt(a.amount1!), sqrtPriceX96: BigInt(a.sqrtPriceX96!),
+      } })
     } else if (e.name === 'ConfluenceSwap') {
       const legs = (e.args as { legs: Args[] }).legs.map((l) => ({
         strategyHash: l.strategyHash as string as Hex,

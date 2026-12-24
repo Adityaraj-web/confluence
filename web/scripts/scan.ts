@@ -57,11 +57,15 @@ export async function scan(client: ScanClient, from: bigint, to: bigint, pause =
       log.topics.join() !== listedLog.topics.join() || receipt.blockNumber !== event.block)
       throw new Error(`${hash} log ${event.logIndex}: the receipt does not have the listed log`)
     if (event.name === 'Swap') {
+      const { amount0, amount1, sqrtPriceX96 } = event.args
+      const pool = { amount0: String(amount0), amount1: String(amount1), sqrtPriceX96: String(sqrtPriceX96) }
       if (open) {
         if (open.tx !== hash) throw new Error(`${open.tx}: no Swap after the ConfluenceSwap`)
-        const { amount0, amount1, sqrtPriceX96 } = event.args
-        open.pool = { amount0: String(amount0), amount1: String(amount1), sqrtPriceX96: String(sqrtPriceX96) }
+        open.pool = pool
         open = null
+      } else {
+        // A swap the hook did not report (an amount past int128): an entry of its own.
+        found.push({ name: 'Swap', block: Number(event.block), logIndex: event.logIndex, tx: hash, args: { poolId: POOL_ID, ...pool } })
       }
       continue
     }
@@ -78,8 +82,12 @@ export async function scan(client: ScanClient, from: bigint, to: bigint, pause =
 
 /** What the scan found and what the walk found, over the same blocks. Null: they agree. */
 export function disagreement(entries: readonly Entry[], rows: readonly SwapRow[]): string | null {
-  const blocksOf = (blocks: number[]) => [...new Set(blocks)].sort((a, b) => a - b).join(' ')
-  const scanned = blocksOf(entries.filter((e) => e.name === 'ConfluenceSwap').map((e) => e.block))
-  const walked = blocksOf(rows.map((r) => Number(r.block)))
-  return scanned === walked ? null : `the walk and the scan disagree.\n scan: ${scanned}\n walk: ${walked}`
+  // Swap by swap: a block can hold several.
+  const name = (block: number, logIndex: number, tx: string) => `block ${block} log ${logIndex} of ${tx}`
+  const scanned = entries.filter((e) => e.name === 'ConfluenceSwap' || e.name === 'Swap').map((e) => name(e.block, e.logIndex, e.tx))
+  const walked = rows.map((r) => name(Number(r.block), r.logIndex, r.tx))
+  const only = (mine: string[], theirs: string[]) => mine.filter((swap) => !new Set(theirs).has(swap))
+  const [scanOnly, walkOnly] = [only(scanned, walked), only(walked, scanned)]
+  if (!scanOnly.length && !walkOnly.length) return null
+  return ['the walk and the scan disagree.', ...scanOnly.map((s) => ` only the scan: ${s}`), ...walkOnly.map((s) => ` only the walk: ${s}`)].join('\n')
 }

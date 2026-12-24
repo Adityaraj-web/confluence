@@ -4,9 +4,10 @@ import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
 import { createClient, http } from 'viem'
 import { unichain } from 'viem/chains'
-import { scan } from '../scripts/scan.ts'
+import { disagreement, scan } from '../scripts/scan.ts'
 import { HOOK, POOL_ID, POOL_MANAGER } from '../src/chain/constants.ts'
-import { readRecord, type RecordFile } from '../src/log/row.ts'
+import { readRecord, type RecordFile, type SwapRow } from '../src/log/row.ts'
+import { walk } from '../src/log/walk.ts'
 import { Node, OTHER_POOL, URLS, otherPool, type Block } from './fixtures/node.ts'
 
 const clientOf = (node: Node) =>
@@ -38,5 +39,43 @@ describe('test_P303_thisPool: nothing of another pool on the hook gets in', () =
       theirs(registered, { maker: `0x${'88'.repeat(20)}`, strategyHash: `0x${'99'.repeat(32)}` }),
     ].sort((a, b) => a.block - b.block || a.logIndex - b.logIndex)
     assert.deepEqual(readRecord({ ...history, events }), readRecord(history))
+  })
+})
+
+const walkOf = async (node: Node) => {
+  const rows: SwapRow[] = []
+  await walk({ urls: URLS, fetchFn: node.fetchFn, known: () => null, onBlock: (step) => void rows.push(...step.rows) })
+  return rows.sort((a, b) => Number(a.block - b.block) || a.logIndex - b.logIndex)
+}
+const figures = (rows: readonly SwapRow[]) =>
+  rows.map((r) => [r.block, r.logIndex, r.tx, r.paid, r.got, r.makerIn, r.before === null])
+
+describe('test_P303_loneSwap: a swap of ours that the hook did not report', () => {
+  const cases: [string, Block][] = [
+    ['alone in its block', { block: 120, lone: [0] }],
+    ['as the second swap of its block', { block: 120, swaps: 2, lone: [1] }],
+  ]
+  for (const [where, block] of cases) {
+    it(`${where}: stored, read back as a row the pool filled alone, and the walk agrees`, async () => {
+      const node = new Node([{ block: 100 }, block])
+      const events = await scanOf(node)
+      assert.equal(events.filter((e: { name: string }) => e.name === 'Swap').length, 1)
+      const record = readRecord({ ...history, events })
+      const lone = record.rows.at(-1)!
+      assert.deepEqual([lone.before, lone.legs, lone.paid, lone.got],
+        [null, [], 1_000_000_000n, 445_000_000_000_000_000_000n])
+      const walked = await walkOf(node)
+      assert.equal(disagreement(events, walked), null)
+      assert.deepEqual(figures(walked), figures(record.rows))
+    })
+  }
+
+  it('one of two swaps of a block missing from either side is seen', async () => {
+    const node = new Node([{ block: 120, swaps: 2 }])
+    const events = await scanOf(node)
+    const walked = await walkOf(node)
+    assert.equal(disagreement(events, walked), null)
+    assert.match(disagreement(events, walked.slice(0, 1))!, /only the scan: block 120/)
+    assert.match(disagreement(events.slice(0, 2), walked)!, /only the walk: block 120/)
   })
 })
