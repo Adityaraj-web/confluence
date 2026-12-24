@@ -544,3 +544,10 @@ Entry format:
 ## 2026-12-24 · P3-03 · Adityaraj · Plan approved
 - **Plan:** read-only; all [VERIFY] answered except the preview path (C2). Eleven corrections to the spec, D-109 to D-119; the choices at approval, D-120. No daily job (D-103).
 - **Next:** C1, the data. No page code.
+
+## 2026-12-24 · P3-03 · Adityaraj · C1, the index (no page code)
+- **Built:** `web/src/log/` (rows, pool alone, sums, words, walk, store), the record's new fields through `history.ts`, the offchain-lookup stub. Figures and checks: `docs/evidence/p3-03-index.md`.
+- **Holds:** walk and scan agree (6 swap blocks); pool alone equals the Lens to the wei; the maker's books add up; the walk runs on drpc, mainnet.unichain.org and Tenderly.
+- **Sizes:** home 141,455 B, swap 154,071 B.
+- **Choice:** D-121 (totals during a later walk).
+- **Next:** C2, both pages from the record and fixtures. Then C3 live, C4 the live swap.

@@ -921,3 +921,7 @@ Measured on Dec 24, read-only.
 5. **`pnpm --dir web pool`** prints the same after its reading moves to `poolState.ts`; both outputs are shown for one block.
 6. **The link after a live swap** is in the slip's stamp line. **C4** ends with `history`, the record committed, and `watch` at 0.
 7. A page past its limit stops the work; no limit is raised.
+
+## D-121 P3-03: totals during a later walk (Dec 24, 2026)
+
+The spec: until the walk meets the record, the totals are the record's, and they never mix a part. Once a walk has met it, a later walk keeps **the last complete totals** while it reads, and after a walk that fails half way, instead of dropping back to the record's. They are still one whole set, and the figures do not go down and up again with each new swap. The rows show as found. Before the first meeting the totals are the record's, as the spec says.
