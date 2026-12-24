@@ -44,6 +44,15 @@ function registered(events: State['events'], block: bigint, logIndex: number, th
   return count > 0
 }
 
+/** A row's water comes from its swap: its block and log index. The rows that are no event have one each. */
+const seedOf = (item: Item) => {
+  if (item.kind === 'swap' || item.kind === 'maker') {
+    const { block, logIndex } = item.kind === 'swap' ? item.row : item.place
+    return Number((block * 31n + BigInt(logIndex)) % 10_007n)
+  }
+  return { gap: 1, more: 2, source: 3 }[item.kind]
+}
+
 /** The river for these rows, measured where the page has put them. */
 function draw(wrap: HTMLElement, items: readonly Item[], events: State['events']): Drawing {
   const box = wrap.getBoundingClientRect()
@@ -55,7 +64,7 @@ function draw(wrap: HTMLElement, items: readonly Item[], events: State['events']
   const segs: Seg[] = [...wrap.querySelectorAll(':scope > ol > li')].map((li, k) => {
     const row = li.firstElementChild!.getBoundingClientRect()
     const item = items[k]!
-    const seg: Seg = { y: row.top - box.top + row.height / 2, h: row.height, w: 5, s: 0 }
+    const seg: Seg = { y: row.top - box.top + row.height / 2, h: row.height, seed: seedOf(item), w: 5, s: 0 }
     if (item.kind === 'swap' || item.kind === 'maker') {
       const { block, logIndex } = item.kind === 'swap' ? item.row : item.place
       seg.above = registered(events, block, logIndex, true)
@@ -74,6 +83,12 @@ function draw(wrap: HTMLElement, items: readonly Item[], events: State['events']
       seg.splits = filled.slice(0, -1).map((leg) => Number(((sum += leg.amountIn) * 10_000n) / makerIn) / 10_000)
     }
     return seg
+  })
+  // A break, or the end of what is listed, carries the thin water of its neighbours.
+  segs.forEach((seg, k) => {
+    if (items[k]!.kind !== 'gap' && items[k]!.kind !== 'more') return
+    seg.above = segs[k - 1]?.below
+    seg.below = segs[k + 1] ? segs[k + 1]!.above : seg.above
   })
   const { paths, points } = river(segs, marks, W, H)
 

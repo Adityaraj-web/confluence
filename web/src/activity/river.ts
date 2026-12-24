@@ -1,12 +1,15 @@
 // The record's river: rows' boxes in, paths out. One shape, engraved and still, drawn as the design reference does,
-// except that its noise and its bends are counted from the source upward, so that a swap arriving at the top leaves the
-// older water as it was. All of it is seeded: a row keeps its shape on every visit.
+// except that each row's roughness, bend and engraving come from its swap and are measured from its own middle. So a
+// row keeps its shape on every visit, and changes only where it joins a neighbour that changed: not when a swap
+// arrives, when older rows load, or when a slip opens.
 
 /** One row, top to bottom. */
 export interface Seg {
   /** The row's middle and height, in the column's coordinates. */
   y: number
   h: number
+  /** From the swap itself, so that its water is its own. */
+  seed: number
   /** The water's full width at the middle. */
   w: number
   /** The maker's share of what was paid, 0 to 1. */
@@ -30,6 +33,8 @@ export interface Path {
   offset?: number
   round?: boolean
   part?: 'silt' | 'jade' | 'dry'
+  /** For engraving: the row it belongs to. */
+  row?: number
 }
 /** A slice of the water: its two banks and the seam between the maker's part and the pool's. */
 export interface Point { y: number; L: number; R: number; M: number }
@@ -70,53 +75,65 @@ export function river(segs: readonly Seg[], marks: readonly Mark[], W: number, H
   const thread = W < 200 ? 7 : 10
   const cx = W / 2
   const sway = Math.min(20, W * 0.07)
-  const middle = (k: number) => cx + (segs[k]?.dry ? W * 0.15 : (segs.length - 1 - k) % 2 ? sway : -sway)
-  const within = (x: number) => Math.min(W, Math.max(0, x))
-
-  const points: (Point & { u: number; b: number; k: number })[] = []
-  for (let u = 0; segs.length > 0 && u <= H; u += STEP) {
-    const y = H - u
-    let k = segs.findIndex((g) => y < g.y + g.h / 2)
-    if (k < 0) k = segs.length - 1
+  const middle = (k: number) => {
     const g = segs[k]!
-    const t = Math.abs(y - g.y) / (g.h / 2)
-    const b = 1 - smooth(0.16, 1, t)
-    const w = thread + (Math.max(g.w, thread) - thread) * b
-    const up = y < g.y
-    const next = k + (up ? -1 : 1)
-    const x = segs[next] ? middle(k) + (middle(next) - middle(k)) * 0.5 * smooth(0, 1, t) : middle(k)
-    const share = g.s > 0 ? g.s : 0
-    const thin = (up ? g.above : g.below) ? 0.5 : 0
-    const sh = share ? thin + (share - thin) * smooth(0, 0.5, b) : g.w <= thread ? thin : thin * (1 - smooth(0, 0.2, b))
-    const rough = Math.min(1, b * 1.6) * Math.min(1, g.w / 70)
-    const e1 = (noise(u * 0.045) * 5 + noise(u * 0.17 + 40) * 2) * rough
-    const e2 = (noise(u * 0.05 + 90) * 5 + noise(u * 0.19 + 140) * 2) * rough
-    // The seam runs true at a swap's middle, so the width there is the maker's share.
-    const e3 = (noise(u * 0.06 + 200) * 7 + noise(u * 0.2 + 300) * 2) * rough * (sh > 0 && sh < 1 ? smooth(0, 0.3, t) : 0)
-    const L = within(x - w / 2 + e1)
-    const R = Math.max(L, within(x + w / 2 + e2))
-    points.push({ y, u, L, R, M: Math.max(L, Math.min(R, L + (R - L) * sh + e3)), b, k })
+    return cx + (g.dry ? W * 0.15 : hash(g.seed * 1.7 + 3) > 0.5 ? sway : -sway)
   }
-  points.reverse()
+  const within = (x: number) => Math.min(W, Math.max(0, x))
+  /** How much the contour lines draw in where the water is thin. Where two rows join, both draw in by this. */
+  const drawnIn = 0.45 + thread / 150
+
+  // Each row is sampled from its own middle and roughened from its own seed, from the join above it to the join below:
+  // there the water is the thread both rows agree on, with no roughness left.
+  const slices = segs.map((g, k) => {
+    const from = (k ? segs[k - 1]!.y + segs[k - 1]!.h / 2 : 0) - g.y
+    const to = (k === segs.length - 1 ? H : g.y + g.h / 2) - g.y
+    const heights = [from]
+    for (let v = Math.ceil(from / STEP) * STEP; v < to; v += STEP) if (v > from) heights.push(v)
+    heights.push(to)
+    const seed = g.seed * 13.37
+    return heights.map((v) => {
+      const t = Math.abs(v) / (g.h / 2)
+      const b = 1 - smooth(0.16, 1, t)
+      const w = thread + (Math.max(g.w, thread) - thread) * b
+      const next = v < 0 ? k - 1 : k + 1
+      // The bend towards a neighbour starts well away from the middle.
+      const x = segs[next] ? middle(k) + (middle(next) - middle(k)) * 0.5 * smooth(0.4, 1, t) : middle(k)
+      const share = g.s > 0 ? g.s : 0
+      const thin = (v < 0 ? g.above : g.below) ? 0.5 : 0
+      const sh = share ? thin + (share - thin) * smooth(0, 0.5, b) : g.w <= thread ? thin : thin * (1 - smooth(0, 0.2, b))
+      const rough = Math.min(1, b * 1.6) * Math.min(1, g.w / 70)
+      const e1 = (noise(v * 0.045 + seed) * 5 + noise(v * 0.17 + seed + 40) * 2) * rough
+      const e2 = (noise(v * 0.05 + seed + 90) * 5 + noise(v * 0.19 + seed + 140) * 2) * rough
+      // The seam runs true at a swap's middle, so the width there is the maker's share.
+      const e3 = (noise(v * 0.06 + seed + 200) * 7 + noise(v * 0.2 + seed + 300) * 2) * rough *
+        (sh > 0 && sh < 1 ? smooth(0, 0.3, t) : 0)
+      const L = within(x - w / 2 + e1)
+      const R = Math.max(L, within(x + w / 2 + e2))
+      return { y: g.y + v, v, t, b, L, R, M: Math.max(L, Math.min(R, L + (R - L) * sh + e3)) }
+    })
+  })
+  const points = slices.flat()
 
   const paths: Path[] = []
   const banks = (from: (p: Point) => number, to: (p: Point) => number) =>
     `${line(points.map((p) => [from(p), p.y] as const).concat(points.map((p) => [to(p), p.y] as const).reverse()))}Z`
   // Contour lines on the land, as on the home page.
   for (const [d, opacity] of [[7, 0.2], [15, 0.15], [25, 0.11], [37, 0.075], [51, 0.045]] as const) {
-    const out = points.map((p) => d * (0.35 + 0.65 * p.b) * Math.min(1, 0.45 + segs[p.k]!.w / 150))
-    paths.push({
-      d: line(points.map((p, i) => [p.L - out[i]! - noise(p.u * 0.03 + d) * d * 0.12, p.y] as const)) +
-        line(points.map((p, i) => [p.R + out[i]! + noise(p.u * 0.03 + d + 50) * d * 0.12, p.y] as const)),
-      stroke: INK, opacity, width: 1,
-    })
+    const side = (sign: -1 | 1) => slices.flatMap((slice, k) => slice.map((p) => {
+      const g = segs[k]!
+      const out = d * (0.35 + 0.65 * p.b) * (drawnIn + (Math.min(1, 0.45 + g.w / 150) - drawnIn) * p.b)
+      const wander = noise(p.v * 0.03 + d + g.seed * 13.37 + (sign > 0 ? 50 : 0)) * d * 0.12 * (1 - smooth(0.6, 1, p.t))
+      return [(sign < 0 ? p.L : p.R) + sign * (out + wander), p.y] as const
+    }))
+    paths.push({ d: line(side(-1)) + line(side(1)), stroke: INK, opacity, width: 1 })
   }
   // A maker who is out leaves a dry bed on its side.
   segs.forEach((g, k) => {
     if (!g.dry) return
-    const bed = points.filter((p) => p.k === k && p.b > 0.15)
+    const bed = slices[k]!.filter((p) => p.b > 0.15)
     const peak = Math.max(0, Math.min(g.w * 0.62, cx + W * 0.15 - g.w / 2 - 20))
-    const far = bed.map((p) => [Math.max(0, p.L - 9 - peak * p.b + noise(p.u * 0.08) * 4), p.y] as const)
+    const far = bed.map((p) => [Math.max(0, p.L - 9 - peak * p.b + noise(p.v * 0.08 + g.seed * 13.37) * 4), p.y] as const)
     const near = bed.map((p) => [Math.max(0, p.L - 7), p.y] as const).reverse()
     paths.push({ d: `${line([...far, ...near])}Z`, fill: DRY, part: 'dry' })
   })
@@ -125,50 +142,45 @@ export function river(segs: readonly Seg[], marks: readonly Mark[], W: number, H
     paths.push({ d: banks((p) => p.L, (p) => p.M), fill: JADE, part: 'jade' })
   }
 
-  // The engraving: lines that follow the banks.
-  const lines = (from: (p: Point) => number, to: (p: Point) => number, n: number, dark: string, light: string, seed: number) => {
-    for (let j = 0; j < n; j++) {
-      const f = (j + 0.5) / n
-      let d = ''
-      let on = false
-      for (const p of points) {
-        const a = from(p)
-        const w = to(p) - a
-        if (w < 11) {
-          on = false
-          continue
-        }
-        const x = a + w * Math.min(0.96, Math.max(0.04, f + noise(p.u * 0.011 + j * 7 + seed) * 0.1))
-        d += `${on ? 'L' : 'M'}${x.toFixed(1)} ${p.y}`
-        on = true
-      }
-      if (d) paths.push({
-        d, stroke: j % 2 ? light : dark, width: [2.4, 1.1, 1.6, 2, 1.2][j % 5]!, opacity: j % 2 ? 0.62 : 0.55, round: true,
-        dash: ['64 12 26 15', '38 24 80 14', '96 16 22 20', '52 18', '70 11 31 28'][(j + seed) % 5]!,
-        offset: j * 17 + seed * 5,
-      })
-    }
-  }
-  lines((p) => p.L, (p) => p.M, 9, '#063C37', '#32A794', 1)
-  lines((p) => p.M, (p) => p.R, 8, '#82552A', '#ECCB98', 3)
-  // The foam seam where the two meet, and where the maker's jade divides between two makers.
-  const seam = (x: (p: Point & { k: number }) => number, shown: (p: Point & { k: number }) => boolean) => {
+  /** A line through the slices where it is shown, broken where it is not. */
+  const through = <T extends Point>(slice: readonly T[], x: (p: T) => number, shown: (p: T) => boolean) => {
     let d = ''
     let on = false
-    for (const p of points) {
+    for (const p of slice) {
       if (!shown(p)) {
         on = false
         continue
       }
-      d += `${on ? 'L' : 'M'}${x(p).toFixed(1)} ${p.y}`
+      d += `${on ? 'L' : 'M'}${x(p).toFixed(1)} ${p.y.toFixed(1)}`
       on = true
     }
-    if (d) paths.push({ d, stroke: FOAM, width: 1.8, opacity: 0.85, dash: '22 6 9 5' })
+    return d
   }
-  seam((p) => p.M, (p) => p.M - p.L > 8 && p.R - p.M > 8)
-  segs.forEach((g, k) => {
-    for (const part of g.splits ?? [])
-      seam((p) => p.L + (p.M - p.L) * part, (p) => p.k === k && p.M - p.L > 16)
+  // The engraving, row by row: lines that follow the banks, then the foam seam where the two waters meet and where the
+  // maker's jade divides between two makers.
+  slices.forEach((slice, row) => {
+    const g = segs[row]!
+    const seed = g.seed * 13.37
+    const lines = (from: (p: Point) => number, to: (p: Point) => number, n: number, dark: string, light: string, group: number) => {
+      for (let j = 0; j < n; j++) {
+        const f = (j + 0.5) / n
+        const x = (p: (typeof slice)[number]) => {
+          const a = from(p)
+          return a + (to(p) - a) * Math.min(0.96, Math.max(0.04, f + noise(p.v * 0.011 + j * 7 + group + seed) * 0.1))
+        }
+        const d = through(slice, x, (p) => to(p) - from(p) >= 11)
+        if (d) paths.push({
+          d, row, stroke: j % 2 ? light : dark, width: [2.4, 1.1, 1.6, 2, 1.2][j % 5]!, opacity: j % 2 ? 0.62 : 0.55, round: true,
+          dash: ['64 12 26 15', '38 24 80 14', '96 16 22 20', '52 18', '70 11 31 28'][(j + group) % 5]!,
+          offset: j * 17 + group * 5 + (g.seed % 89),
+        })
+      }
+    }
+    lines((p) => p.L, (p) => p.M, 9, '#063C37', '#32A794', 1)
+    lines((p) => p.M, (p) => p.R, 8, '#82552A', '#ECCB98', 3)
+    const foam = (d: string) => d && paths.push({ d, row, stroke: FOAM, width: 1.8, opacity: 0.85, dash: '22 6 9 5' })
+    foam(through(slice, (p) => p.M, (p) => p.M - p.L > 8 && p.R - p.M > 8))
+    for (const part of g.splits ?? []) foam(through(slice, (p) => p.L + (p.M - p.L) * part, (p) => p.M - p.L > 16))
   })
 
   // Marks: a maker's stream from the side, the source, a break where swaps are not read.
