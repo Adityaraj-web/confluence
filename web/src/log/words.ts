@@ -3,6 +3,7 @@ import { cut, cutUp } from '../chain/format.ts'
 import { TOKENS } from '../chain/constants.ts'
 import type { Alone } from './alone.ts'
 import { filledLegs, type RegistryRow, type SwapRow } from './row.ts'
+import type { State } from './store.ts'
 import { gainOf } from './sums.ts'
 
 const sides = (row: SwapRow) => (row.zeroForOne ? [TOKENS[0], TOKENS[1]] as const : [TOKENS[1], TOKENS[0]] as const)
@@ -78,4 +79,25 @@ export function registryWords({ what, again, reason }: Pick<RegistryRow, 'what' 
 /** 1.0001^ticks as a percentage, to the nearest 0.1, a trailing .0 dropped: 300 ticks is "3%". */
 export function driftPercent(ticks: number): string {
   return `${Math.round((1.0001 ** ticks - 1) * 1000) / 10}%`
+}
+
+const grouped = (block: bigint) => cut(block, 0, 0)
+/** "23 December", in UTC. */
+export const shortDay = (timestamp: number) =>
+  new Date(timestamp * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })
+/** "14:05", in UTC. */
+export const clockTime = (timestamp: number) => new Date(timestamp * 1000).toISOString().slice(11, 16)
+
+/** The line under the activity page's heading: how far the page has read. */
+export function liveLine({ phase, completeTo, gap, found, arrived, rows }: State): { text: string; bad: boolean } {
+  const say = (text: string) => ({ text, bad: false })
+  const to = `${grouped(completeTo.block)}${completeTo.timestamp === null ? '' : `, ${shortDay(completeTo.timestamp)}`}`
+  if (phase === 'noAnswer') return { text: `Unichain didn’t answer. This is complete to block ${to}.`, bad: true }
+  if (phase === 'capped') {
+    const oldest = rows.findLast((r) => gap !== null && r.block >= gap)
+    return say(`Many swaps${oldest ? ` since ${shortDay(oldest.timestamp)}` : ''}. Not all are read yet.`)
+  }
+  if (gap !== null && found > 0) return say(`${found} newer ${found === 1 ? 'swap' : 'swaps'} found. Reading further back…`)
+  if (arrived) return say(`Just now: ${headline(arrived)}.`)
+  return say(phase === 'upToDate' ? `Up to date at block ${to}.` : `Complete to block ${to}.`)
 }

@@ -55,6 +55,8 @@ export interface SwapRow {
   filledInFull: boolean
   /** No tick besides the position's two ends is initialized between them. Null: not known. */
   clean: boolean | null
+  /** The tick the block opened at, which a maker’s limit is measured from. */
+  snapTick: number
 }
 
 export const filledLegs = (legs: readonly Leg[]) => legs.filter((l) => l.status === 0 && l.amountIn > 0n)
@@ -86,8 +88,8 @@ export const ofThisPool = (entry: { args: unknown }) =>
 
 /** `events` in log order. Every `ConfluenceSwap` must be followed by the PoolManager's `Swap` in its transaction. */
 export function swapRows(events: readonly Ev[]): SwapRow[] {
-  const times = new Map<bigint, number>()
-  for (const e of events) if (e.name === 'AnchorUpdated') times.set(e.block, e.args.timestamp)
+  const anchors = new Map<bigint, { timestamp: number; snapTick: number }>()
+  for (const e of events) if (e.name === 'AnchorUpdated') anchors.set(e.block, e.args)
 
   const rows: SwapRow[] = []
   let open: Extract<Ev, { name: 'ConfluenceSwap' }> | null = null
@@ -100,7 +102,7 @@ export function swapRows(events: readonly Ev[]): SwapRow[] {
       open = e
     } else if (e.name === 'Swap') {
       if (open && open.tx !== e.tx) unpaired(open)
-      rows.push(row(open, e, times))
+      rows.push(row(open, e, anchors))
       open = null
     }
   }
@@ -111,10 +113,11 @@ export function swapRows(events: readonly Ev[]): SwapRow[] {
 function row(
   hook: Extract<Ev, { name: 'ConfluenceSwap' }> | null,
   pool: Extract<Ev, { name: 'Swap' }>,
-  times: Map<bigint, number>,
+  anchors: Map<bigint, { timestamp: number; snapTick: number }>,
 ): SwapRow {
-  const timestamp = times.get(pool.block)
-  if (timestamp === undefined) throw new Error(`block ${pool.block}: no AnchorUpdated`)
+  const anchor = anchors.get(pool.block)
+  if (!anchor) throw new Error(`block ${pool.block}: no AnchorUpdated`)
+  const { timestamp, snapTick } = anchor
   const { amount0, amount1 } = pool.args
   const zeroForOne = hook ? hook.args.zeroForOne : amount0 < 0n
   const poolIn = -(zeroForOne ? amount0 : amount1)
@@ -129,7 +132,7 @@ function row(
   const exactIn = hook?.args.exactIn ?? true
   const asked = hook?.args.amountSpecified
   return {
-    block: at.block, logIndex: at.logIndex, tx: at.tx, timestamp, zeroForOne, exactIn,
+    block: at.block, logIndex: at.logIndex, tx: at.tx, timestamp, snapTick, zeroForOne, exactIn,
     paid, got, poolIn, poolOut, makerIn, makerOut, legs,
     before: hook ? { sqrtPriceX96: hook.args.sqrtPriceX96, liquidity: hook.args.liquidity, fee: hook.args.swapFee } : null,
     sqrtPriceAfter: pool.args.sqrtPriceX96,
