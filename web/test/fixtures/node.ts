@@ -1,4 +1,4 @@
-// A scripted chain for the walk: swaps in, the four RPC answers out, with the faults a test asks for.
+// A scripted chain for the walk and the scan: swaps in, RPC answers out, with the faults a test asks for.
 import {
   decodeFunctionData, encodeAbiParameters, encodeEventTopics, encodeFunctionResult, numberToHex, parseAbiParameters,
   toFunctionSelector,
@@ -10,8 +10,10 @@ import type { Hex } from '../../src/chain/reader.ts'
 
 export const URLS = ['http://a.test', 'http://b.test', 'http://c.test']
 
-/** One swap block. `swaps` is how many swaps it holds; every other field has a default from the block. */
-export interface Block { block: number; swaps?: number; snapTick?: number; leg?: boolean }
+/** One swap block. `swaps` is how many swaps it holds; `lone` which of them the hook did not report. */
+export interface Block { block: number; swaps?: number; snapTick?: number; leg?: boolean; lone?: number[] }
+
+export const OTHER_POOL = `0x${'77'.repeat(32)}` as Hex
 
 const timeOf = (block: number) => 1_790_000_000 + block
 const tickIn = (b: Block) => b.snapTick ?? 276_200
@@ -23,30 +25,61 @@ export function wordOf(b: Block | undefined): Hex {
   return numberToHex(v, { size: 32 })
 }
 
-/** The raw logs of a swap block, as eth_getLogs answers them. */
-export function logsOf(b: Block) {
-  const tx = numberToHex(BigInt(b.block), { size: 32 })
-  let logIndex = 0
-  const log = (address: Hex, topics: unknown, data: Hex) => ({
-    address, topics: topics as Hex[], data, blockNumber: numberToHex(b.block), transactionHash: tx,
+/** Swap `i` of a block has a transaction of its own; `AnchorUpdated` is in the first one's. */
+export const txOf = (block: number, i = 0) => numberToHex(BigInt(block * 100 + i), { size: 32 })
+
+const logger = (block: number, first: number) => {
+  let logIndex = first
+  return (address: Hex, topics: unknown, data: Hex, tx: Hex) => ({
+    address, topics: topics as Hex[], data, blockNumber: numberToHex(block), transactionHash: tx,
     logIndex: numberToHex(logIndex++),
   })
-  const logs = [log(HOOK, encodeEventTopics({ abi: hookEventsAbi, eventName: 'AnchorUpdated', args: { poolId: POOL_ID } }),
-    encodeAbiParameters(parseAbiParameters('int24, int56, uint40'), [tickIn(b), emaIn(b), timeOf(b.block)]))]
+}
+
+/** The raw logs of a swap block, as eth_getLogs answers them. */
+export function logsOf(b: Block, pool: Hex = POOL_ID, first = 0) {
+  const log = logger(b.block, first)
+  const logs = [log(HOOK, encodeEventTopics({ abi: hookEventsAbi, eventName: 'AnchorUpdated', args: { poolId: pool } }),
+    encodeAbiParameters(parseAbiParameters('int24, int56, uint40'), [tickIn(b), emaIn(b), timeOf(b.block)]), txOf(b.block))]
   for (let i = 0; i < (b.swaps ?? 1); i++) {
-    const legs = b.leg === false ? [] : [{ strategyHash: STRATEGY, amountIn: 550_000_000n, amountOut: 546_000_000_000_000_000_000n, status: 0 }]
-    const swap = hookEventsAbi.find((e) => e.name === 'ConfluenceSwap')!
-    logs.push(log(HOOK, encodeEventTopics({ abi: hookEventsAbi, eventName: 'ConfluenceSwap', args: { poolId: POOL_ID } }),
-      encodeAbiParameters(swap.inputs.filter((p) => !('indexed' in p && p.indexed)), [
-        true, true, -1_000_000_000n, tickIn(b), tickIn(b), 78796722992729812567148784896901478n, POSITION.liquidity, 3000, legs,
-      ] as never)))
-    logs.push(log(POOL_MANAGER, encodeEventTopics({ abi: poolSwapAbi, eventName: 'Swap', args: { id: POOL_ID, sender: UNIVERSAL_ROUTER } }),
+    const lone = b.lone?.includes(i)
+    const legs = b.leg === false || lone ? [] : [{ strategyHash: STRATEGY, amountIn: 550_000_000n, amountOut: 546_000_000_000_000_000_000n, status: 0 }]
+    if (!lone) {
+      const swap = hookEventsAbi.find((e) => e.name === 'ConfluenceSwap')!
+      logs.push(log(HOOK, encodeEventTopics({ abi: hookEventsAbi, eventName: 'ConfluenceSwap', args: { poolId: pool } }),
+        encodeAbiParameters(swap.inputs.filter((p) => !('indexed' in p && p.indexed)), [
+          true, true, -1_000_000_000n, tickIn(b), tickIn(b), 78796722992729812567148784896901478n, POSITION.liquidity, 3000, legs,
+        ] as never), txOf(b.block, i)))
+    }
+    logs.push(log(POOL_MANAGER, encodeEventTopics({ abi: poolSwapAbi, eventName: 'Swap', args: { id: pool, sender: UNIVERSAL_ROUTER } }),
       encodeAbiParameters(parseAbiParameters('int128, int128, uint160, uint128, int24, uint24'), [
         legs.length ? -450_000_000n : -1_000_000_000n, 445_000_000_000_000_000_000n, 78500000000000000000000000000000000n,
         POSITION.liquidity, 276_100, 3000,
-      ])))
+      ]), txOf(b.block, i)))
   }
   return logs
+}
+
+/** Another pool on the same hook: a swap, and a maker registering. */
+export function otherPool(block: number, first = 100) {
+  const swaps = logsOf({ block }, OTHER_POOL, first)
+  const registered = hookEventsAbi.find((e) => e.name === 'MakerRegistered')!
+  const maker = `0x${'88'.repeat(20)}` as Hex
+  const log = logger(block, first + swaps.length)
+  return [...swaps, log(HOOK,
+    encodeEventTopics({ abi: hookEventsAbi, eventName: 'MakerRegistered', args: { poolId: OTHER_POOL, maker } }),
+    encodeAbiParameters(registered.inputs.filter((p) => !('indexed' in p && p.indexed)), [
+      `0x${'99'.repeat(32)}`, { feeE9: 1, bandBps: 1, driftTicks: 1, exclusive: true, salt: 0n }, 1n,
+    ] as never), txOf(block))]
+}
+
+type Log = ReturnType<typeof logsOf>[number]
+type Filter = { address?: Hex | Hex[]; topics?: (Hex | Hex[] | null)[]; fromBlock: Hex; toBlock: Hex }
+
+/** As a node applies an eth_getLogs filter. */
+function matches(log: Log, { address, topics = [] }: Filter) {
+  const among = (want: Hex | Hex[], have?: Hex) => [want].flat().some((w) => w.toLowerCase() === have?.toLowerCase())
+  return (!address || among(address, log.address)) && topics.every((want, i) => !want || among(want, log.topics[i]))
 }
 
 export class Node {
@@ -64,8 +97,10 @@ export class Node {
   ticksFail = false
   /** Each happens once, to the first request of its method (and block, if one is named). */
   faults: { method: string; block?: number; fault: 'slow' | 'drop' | 'garbled' | 'rpcError' | 'limited' | 'wrongLogs' | number }[] = []
+  /** Logs on the chain that are not this pool's swaps. */
+  extra: Log[] = []
   registered: { maker: Hex; strategyHash: Hex; params: { feeE9: number; bandBps: number; driftTicks: number; exclusive: boolean; salt: bigint } }[] = []
-  log: { url: string; method: string; block?: number }[] = []
+  log: { url: string; method: string; block?: number; params?: unknown[] }[] = []
 
   constructor(blocks: Block[], head = Math.max(0, ...blocks.map((b) => b.block)) + 10) {
     this.blocks = [...blocks].sort((a, b) => a.block - b.block)
@@ -74,6 +109,13 @@ export class Node {
 
   latest(at: number) {
     return this.blocks.findLast((b) => b.block <= at)
+  }
+
+  /** Every log from block `from` to block `to`, in order. */
+  private logs(from: number, to: number) {
+    const own = this.blocks.filter((b) => b.block >= from && b.block <= to).flatMap((b) => logsOf(b))
+    const extra = this.extra.filter((l) => Number(l.blockNumber) >= from && Number(l.blockNumber) <= to)
+    return [...own, ...extra].sort((a, b) => Number(a.blockNumber) - Number(b.blockNumber) || Number(a.logIndex) - Number(b.logIndex))
   }
 
   count(method: string) {
@@ -87,9 +129,18 @@ export class Node {
       return this.stuck.get(url) ?? wordOf(this.latest(at))
     }
     if (method === 'eth_getLogs') {
-      const at = Number((params[0] as { fromBlock: Hex }).fromBlock)
-      const found = this.blocks.find((b) => b.block === at)
-      return found && !this.missing.get(url)?.has(at) ? logsOf(found) : []
+      const filter = params[0] as Filter
+      const [from, to] = [Number(filter.fromBlock), Number(filter.toBlock)]
+      if (from === to && this.missing.get(url)?.has(from)) return []
+      return this.logs(from, to).filter((l) => matches(l, filter))
+    }
+    if (method === 'eth_getTransactionReceipt') {
+      const logs = this.logs(0, this.head).filter((l) => l.transactionHash === params[0])
+      return { transactionHash: params[0], blockNumber: logs[0]!.blockNumber, status: '0x1', logs }
+    }
+    if (method === 'eth_getBlockByNumber') {
+      const at = params[0] === 'latest' ? this.head : Number(params[0] as Hex)
+      return { number: numberToHex(at), timestamp: numberToHex(timeOf(at)), transactions: [] }
     }
     if (method === 'eth_call') {
       const { data } = params[0] as { data: Hex }
@@ -108,7 +159,7 @@ export class Node {
     const url = String(input instanceof Request ? input.url : input).replace(/\/$/, '')
     if (this.down.has(url)) return new Response('down', { status: 502 })
     const { id, method, params } = JSON.parse(String(init!.body))
-    this.log.push({ url, method })
+    this.log.push({ url, method, params })
     const headers = { 'content-type': 'application/json' }
     const json = (body: object) => new Response(JSON.stringify({ jsonrpc: '2.0', id, ...body }), { headers })
     const at = method === 'eth_getStorageAt' ? Number(params[2])

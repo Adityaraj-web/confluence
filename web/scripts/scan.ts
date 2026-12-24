@@ -1,9 +1,8 @@
 // The log scan the record is written from, and that the walk is checked against (D-99). `history` uses it, and
 // `watch`. Read-only.
-import { decodeEventLog, type PublicClient } from 'viem'
-import { getBlock, getLogs, getTransactionReceipt } from 'viem/actions'
-import { hookEventsAbi } from '../src/abi/hook.ts'
-import { HOOK } from '../src/chain/constants.ts'
+import { numberToHex, type PublicClient } from 'viem'
+import { getBlock, getTransactionReceipt } from 'viem/actions'
+import { HOOK, POOL_ID, POOL_MANAGER } from '../src/chain/constants.ts'
 import type { Hex } from '../src/chain/reader.ts'
 import { eventsOf, type RawLog, type RecordFile, type SwapRow } from '../src/log/row.ts'
 
@@ -16,43 +15,64 @@ const SPAN = 1_000n
 /** The block the scan reads to. */
 export const scanHead = (client: ScanClient) => getBlock(client)
 
+/** Every log the hook and the PoolManager hold for this pool: the other pools on the hook are not asked for. */
 async function listed(client: ScanClient, from: bigint, to: bigint, pause: number) {
   const starts: bigint[] = []
   for (let at = from; at <= to; at += SPAN) starts.push(at)
-  const all: { blockNumber: bigint; logIndex: number; transactionHash: Hex }[] = []
+  const all: RawLog[] = []
   for (let i = 0; i < starts.length; i += 4) {
     await new Promise((done) => setTimeout(done, pause))
     const pages = await Promise.all(starts.slice(i, i + 4).map((fromBlock) => {
       const last = fromBlock + SPAN - 1n
-      return getLogs(client, { address: HOOK, fromBlock, toBlock: last < to ? last : to })
+      return client.request({
+        method: 'eth_getLogs',
+        params: [{
+          address: [HOOK, POOL_MANAGER], topics: [null, [POOL_ID]],
+          fromBlock: numberToHex(fromBlock), toBlock: numberToHex(last < to ? last : to),
+        }],
+      })
     }))
-    all.push(...pages.flat())
+    all.push(...(pages.flat() as RawLog[]))
   }
-  return all.sort((a, b) => Number(a.blockNumber - b.blockNumber) || a.logIndex - b.logIndex)
+  return all
 }
 
 /** The record's entries from block `from` to block `to`. Each log is checked against its transaction's receipt. */
 export async function scan(client: ScanClient, from: bigint, to: bigint, pause = 400): Promise<Entry[]> {
+  const logs = await listed(client, from, to, pause)
+  const at = (block: bigint, logIndex: number) => `${block} ${logIndex}`
+  const listedAt = new Map(logs.map((l) => [at(BigInt(l.blockNumber), Number(l.logIndex)), l]))
   const receipts = new Map<Hex, Awaited<ReturnType<typeof getTransactionReceipt>>>()
   const found: Entry[] = []
-  for (const entry of await listed(client, from, to, pause)) {
-    const hash = entry.transactionHash
+  /** The ConfluenceSwap that waits for the PoolManager's Swap. */
+  let open: Entry | null = null
+  // The hook's events and the PoolManager's Swap, this pool's only, in log order.
+  for (const event of eventsOf(logs)) {
+    const hash = event.tx
     const receipt = receipts.get(hash) ?? (await getTransactionReceipt(client, { hash }))
     receipts.set(hash, receipt)
-    const log = receipt.logs.find((l) => l.logIndex === entry.logIndex)
-    if (!log || log.address.toLowerCase() !== HOOK.toLowerCase() || receipt.blockNumber !== entry.blockNumber)
-      throw new Error(`${hash} log ${entry.logIndex}: the receipt does not have the listed log`)
-    const { eventName, args } = decodeEventLog({ abi: hookEventsAbi, data: log.data, topics: log.topics, strict: true })
-    const event: Entry = { name: eventName, block: Number(entry.blockNumber), logIndex: entry.logIndex, tx: hash, args }
-    if (eventName === 'ConfluenceSwap') {
-      // The PoolManager's Swap for this pool that follows it in the same receipt.
-      const after = eventsOf(receipt.logs as unknown as RawLog[]).find((e) => e.name === 'Swap' && e.logIndex > entry.logIndex)
-      if (after?.name !== 'Swap') throw new Error(`${hash}: no Swap after the ConfluenceSwap`)
-      const { amount0, amount1, sqrtPriceX96 } = after.args
-      event.pool = { amount0: String(amount0), amount1: String(amount1), sqrtPriceX96: String(sqrtPriceX96) }
+    const listedLog = listedAt.get(at(event.block, event.logIndex))!
+    const log = receipt.logs.find((l) => l.logIndex === event.logIndex)
+    if (!log || log.address.toLowerCase() !== listedLog.address.toLowerCase() || log.data !== listedLog.data ||
+      log.topics.join() !== listedLog.topics.join() || receipt.blockNumber !== event.block)
+      throw new Error(`${hash} log ${event.logIndex}: the receipt does not have the listed log`)
+    if (event.name === 'Swap') {
+      if (open) {
+        if (open.tx !== hash) throw new Error(`${open.tx}: no Swap after the ConfluenceSwap`)
+        const { amount0, amount1, sqrtPriceX96 } = event.args
+        open.pool = { amount0: String(amount0), amount1: String(amount1), sqrtPriceX96: String(sqrtPriceX96) }
+        open = null
+      }
+      continue
     }
-    found.push(event)
+    if (event.name === 'ConfluenceSwap' && open) throw new Error(`${open.tx}: no Swap after the ConfluenceSwap`)
+    const entry: Entry = {
+      name: event.name, block: Number(event.block), logIndex: event.logIndex, tx: hash, args: event.args,
+    }
+    if (event.name === 'ConfluenceSwap') open = entry
+    found.push(entry)
   }
+  if (open) throw new Error(`${open.tx}: no Swap after the ConfluenceSwap`)
   return found
 }
 

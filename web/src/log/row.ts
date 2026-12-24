@@ -80,6 +80,10 @@ export function eventsOf(logs: readonly RawLog[]): Ev[] {
   return events.sort((a, b) => Number(a.block - b.block) || a.logIndex - b.logIndex)
 }
 
+/** A record entry of this pool: the hook serves any pool, and its events name the pool first. */
+export const ofThisPool = (entry: { args: unknown }) =>
+  (entry.args as { poolId?: string }).poolId?.toLowerCase() === POOL_ID.toLowerCase()
+
 /** `events` in log order. Every `ConfluenceSwap` must be followed by the PoolManager's `Swap` in its transaction. */
 export function swapRows(events: readonly Ev[]): SwapRow[] {
   const times = new Map<bigint, number>()
@@ -222,7 +226,7 @@ export function readRecord(file: RecordFile) {
   const events: Ev[] = []
   const anchors = new Map<bigint, Anchor>()
   const clean = new Map<string, boolean>()
-  for (const e of file.events) {
+  for (const e of file.events.filter(ofThisPool)) {
     const at = { block: BigInt(e.block), logIndex: e.logIndex, tx: e.tx as Hex }
     const a = e.args as Args
     if (e.name === 'AnchorUpdated') {

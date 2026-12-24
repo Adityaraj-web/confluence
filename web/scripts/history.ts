@@ -17,7 +17,7 @@ import { lensAbi } from '../src/abi/lens.ts'
 import { AQUA, CHAIN_ID, HOOK, LENS, POOL_ID, POOL_KEY, ROUTER, TOKENS } from '../src/chain/constants.ts'
 import type { Hex } from '../src/chain/reader.ts'
 import { ANCHOR_SLOT, decodeAnchor } from '../src/log/anchor.ts'
-import { filledLegs, readRecord, type RecordFile, type SwapRow } from '../src/log/row.ts'
+import { filledLegs, ofThisPool, readRecord, type RecordFile, type SwapRow } from '../src/log/row.ts'
 import { books, difference, type Pair } from '../src/log/sums.ts'
 import { walk } from '../src/log/walk.ts'
 import { disagreement, scan, scanHead, type Entry } from './scan.ts'
@@ -69,7 +69,7 @@ for (const event of found) {
   event.pool.clean = row.clean
 }
 
-const events = [...(full ? [] : (old.events as Entry[])), ...found]
+const events = [...(full ? [] : (old.events as Entry[]).filter(ofThisPool)), ...found]
 const json = <T>(value: T): T => JSON.parse(JSON.stringify(value, (_, v) => (typeof v === 'bigint' ? String(v) : v))) as T
 
 const times: Record<string, number> = full ? {} : { ...old.times }
