@@ -39,11 +39,36 @@ const historyDemoOnly: Plugin = {
   },
 }
 
+/** viem's offchain lookup (CCIP read) is left out of every bundle: none of our contracts use it (D-108). The stub's
+ *  signature is not hex, so no revert data ever matches it; scripts/budget.ts fails a build that holds the real one. */
+function noOffchainLookup(): Plugin {
+  const stub = '\0no-offchain-lookup'
+  const unused = "() => { throw new Error('offchain lookup is left out') }"
+  return {
+    name: 'no-offchain-lookup',
+    enforce: 'pre',
+    async resolveId(source, importer, options) {
+      if (!source.endsWith('ccip.js')) return null
+      const found = await this.resolve(source, importer, { ...options, skipSelf: true })
+      return found?.id.endsWith('/viem/_esm/utils/ccip.js') ? stub : null
+    },
+    load: (id) => id !== stub ? null : [
+      "export const offchainLookupSignature = 'none'",
+      'export const offchainLookupAbiItem = undefined',
+      `export const offchainLookup = ${unused}`,
+      `export const ccipRequest = ${unused}`,
+    ].join('\n'),
+  }
+}
+
 const page = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss(), swapPath(), historyDemoOnly, ...(otherDeployments ? [deploymentsFrom(otherDeployments)] : [])],
+  plugins: [
+    react(), tailwindcss(), swapPath(), historyDemoOnly, noOffchainLookup(),
+    ...(otherDeployments ? [deploymentsFrom(otherDeployments)] : []),
+  ],
   // Two pages and no router (D-74): no fallback to the home page for unknown paths.
   appType: 'mpa',
   // The manifest is what scripts/budget.ts counts each page's files from.

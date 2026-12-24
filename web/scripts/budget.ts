@@ -44,6 +44,8 @@ for (const file of files) {
     if (text.includes(word.toLowerCase())) problems.push(`${file.name} contains ${word.length > 20 ? 'an anvil key' : word}`)
   for (const address of testFaucets)
     if (text.includes(address)) problems.push(`${file.name} holds a test faucet’s address`)
+  // viem's offchain lookup is left out of every bundle (D-108); this is the selector of its `OffchainLookup` error.
+  if (text.includes('0x556f1830')) problems.push(`${file.name} holds viem’s offchain lookup`)
   if (unshown.some((mark) => text.includes(mark.toLowerCase()))) problems.push(`${file.name} holds the history’s events`)
 }
 
