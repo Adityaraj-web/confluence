@@ -570,3 +570,11 @@ Entry format:
 - **Choices:** D-127 to D-131. Screenshots are not committed.
 - **Open:** `e2e/logLive.spec.ts` runs without software GL (D-130); an arrival has not been seen on a real phone.
 - **Next:** C4, one live swap, Adityaraj's; then `history`, `watch` at 0, the docs, `spec-reviewer`, the PR.
+
+## 2026-12-24 · P3-03 · Adityaraj · C4: the live swap, and the wrap-up
+- **Done:** Adityaraj swapped 250 mUSDC for 246.2093 mMUMB on the preview, block 67,400,031; the river opened smoothly on a real laptop. The record gained it (`history`), `watch` exits 0, the pool alone equals the Lens to the wei and the maker's books add up: `docs/evidence/p3-03-index.md`.
+- **Tests:** those that counted six swaps count seven; the page states' made-up swaps moved after the record (D-132).
+- **Fixed:** an arrival on the same day as the swap under it moved a scrolled view by 14 px (D-132).
+- **Before the merge, Adityaraj's, on the preview:** Lighthouse on `/activity` and `/maker` (accessibility 100), and that both open without a trailing slash ([VERIFY] 4). An arrival has not been seen on a real phone.
+- **Next:** Adityaraj opens the PR. Then P3-04; `/activity?tx=` is where its X-ray will hang.
+

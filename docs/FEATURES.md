@@ -69,6 +69,6 @@ Solo build by Adityaraj from Nov 11, 2026. Design: `docs/ARCHITECTURE.md`. Build
 | --- | --- | --- | --- | --- |
 | P3-01 | Home page and live data, read-only | P2-03 | Done | D-58 to D-70; replaces the v1 web app; merged (PR #16); Lighthouse mobile 90/100/100, desktop 98/100/100 |
 | P3-02 | Swap page: rehearsal, wallet, faucet | P3-01 | Done | D-71 to D-101; `/swap` and the test-token faucet `0x7866…bbA4`; live claim and swaps in `docs/evidence/p3-02-live.md`, each limit equal to G, every leg FILLED |
-| P3-03 | Indexer, activity and maker pages | P3-02 | In progress | D-102 to D-131; C1 to C3 done, C4 (the live swap) next; the hook's own slot plus the committed record, no server, no job |
+| P3-03 | Indexer, activity and maker pages | P3-02 | Done | D-102 to D-132; `/activity` and `/maker` from the hook's own slot plus the committed record, no server, no job; the live swap and the maker's books in `docs/evidence/p3-03-index.md`; waiting for the PR |
 | P3-04 | Traces and simulation | P3-03 | Not started | |
 | P3-05 | Docs pages, analytics, video | P3-04 | Not started | |

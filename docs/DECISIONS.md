@@ -1043,3 +1043,14 @@ With "Activity" added, "GitHub" reached over the river and `test_P301_geometry` 
 | spare | 52 | 89 | 134 | 25 | 35 | 67 | 67 | 98 | 12 | 46 | 60 | 60 | 74 | 14 | 48 |
 
 No P3-01 test is changed for this. The two other ways first offered, dropping "GitHub" from the header or "Activity" from Home, were not taken.
+
+## D-132 P3-03: C4, the live swap (Dec 24, 2026)
+
+Adityaraj's swap `0xbd479a51…719ebb1c` (block 67,400,031) is the record's seventh. The pool alone from its log equals the Lens at block 67,400,030 to the wei, and Aqua's balances moved by exactly the leg.
+
+- **Gas:** 389,781, 0.000000586 ETH. The spec's "about 0.0000002" was wrong; corrected to about 0.0000006.
+- **Tests that counted six swaps** now count seven, with the new figures. Nothing is compared more loosely; two "at least five" counts became "at least six".
+- **The made-up swaps of the page states** are timed from the block and time the record was read at C4, so each stays newer than every recorded one. Before, the recorded seventh swap would have stood under older made-up ones.
+- **Known:** tests of the pages hold the record's own counts, so a later `history` run that adds a swap means updating them.
+- **A fault the longer record showed:** with the page scrolled, a swap arriving on the same day as the one under it moved the view by 14 px. That row gives up its date, and Chrome's scroll anchoring held to the time written inside it. Anchoring is now on whole rows (`.log li *{overflow-anchor:none}`). The arrival test passed before only because its swap fell on a later day than the record's; it now lands two, the second on the same day as the first.
+

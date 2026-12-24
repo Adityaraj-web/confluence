@@ -109,3 +109,50 @@ The river's own two streams are C2's.
 - The store first showed new rows only when the whole walk had ended. The spec says they show as found; the first tests did not cover it. Two tests added.
 - A later walk keeps the last complete totals while it reads (D-121).
 - The hook writes one leg per registered slot, so "No maker yet/then" is exactly an empty `legs`.
+
+## C4: the live swap (Dec 24, 2026)
+
+Adityaraj swapped from `/swap` on the preview with `/activity` open: the river opened smoothly on a real laptop. Claude Code read the chain only.
+
+| | |
+| --- | --- |
+| Transaction | [`0xbd479a51…719ebb1c`](https://uniscan.xyz/tx/0xbd479a511a281b5e7413b5fc359f9c36ff62a9a874876062e1d9f265719ebb1c), block 67,400,031, 21:39:50 UTC |
+| Paid | 250.000000 mUSDC, exact input |
+| Got | 246.209381829921446196 mMUMB |
+| The maker's leg, FILLED | 137.867105 mUSDC in, 135.776748901023089819 mMUMB out (55% of what was paid) |
+| The pool | 112.132895 mUSDC in, 110.432632928898356377 mMUMB out |
+| The pool alone, from the swap's log | 245.796960268266804557 mMUMB |
+| `ConfluenceLens.quote` at block 67,400,030, `poolOnlyOut` | 245.796960268266804557 mMUMB: the same to the wei. Its `totalOut` is what the trader got |
+| Beyond the pool alone | 0.412421561654641639 mMUMB; the page says "0.4124 more than the pool alone" |
+| The maker's price, net of its fee | 12.7 bps below the block's opening price (limit 200) |
+| Gas | 389,781 used of a limit of 2,545,292; 0.000000586 ETH, of which 0.000000002 is the L1 fee |
+
+### The maker's books
+
+Aqua's two balances for the strategy, one block before and at the swap's block, moved by exactly the leg: +137.867105 mUSDC and −135.776748901023089819 mMUMB.
+
+| | mUSDC | mMUMB |
+| --- | ---: | ---: |
+| Brought, 21 December | 100,000.000000 | 100,000.000000000000000000 |
+| So it should hold, after six fills | 100,687.398974 | 99,322.958256601375204856 |
+| On chain at block 67,400,788 | 100,687.398974 | 99,322.958256601375204856 |
+
+### The record and the check
+
+`pnpm --dir web history`:
+
+```
+walk and scan agree: 1 swaps from 67365465 to 67400788
+books of 0xe4B6175C1549A20c57919c0EC776f50907FC61DD: they add up to the last digit
+wrote src/data/history.json: 15 events, 7 swaps, read at block 67400788
+```
+
+The first 13 events, `demo`, `makers`, `registry`, `times` and `opened` are as they were; two events are added. Then `pnpm --dir web watch`, exit 0:
+
+```
+Blocks 67400789 to 67400811: 0 swaps since the record.
+The walk and the log scan agree.
+No maker churned.
+The demo pool needs no repair.
+All clear.
+```

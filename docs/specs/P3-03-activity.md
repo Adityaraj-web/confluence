@@ -3,7 +3,7 @@
 - **Depends on:** P3-02 (merged, PR #17). **Branch:** `p3/03-activity`
 - **Goal:** two pages. `/activity` shows every swap the pool has had, each with the maker's part and the pool's part. `/maker` shows the maker's rules, what it can fill now, its fills, its price, and its books. Both stay complete as strangers swap, with no server.
 - **Scope:** the index, the two pages, the links to them, a read-only check run by hand, tests, docs. No contract changes; `contracts/` stays untouched. No wallet code on the new pages.
-- **Cost:** nothing to deploy. One optional live swap at C4, about 0.0000002 ETH in gas.
+- **Cost:** nothing to deploy. One optional live swap at C4, about 0.0000006 ETH in gas (389,781 gas at C4; the first draft said 0.0000002).
 - **Look:** `docs/design/p3-03-activity.html` (committed with this spec) is the approved reference: open it in a browser and click through the states in its top strip. **It decides how things look; this spec decides what they do and what they read.** D-61 to D-101 hold here too.
 
 ## Decided before the build (Adityaraj, Dec 24)
