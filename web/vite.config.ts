@@ -39,6 +39,27 @@ const historyDemoOnly: Plugin = {
   },
 }
 
+/** Two parts of deployments/unichain.json that no page reads, and that no page may carry: the setup transactions and the
+ *  constructor arguments. A build whose JavaScript still names one of them fails, so code that needs one cannot ship
+ *  without it. `other` is the file a test build reads in its place. */
+function trimmedDeployments(other?: string): Plugin {
+  const unused = ['setupTxs', 'constructorArgs']
+  return {
+    name: 'trimmed-deployments',
+    enforce: 'pre',
+    transform(code, id) {
+      if (id !== other && !id.endsWith('deployments/unichain.json')) return null
+      return { code: JSON.stringify(JSON.parse(code, (key, value) => (unused.includes(key) ? undefined : value))), map: null }
+    },
+    generateBundle(_, bundle) {
+      for (const file of Object.values(bundle)) {
+        const named = file.type === 'chunk' && unused.find((name) => file.code.includes(name))
+        if (named) this.error(`${file.fileName} names ${named}, which is left out of deployments/unichain.json`)
+      }
+    },
+  }
+}
+
 /** viem's offchain lookup (CCIP read) is left out of every bundle: none of our contracts use it (D-108). The stub's
  *  signature is not hex, so no revert data ever matches it; scripts/budget.ts fails a build that holds the real one. */
 function noOffchainLookup(): Plugin {
@@ -66,7 +87,7 @@ const page = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
-    react(), tailwindcss(), pagePaths(), historyDemoOnly, noOffchainLookup(),
+    react(), tailwindcss(), pagePaths(), historyDemoOnly, trimmedDeployments(otherDeployments), noOffchainLookup(),
     ...(otherDeployments ? [deploymentsFrom(otherDeployments)] : []),
   ],
   // Four pages and no router (D-74): no fallback to the home page for unknown paths.
