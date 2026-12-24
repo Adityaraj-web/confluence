@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
 import { limits } from '../src/maker/channel.ts'
 import { makerView, readMaker } from '../src/maker/model.ts'
-import { readRecord, type RecordFile } from '../src/log/row.ts'
+import type { Hex } from '../src/chain/reader.ts'
+import { readRecord, type Ev, type RecordFile } from '../src/log/row.ts'
 import { maker, OTHERS, type MakerStateName } from './fixtures/logStates.ts'
 
 const record = readRecord(JSON.parse(readFileSync(new URL('../src/data/history.json', import.meta.url), 'utf8')) as RecordFile)
@@ -67,6 +68,27 @@ describe('test_P303_makerStates: what /maker says', () => {
     const v = view('Forty fills')
     assert.equal(v.fills.length, 40)
     assert.ok(v.count > 40)
+  })
+
+  it('a maker that has closed its strategy holds nothing, and has no price of its own', () => {
+    const { state, read } = maker(record, 'In')
+    const hash = record.registry[0]!.strategyHash.toLowerCase()
+    for (const balances of [[0n, 0n], [0n, 1n], [1n, 0n]] as [bigint, bigint][]) {
+      const v = makerView(state, record, { ...read!, balances: { [hash]: balances } }, null)
+      assert.equal(v.prices, null, String(balances))
+    }
+  })
+
+  it('a maker that changed its rules is not linked to the registration of the old ones', () => {
+    const { state, read } = maker(record, 'In')
+    const [old] = record.registry
+    const changed = { ...old!, strategyHash: `0x${'cd'.repeat(32)}` as Hex }
+    const now = { ...state, registry: [changed] }
+    assert.equal(makerView(now, record, read, null).registration, null)
+    const event = state.events.find((e) => e.name === 'MakerRegistered')!
+    const tx = `0x${'ab'.repeat(32)}` as Hex
+    const again = { ...event, tx, args: { ...event.args, strategyHash: changed.strategyHash } } as Ev
+    assert.equal(makerView({ ...now, events: [...state.events, again] }, record, read, null).registration, tx)
   })
 
   it('books that differ say by how much', () => {

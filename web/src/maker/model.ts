@@ -136,7 +136,7 @@ export function makerView(state: State, record: Recorded, read: MakerRead | null
     silence, line, places, picks,
     address: slot.maker,
     /** The transaction that registered it, when it has been read. */
-    registration: state.events.findLast((e) => e.name === 'MakerRegistered' && e.args.maker.toLowerCase() === slot.maker.toLowerCase())?.tx ?? null,
+    registration: state.events.findLast((e) => e.name === 'MakerRegistered' && e.args.strategyHash.toLowerCase() === hash)?.tx ?? null,
     since: registered ? `since ${day(registered)}` : `registered after ${day(record.readAt.timestamp)}`,
     /** All its fills; `fills` holds the newest 40, the missed ones among them. */
     count: all.filter((f) => !f.out).length,
@@ -146,7 +146,8 @@ export function makerView(state: State, record: Recorded, read: MakerRead | null
     band: bandBps,
     rules,
     books: ledger,
-    prices: read && balances ? {
+    // A maker that has closed its strategy, or holds none of one token, has no price.
+    prices: read && balances?.every((b) => b > 0n) ? {
       pool: tickOf((Number(read.sqrtPriceX96) / 2 ** 96) ** 2),
       own: tickOf(Number(balances[1]) / Number(balances[0])),
     } : null,

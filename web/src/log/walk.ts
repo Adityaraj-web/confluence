@@ -35,9 +35,12 @@ export type Known = (next: Anchor) => 'met' | 'stop' | Anchor | null
 
 export interface WalkOptions extends Options {
   known: Known
-  onBlock(step: Step): void
+  /** `head` is the block the walk named, null for one that goes on `from` an anchor. */
+  onBlock(step: Step, head: bigint | null): void
   /** Go on from here instead of from the head. */
   from?: Anchor
+  /** The caller holds swaps: no walk reaches an empty slot without meeting them, so whoever answers one is wrong. */
+  mustMeet?: boolean
 }
 
 export type End = 'met' | 'start' | 'stopped' | 'limit' | 'failed'
@@ -57,6 +60,12 @@ export interface WalkResult {
 
 const word = async (client: Client, block: bigint) =>
   decodeAnchor((await client.request({ method: 'eth_getStorageAt', params: [HOOK, ANCHOR_SLOT, numberToHex(block)] }))!)
+
+/** An empty slot says there was no swap yet. */
+function held(anchor: Anchor, block: bigint, mustMeet: boolean) {
+  if (mustMeet && anchor.block === 0n) throw new Error(`block ${block}: the hook's slot is empty`)
+  return anchor
+}
 
 /** Whether the position's range held no other tick just before the block and just after it. */
 async function ticksAt(client: Client, block: bigint): Promise<boolean> {
@@ -78,7 +87,7 @@ export async function rereadTicks(block: bigint, { urls = WALK_ENDPOINTS, fetchF
   }
 }
 
-async function readBlock(client: Client, anchor: Anchor): Promise<Step> {
+async function readBlock(client: Client, anchor: Anchor, mustMeet: boolean): Promise<Step> {
   const hex = numberToHex(anchor.block)
   const [logs, prev] = await Promise.all([
     client.request({
@@ -94,6 +103,7 @@ async function readBlock(client: Client, anchor: Anchor): Promise<Step> {
     throw new Error(`block ${anchor.block}: the logs do not match the hook's slot`)
   const rows = swapRows(events)
   if (rows.length === 0) throw new Error(`block ${anchor.block}: the slot names it, and its logs hold no swap`)
+  held(prev, anchor.block - 1n, mustMeet)
   if (prev.block >= anchor.block) throw new Error(`block ${anchor.block}: the block before it is not lower`)
   if (rows.some((r) => filledLegs(r.legs).length > 0)) {
     // A failed read does not stop the walk: the row has no figure until the read is asked again.
@@ -103,7 +113,9 @@ async function readBlock(client: Client, anchor: Anchor): Promise<Step> {
   return { anchor, prev, events, rows }
 }
 
-export async function walk({ urls = WALK_ENDPOINTS, fetchFn, timeout, known, onBlock, from }: WalkOptions): Promise<WalkResult> {
+export async function walk({
+  urls = WALK_ENDPOINTS, fetchFn, timeout, known, onBlock, from, mustMeet = false,
+}: WalkOptions): Promise<WalkResult> {
   const read = atOneBlock({ urls, fetchFn, timeout })
   const got: Omit<WalkResult, 'end' | 'rest'> = { at: null, head: null, client: null }
   let next: Anchor | null = from ?? null
@@ -113,7 +125,7 @@ export async function walk({ urls = WALK_ENDPOINTS, fetchFn, timeout, known, onB
     try {
       await read(async (client, head) => {
         if (!next) {
-          next = await word(client, head)
+          next = held(await word(client, head), head, mustMeet)
           got.at = head
           got.head = next
           got.client = client
@@ -129,10 +141,10 @@ export async function walk({ urls = WALK_ENDPOINTS, fetchFn, timeout, known, onB
             next = have
           }
           if (steps === WALK_STEPS) return void (end = 'limit')
-          const step: Step = await readBlock(client, next)
+          const step: Step = await readBlock(client, next, mustMeet)
           steps++
           got.client = client
-          onBlock(step)
+          onBlock(step, got.at)
           next = step.prev
         }
       })

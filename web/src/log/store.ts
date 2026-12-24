@@ -47,6 +47,10 @@ export interface StoreOptions extends Options {
   maker?: (at: bigint | null) => Promise<MakerRead>
 }
 
+/** “Just now” is for a swap this many blocks old at most: a block a second, and a look every 30 s. */
+const NOW_BLOCKS = BigInt((3 * EVERY_MS) / 1000)
+const isNow = (row: SwapRow, head: bigint | null) => head !== null && head - row.block <= NOW_BLOCKS
+
 const newestFirst = (a: SwapRow, b: SwapRow) => Number(b.block - a.block) || b.logIndex - a.logIndex
 const isMaker = (e: Ev) => e.name === 'MakerRegistered' || e.name === 'MakerUnregistered' || e.name === 'MakerEvicted'
 
@@ -118,7 +122,9 @@ export function createLogStore(record: Recorded, {
       events,
       registry,
       phase,
-      completeTo,
+      // A silence names the day too. It follows from the record's block and time: Unichain makes a block a second.
+      completeTo: phase !== 'noAnswer' || completeTo.timestamp !== null ? completeTo
+        : { ...completeTo, timestamp: record.readAt.timestamp + Number(completeTo.block - record.readAt.block) },
       gap: whole ? null : (steps.at(-1)?.anchor.block ?? null),
       found: rows.filter((r) => r.block > recordTop).length,
       arrived,
@@ -141,12 +147,15 @@ export function createLogStore(record: Recorded, {
   let listedTo = 0n
 
   /** A walk from the head names it with its first block, so that rows show at once. */
-  function keep(step: Step, fromHead: boolean) {
+  function keep(step: Step, head: bigint | null, fromHead: boolean) {
     if (fromHead && step.anchor.block > highest()) top = step.anchor
     read.set(step.anchor.block, step)
+    // Still reading: a break between these and what is below is drawn only if the walk stops there.
+    if (fromHead && !capped) phase = 'record'
     // A swap that arrived is marked as it is first listed, so that it is never drawn whole before it opens.
     const newest = step.rows.reduce((a, b) => (b.logIndex > a.logIndex ? b : a))
-    if (fromHead && looked && newest.block > listedTo && newest.block > (arrived?.block ?? 0n)) arrived = newest
+    if (fromHead && looked && isNow(newest, head) && newest.block > listedTo && newest.block > (arrived?.block ?? 0n))
+      arrived = newest
     publish()
   }
 
@@ -165,7 +174,7 @@ export function createLogStore(record: Recorded, {
     if (phase === 'upToDate' && topAt > completeTo.block) completeTo = { block: topAt, timestamp: null }
     publish()
     const newest = state.rows[0]
-    if (looked && newest && newest.block > (before[0]?.block ?? 0n)) {
+    if (looked && newest && isNow(newest, result.at) && newest.block > (before[0]?.block ?? 0n)) {
       arrived = newest
       publish()
     } else if (arrived && fromHead && phase === 'upToDate') {
@@ -236,8 +245,9 @@ export function createLogStore(record: Recorded, {
     const unread = [...read.values()].filter((s) => s.rows.some(ticksUnread)).map((s) => s.anchor.block)
     const result = await walk({
       ...options,
+      mustMeet: record.anchors.size > 0,
       known: (next) => (stopAt && next.block === stopAt.block && !inRecord(next) ? 'stop' : known(next)),
-      onBlock: (step) => keep(step, true),
+      onBlock: (step, head) => keep(step, head, true),
     })
     settle(result, true, before)
     await askAgain(unread)
@@ -251,12 +261,13 @@ export function createLogStore(record: Recorded, {
       return () => void listeners.delete(listener)
     },
     poll,
-    /** Goes on where the walk stopped. */
-    more: () => run(async () => {
-      if (!capped) return
+    /** Goes on where the walk stopped. A break left by a look that failed higher up is read from the head again. */
+    more: () => (capped && chain().next?.block === capped.block ? run(async () => {
       const before = state.rows
-      settle(await walk({ ...options, known, onBlock: (step) => keep(step, false), from: capped }), false, before)
-    }),
+      const mustMeet = record.anchors.size > 0
+      const onBlock = (step: Step) => keep(step, null, false)
+      settle(await walk({ ...options, mustMeet, known, onBlock, from: capped! }), false, before)
+    }) : poll()),
     start() {
       const look = () => void (hidden() || poll())
       let timer: ReturnType<typeof setInterval>

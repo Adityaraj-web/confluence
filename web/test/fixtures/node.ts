@@ -93,6 +93,8 @@ export class Node {
   down = new Set<string>()
   /** Endpoints that answer no log for these blocks. */
   missing = new Map<string, Set<number>>()
+  /** Endpoints that answer an empty slot at these blocks, as one without the old state might. */
+  empty = new Map<string, Set<number>>()
   /** Endpoints whose word at any block is this one. */
   stuck = new Map<string, Hex>()
   /** Endpoints that are this many blocks behind. */
@@ -137,6 +139,7 @@ export class Node {
     if (method === 'eth_blockNumber') return numberToHex(this.head - (this.behind.get(url) ?? 0))
     if (method === 'eth_getStorageAt') {
       const at = Number(params[2] as Hex)
+      if (this.empty.get(url)?.has(at)) return wordOf(undefined)
       const latest = this.latest(at)
       return this.stuck.get(url) ?? (latest ? wordOf(latest) : this.base)
     }

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
+import { listItems } from '../src/activity/list.ts'
 import { decodeAnchor } from '../src/log/anchor.ts'
 import { eventsOf, swapRows, type SwapRow } from '../src/log/row.ts'
 import { createLogStore, type Recorded } from '../src/log/store.ts'
@@ -186,13 +187,88 @@ describe('test_P303_walk: the store', () => {
     const store = start(node)
     await store.poll()
     node.blocks.push({ block: 200 })
-    node.head = 1_100
+    node.head = 230
     await store.poll()
     assert.match(liveLine(store.get()).text, /^Just now: /)
     node.head = 1_200
     await store.poll()
     assert.equal(store.get().arrived, null)
     assert.equal(liveLine(store.get()).text, 'Up to date at block 1,198.')
+  })
+
+  // A node without the old state can answer an empty slot, which reads as "no swap before this".
+  it('an empty slot at the head is not the pool’s start when the record holds swaps: the next endpoint is asked', async () => {
+    const node = new Node([...OLD, { block: 200 }])
+    node.empty.set(URLS[0]!, new Set([node.head - 2]))
+    const store = start(node)
+    await store.poll()
+    assert.deepEqual([store.get().phase, blocks(store.get().rows)], ['upToDate', [200, 120, 100]])
+    for (const url of URLS) node.empty.set(url, new Set([node.head - 2]))
+    const none = start(node)
+    await none.poll()
+    assert.deepEqual([none.get().phase, blocks(none.get().rows), none.get().completeTo.block], ['noAnswer', [120, 100], 125n])
+  })
+
+  it('an empty slot half way down hides no swap', async () => {
+    const node = new Node([...OLD, { block: 200 }, { block: 210 }])
+    node.empty.set(URLS[0]!, new Set([199]))
+    const store = start(node)
+    await store.poll()
+    assert.deepEqual([store.get().phase, blocks(store.get().rows), store.get().totals.swaps], ['upToDate', [210, 200, 120, 100], 4])
+    for (const url of URLS) node.empty.set(url, new Set([199]))
+    const none = start(node)
+    await none.poll()
+    assert.deepEqual([none.get().phase, blocks(none.get().rows), none.get().totals.swaps], ['noAnswer', [210, 120, 100], 2])
+  })
+
+  it('after a look that failed half way, the break’s button reads again', async () => {
+    const node = new Node([...OLD, { block: 200 }, { block: 210 }])
+    for (const url of URLS) node.missing.set(url, new Set([200]))
+    const store = start(node)
+    await store.poll()
+    assert.deepEqual([store.get().phase, store.get().gap], ['noAnswer', 210n])
+    node.missing.clear()
+    await store.more()
+    assert.deepEqual([store.get().phase, blocks(store.get().rows), store.get().gap], ['upToDate', [210, 200, 120, 100], null])
+  })
+
+  it('no break while a later look is still reading', async () => {
+    const node = new Node([...OLD])
+    const store = start(node)
+    await store.poll()
+    const drawn: string[] = []
+    store.subscribe(() => drawn.push(...listItems(store.get(), { opened: { timestamp: 1 }, times: {} }, 25).map((i) => i.kind)))
+    node.blocks.push({ block: 200 }, { block: 210 })
+    node.head = 220
+    await store.poll()
+    assert.ok(drawn.includes('swap'))
+    assert.equal(drawn.includes('gap'), false)
+  })
+
+  it('a swap found long after it happened is listed, not announced as just now', async () => {
+    const node = new Node([...OLD])
+    const store = start(node)
+    await store.poll()
+    const marked: unknown[] = []
+    store.subscribe(() => marked.push(store.get().arrived))
+    // As when a tab that was hidden for a quarter of an hour is shown.
+    node.blocks.push({ block: 200 })
+    node.head = 1_100
+    await store.poll()
+    assert.deepEqual(blocks(store.get().rows), [200, 120, 100])
+    assert.deepEqual([...new Set(marked)], [null])
+    assert.equal(liveLine(store.get()).text, 'Up to date at block 1,098.')
+  })
+
+  it('silence after a look that was answered still says the day', async () => {
+    const node = new Node([...OLD])
+    const store = start(node)
+    await store.poll()
+    for (const url of URLS) node.down.add(url)
+    await store.poll()
+    // The record was read at block 125 at time 1, and Unichain makes a block a second.
+    assert.deepEqual(store.get().completeTo, { block: 128n, timestamp: 4 })
+    assert.equal(liveLine(store.get()).text, 'Unichain didn’t answer. This is complete to block 128, 1 January.')
   })
 
   // What /maker adds: one read of the maker with each look.
