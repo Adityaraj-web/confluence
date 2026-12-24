@@ -186,8 +186,7 @@ export default function ActivityPage({ source, record, search }: {
                   {item.kind === 'swap' ? (
                     <>
                       <button type="button" className={usdc(item.row.zeroForOne ? item.row.paid : item.row.got) < 20 ? 'row small' : 'row'}
-                        aria-pressed={item.key === chosen} onClick={() => setPicked(item.key)}
-                        aria-label={`${item.head}. ${item.under.text}${item.under.text ? ' ' : ''}${shortDay(item.row.timestamp)}, ${clockTime(item.row.timestamp)} UTC.`}>
+                        aria-pressed={item.key === chosen} onClick={() => setPicked(item.key)}>
                         <span className="when">{dayOf(item.row.timestamp) && <i>{last}</i>}{clockTime(item.row.timestamp)}</span>
                         <span className="run" />
                         <span className="what"><b>{item.head}</b><span className={item.under.gain ? undefined : 'q'}>{item.under.text}</span></span>

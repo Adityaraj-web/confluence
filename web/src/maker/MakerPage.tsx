@@ -108,15 +108,15 @@ export default function MakerPage({ source, record, read, search }: {
                   <h2>{v.take?.out ? 'It can’t fill right now' : 'The most it can take in one swap'}</h2>
                   {v.take ? (
                     <>
-                      <dl className="take num">
+                      <div className="take num">
                         {v.take.sides.map((side, i) => (
                           <div key={TOKENS[i]!.symbol}>
-                            <dd>{side.shown}<small>{TOKENS[i]!.symbol}</small></dd>
+                            <p className="most">{side.shown}<small>{TOKENS[i]!.symbol}</small></p>
                             <Water fraction={side.fraction} dry={side.why !== ''} />
                             {side.why && !sameWhy && <p className="why">{side.why}</p>}
                           </div>
                         ))}
-                      </dl>
+                      </div>
                       {sameWhy && <p className="why">{sameWhy}</p>}
                       {!v.take.out && <p className="stamp"><a href={`/swap?pay=${TOKENS[0].symbol}&amount=1000`}><b>Try a swap of 1,000</b></a></p>}
                     </>
@@ -130,7 +130,7 @@ export default function MakerPage({ source, record, read, search }: {
                   <section>
                     <h2>Its books</h2>
                     <table className="books num">
-                      <thead><tr><th /><th scope="col">{TOKENS[0].symbol}</th><th scope="col">{TOKENS[1].symbol}</th></tr></thead>
+                      <thead><tr><td /><th scope="col">{TOKENS[0].symbol}</th><th scope="col">{TOKENS[1].symbol}</th></tr></thead>
                       <tbody>
                         {v.books.rows.map(([name, a, b]) => (
                           <tr key={name} className={name === 'So it should hold' ? 'now' : name === 'On chain now' ? 'chain' : undefined}>
