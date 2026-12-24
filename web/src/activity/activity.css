@@ -1,0 +1,80 @@
+/* The activity page's rules, from docs/design/p3-03-activity.html. /maker adds maker.css. */
+@import "./../tokens.css";
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--land);color:var(--ink);font:400 18px/1.55 var(--road);overflow-x:hidden}
+h1,h2{font-family:var(--water);font-style:italic;font-weight:480;margin:0;letter-spacing:-.012em;text-wrap:balance}
+p{margin:0;max-width:34em}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em} a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:2px}
+.num{font-variant-numeric:tabular-nums lining-nums}
+button{font:600 16px/1 var(--road);color:var(--ink);background:none;border:1.5px solid var(--ink);border-radius:3px;padding:13px 14px 10px;cursor:pointer;min-height:44px}
+button:hover{background:var(--ink);color:var(--land)}
+button:disabled{opacity:.45;cursor:default;background:none;color:var(--ink)}
+
+header{max-width:1600px;margin:0 auto;display:flex;align-items:center;gap:clamp(16px,2.4vw,34px);padding:20px var(--gut) 0}
+.mark{display:block;line-height:0;border-radius:50%;margin-right:4px}
+header nav{display:flex;gap:clamp(14px,1.8vw,26px);font-size:16px}
+header nav a{text-decoration:none;padding:6px 0} header nav a:hover{text-decoration:underline}
+header nav a[aria-current]{border-bottom:2px solid var(--ink)}
+main{max-width:1600px;margin:0 auto;padding:clamp(18px,4vh,44px) var(--gut) 64px}
+h1{font-size:clamp(38px,min(3.9vw,6.4vh),56px);line-height:1}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:22px clamp(40px,6vw,110px)}
+.top>div:first-child{flex:1 1 430px}
+.live{margin-top:12px;font-size:16px;color:var(--ink-2)} .live.bad{color:var(--stake);font-weight:600}
+.sums{margin:0;display:flex;flex-wrap:wrap;gap:16px clamp(28px,3.4vw,58px)}
+.sums div{display:flex;flex-direction:column-reverse}
+.sums dd{margin:0;font:700 clamp(28px,2.5vw,38px)/1.05 var(--road);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.sums dd small{font-size:.52em;font-weight:600;letter-spacing:0;margin-left:.22em}
+.sums dt{font-size:16px;color:var(--ink-2)}
+.two{display:grid;grid-template-columns:minmax(0,800px) minmax(0,430px);justify-content:space-between;gap:0 clamp(40px,6vw,110px);margin-top:clamp(18px,3.4vh,34px)}
+
+/* the log: one river, newest at the top, its source at the bottom */
+.log{position:relative;--when:128px;--run:290px}
+.log ol{margin:0;padding:0;list-style:none}
+.log>svg{position:absolute;left:var(--when);top:0;width:var(--run);height:100%;display:block;overflow:visible;pointer-events:none;z-index:0}
+.log li{position:relative;z-index:1}
+.row{display:grid;grid-template-columns:var(--when) var(--run) minmax(0,1fr);align-items:center;min-height:108px;text-decoration:none;color:inherit;width:100%;border:0;background:none;padding:0;text-align:left;font:inherit;line-height:1.35;border-radius:0}
+.row:hover{background:none;color:inherit} .row:hover .what b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.row.small{min-height:72px}
+.when{font-size:15px;color:var(--ink-2);line-height:1.15;font-variant-numeric:tabular-nums}
+.when i{display:block;white-space:nowrap;font:italic 520 23px/1.05 var(--water);color:var(--ink);margin-bottom:4px}
+.what{padding-left:26px} .what b{display:block;font-weight:650;font-size:19px;font-variant-numeric:tabular-nums}
+.what span{font-size:16px;color:var(--jade);font-weight:600} .what span.q{color:var(--ink-2);font-weight:400}
+.note .row,.src .row{cursor:default} .note .what b,.src .what b{font:italic 520 25px/1.1 var(--water)} .note .what b.alarm{color:var(--stake)}
+.row:hover .what b.still,.note .row:hover .what b,.src .row:hover .what b{text-decoration:none}
+.lab{position:absolute;z-index:2;transform:translate(-50%,-50%);font:700 19px/1 var(--road);font-variant-numeric:tabular-nums;pointer-events:none;white-space:nowrap;padding-top:3px}
+.lab.j{color:var(--foam)} .lab.s{color:#24150A}
+/* the chosen swap stands between two banks, as the amounts do on the swap page */
+li.sel>.row{box-shadow:inset 0 3px var(--ink),inset 0 -3px var(--ink)}
+.more{margin:6px 0 0 calc(var(--when) + var(--run) + 26px)}
+.note .what button{font:600 16px/1 var(--road)}
+aside h2{font-size:clamp(32px,2.9vw,42px);line-height:1.02}
+.slipbox{position:sticky;top:26px}
+dl.slip{margin:18px 0 0;display:grid;grid-template-columns:1fr auto;font-size:17px}
+dl.slip dt,dl.slip dd{margin:0;padding:10px 0 7px;border-top:1px solid var(--line)}
+dl.slip dt{color:var(--ink-2)} dl.slip dd{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;padding-left:12px}
+dl.slip .j{color:var(--jade)} dl.slip .s{color:var(--silt-ink)}
+dl.slip .sum{font-size:22px;font-weight:700;color:var(--ink)}
+.stamp{margin-top:14px;font-size:16px;color:var(--ink-2)}
+.ruler{margin-top:22px;display:block;width:100%;max-width:460px;height:auto;overflow:visible}
+aside section+section{margin-top:42px}
+footer{max-width:1600px;margin:0 auto;padding:0 var(--gut) 34px;display:flex;gap:8px 28px;flex-wrap:wrap;align-items:center;font-size:16px;color:var(--ink-2)}
+footer::before{content:"";flex:0 0 100%;border-top:1px solid var(--line);margin-bottom:12px}
+footer b{color:var(--ink);font-weight:650}
+.sr,.dry{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[hidden]{display:none!important}
+.inrow{display:none}
+
+
+@media (max-width:1240px){.log{--when:116px;--run:240px} .two{gap:0 36px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)} .what{padding-left:18px} .what b{font-size:17.5px}}
+@media (max-width:1060px){.two{grid-template-columns:minmax(0,760px)} aside.of-log{display:none} .inrow h2,.inrow .pg{display:none} .inrow{display:block;padding:6px 0 26px calc(var(--when) + var(--run) + 18px)}}
+@media (max-width:700px){
+  body{font-size:17px} header nav a:not(.keep){display:none}
+  .log{--when:0px;--run:132px} .row{grid-template-columns:var(--run) minmax(0,1fr);align-content:center}
+  .log>svg{left:-6px} .when{grid-column:2;padding-left:16px} .when i{display:inline;font-size:20px;margin:0 6px 0 0} .run{grid-row:1/3;grid-column:1} .what{grid-column:2;padding-left:16px;align-self:start} .what b{font-size:17px}
+  .row{min-height:122px;padding:12px 0} .row.small{min-height:90px} .when{align-self:end;padding-bottom:3px}
+  .lab{font-size:15px} .inrow{padding:2px 0 26px 146px} .inrow dl.slip{display:block;font-size:16px;margin-top:0} .inrow dl.slip dt{padding:9px 0 0;font-size:15px} .inrow dl.slip dd{border:0;text-align:left;padding:0 0 6px} .inrow .ruler text{font-size:19px} .more{margin-left:146px}
+  .sums{gap:14px 30px}
+}
+@media (max-width:370px){.log{--run:112px}}

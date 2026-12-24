@@ -3,15 +3,15 @@ import react from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, type Connect, type Plugin } from 'vite'
 
-/** `/swap` is `swap/index.html`. Without this, Vite's dev server and preview answer it with the home page;
- *  on Vercel the same is a rewrite in vercel.json. */
-function swapPath(): Plugin {
+/** `/swap` is `swap/index.html`, and /activity and /maker the same. Without this, Vite's dev server and preview answer
+ *  them with the home page; on Vercel the same are rewrites in vercel.json. */
+function pagePaths(): Plugin {
   const rewrite: Connect.NextHandleFunction = (req, _res, next) => {
-    req.url = req.url?.replace(/^\/swap\/?(?=\?|$)/, '/swap/index.html')
+    req.url = req.url?.replace(/^\/(swap|activity|maker)\/?(?=\?|$)/, '/$1/index.html')
     next()
   }
   return {
-    name: 'swap-path',
+    name: 'page-paths',
     configureServer: (server) => void server.middlewares.use(rewrite),
     configurePreviewServer: (server) => void server.middlewares.use(rewrite),
   }
@@ -66,13 +66,15 @@ const page = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
-    react(), tailwindcss(), swapPath(), historyDemoOnly, noOffchainLookup(),
+    react(), tailwindcss(), pagePaths(), historyDemoOnly, noOffchainLookup(),
     ...(otherDeployments ? [deploymentsFrom(otherDeployments)] : []),
   ],
-  // Two pages and no router (D-74): no fallback to the home page for unknown paths.
+  // Four pages and no router (D-74): no fallback to the home page for unknown paths.
   appType: 'mpa',
   // The manifest is what scripts/budget.ts counts each page's files from.
-  build: { manifest: true, rollupOptions: { input: { home: page('index.html'), swap: page('swap/index.html') } } },
+  build: { manifest: true, rollupOptions: { input: {
+    home: page('index.html'), swap: page('swap/index.html'), activity: page('activity/index.html'), maker: page('maker/index.html'),
+  } } },
   // Addresses come from ../deployments/unichain.json, outside the web root.
   server: { fs: { allow: ['..'] } },
 })

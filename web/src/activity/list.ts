@@ -8,7 +8,10 @@ export const PAGE = 25
 
 export type Item =
   | { kind: 'swap'; key: string; row: SwapRow; alone: Alone; head: string; under: { text: string; gain: boolean } }
-  | { kind: 'maker'; key: string; what: 'joins' | 'leaves' | 'changes'; head: string; sub: string; alarm: string; timestamp: number | null }
+  | {
+      kind: 'maker'; key: string; place: { block: bigint; logIndex: number }
+      what: 'joins' | 'leaves' | 'changes'; head: string; sub: string; alarm: string; timestamp: number | null
+    }
   | { kind: 'gap'; key: 'gap' }
   | { kind: 'more'; key: 'more' }
   | { kind: 'source'; key: 'source'; timestamp: number }
@@ -63,7 +66,7 @@ export function listItems(state: State, { opened, times }: { opened: { timestamp
     } else {
       const what = entry.what === 'joins' || entry.what === 'back' ? 'joins' : entry.what === 'changes' ? 'changes' : 'leaves'
       items.push({
-        kind: 'maker', key: `${entry.tx}:${entry.logIndex}`, what, ...registryWords(entry),
+        kind: 'maker', key: `${entry.tx}:${entry.logIndex}`, place: { block: entry.block, logIndex: entry.logIndex }, what, ...registryWords(entry),
         timestamp: stamps[String(entry.block)] ?? null,
       })
     }

@@ -73,7 +73,9 @@ export function makerView(state: State, record: Recorded, read: MakerRead | null
   const slot = registry.find((s) => s.maker.toLowerCase() === choice?.toLowerCase()) ?? registry[0] ?? null
   const places = registry.length
   const picks = registry.length > 1 ? registry.map((s) => ({ maker: s.maker, chosen: s === slot })) : []
-  if (!slot) return { places, picks, address: null, since: null, count: 0, fees: null, take: null, fills: [], band: 0, rules: [], books: null, prices: null }
+  if (!slot) return {
+    places, picks, address: null, since: null, registration: null, count: 0, fees: null, take: null, fills: [], band: 0, rules: [], books: null, prices: null,
+  }
 
   const hash = slot.strategyHash.toLowerCase()
   const known = record.makers?.[hash]
@@ -122,6 +124,8 @@ export function makerView(state: State, record: Recorded, read: MakerRead | null
   return {
     places, picks,
     address: slot.maker,
+    /** The transaction that registered it, when it has been read. */
+    registration: state.events.findLast((e) => e.name === 'MakerRegistered' && e.args.maker.toLowerCase() === slot.maker.toLowerCase())?.tx ?? null,
     since: registered ? `since ${day(registered)}` : `registered after ${day(record.readAt.timestamp)}`,
     /** All its fills; `fills` holds the newest 40, the missed ones among them. */
     count: all.filter((f) => !f.out).length,
