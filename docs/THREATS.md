@@ -69,8 +69,8 @@ The demo pool is open to anyone and its tokens are worthless. What is at risk is
 
 The pages only read. What is at risk is that they show something untrue. There is no server or database to attack.
 
-- **A node can lie by leaving out.** The hook's slot says a swap happened in a block, so a node that returns no log for it, or a log whose tick, EMA or time differ from the slot's word, is dropped and the next is asked. A plain log scan cannot notice this.
-- **A node can lie consistently.** An invented swap with a matching slot would be shown. Every row links to Uniscan, and the committed record is checked against receipts.
+- **A node can lie by leaving out.** The hook's slot says a swap happened in a block, so a node that returns no log for it, or a log whose tick, EMA or time differ from the slot's word, is dropped and the next is asked. So is one that answers an empty slot, as a node without the old state might, while the record holds swaps below. A plain log scan cannot notice this.
+- **A node can lie consistently.** An invented swap with a matching slot would be shown, and a slot that names an older swap would hide the ones between. Every row links to Uniscan, and the committed record is checked against receipts.
 - **The maker's books can be moved by others.** `Aqua.push` is open to anyone, and a strategy can be registered on another pool of this hook. So a difference is reported ("It holds X more than these swaps explain"), not called an error.
 - **A position added and removed around one swap, inside one block,** passes the tick read, and that swap's pool-alone figure would be wrong (D-112).
 - **Thousands of worthless swaps** would fill the list. The walk stops after 100 steps and says so; the next `history` run takes them in.

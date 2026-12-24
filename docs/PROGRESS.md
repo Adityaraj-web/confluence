@@ -575,6 +575,7 @@ Entry format:
 - **Done:** Adityaraj swapped 250 mUSDC for 246.2093 mMUMB on the preview, block 67,400,031; the river opened smoothly on a real laptop. The record gained it (`history`), `watch` exits 0, the pool alone equals the Lens to the wei and the maker's books add up: `docs/evidence/p3-03-index.md`.
 - **Tests:** those that counted six swaps count seven; the page states' made-up swaps moved after the record (D-132).
 - **Fixed:** an arrival on the same day as the swap under it moved a scrolled view by 14 px (D-132).
+- **Review (spec-reviewer):** no wrong pool-alone figure, book, total or C4 figure, and no loosened test. Its six states that could mislead are fixed, red first (D-133).
 - **Before the merge, Adityaraj's, on the preview:** Lighthouse on `/activity` and `/maker` (accessibility 100), and that both open without a trailing slash ([VERIFY] 4). An arrival has not been seen on a real phone.
 - **Next:** Adityaraj opens the PR. Then P3-04; `/activity?tx=` is where its X-ray will hang.
 

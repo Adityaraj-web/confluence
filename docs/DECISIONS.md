@@ -1054,3 +1054,16 @@ Adityaraj's swap `0xbd479a51…719ebb1c` (block 67,400,031) is the record's seve
 - **Known:** tests of the pages hold the record's own counts, so a later `history` run that adds a swap means updating them.
 - **A fault the longer record showed:** with the page scrolled, a swap arriving on the same day as the one under it moved the view by 14 px. That row gives up its date, and Chrome's scroll anchoring held to the time written inside it. Anchoring is now on whole rows (`.log li *{overflow-anchor:none}`). The arrival test passed before only because its swap fell on a later day than the record's; it now lands two, the second on the same day as the first.
 
+## D-133 P3-03: what the last review changed (Dec 24, 2026)
+
+`spec-reviewer` found no wrong figure and no loosened test. It found states that could show something untrue, each now with a test that failed first.
+
+- **An empty slot is not the pool's start** when the record holds swaps: that endpoint has failed, and the next is asked. Before, one empty answer made the page say "Up to date" with swaps missing.
+- **No "Two prices"** when either of the maker's balances is 0 (it has closed its strategy, or sold one side out). The ruler drew `NaN`.
+- **"Read the swaps between" looks from the head again** when the break was left by a look that failed higher up; it did nothing.
+- **A later look counts as reading** while it reads, so no break is drawn before the walk has stopped (what D-126 said, now also after the first look).
+- **The registration link matches the strategy,** not the maker: after a change of rules it pointed at the old one.
+- **"Just now" is for a swap 90 blocks old at most** (about 90 s). One found after a long hidden tab or silence is simply listed. One store test moved its second look from 900 blocks later to 30.
+- **"Unichain didn't answer" names the day** after an answered look too, worked out from the record's block and time: Unichain makes a block a second (the record's blocks all sit the same distance from their timestamps).
+- **Not changed:** `/activity` reads `strategiesOf` and draws nothing from it. The spec asks the page to read it (D-116); only `/maker` shows a maker new since the record.
+

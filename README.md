@@ -56,7 +56,7 @@ The first claim and swaps through the page, from the trader's wallet (Rabby): ea
 
 [`/activity`](https://confluence-app.vercel.app/activity) lists every swap, each with the maker's part, the pool's part and, where it can be worked out exactly from the swap's own logs, what the pool alone would have given. [`/maker`](https://confluence-app.vercel.app/maker) shows what the maker can take now, each fill against its limit, and whether its two Aqua balances add up to what it brought plus its fills.
 
-There is no server, database or job. The hook's first storage slot holds the block of the latest swap, so the page walks back swap by swap to a record committed in the repo ([`web/src/data/history.json`](web/src/data/history.json)). With nothing new that is three requests to a public node. Two commands keep it, both read-only: `pnpm --dir web watch` checks the walk against a full log scan, and `pnpm --dir web history` extends the record.
+There is no server, database or job. The hook's first storage slot holds the block of the latest swap, so the page walks back swap by swap to a record committed in the repo ([`web/src/data/history.json`](web/src/data/history.json)). With nothing new, `/activity` needs three requests to a public node; `/maker` reads the maker as well. Two commands keep it, both read-only: `pnpm --dir web watch` checks the walk against a full log scan, and `pnpm --dir web history` extends the record.
 
 The first swap seen arriving on the page was [`0xbd479a51…719ebb1c`](https://uniscan.xyz/tx/0xbd479a511a281b5e7413b5fc359f9c36ff62a9a874876062e1d9f265719ebb1c): 250 mUSDC for 246.209… mMUMB, 0.412… more than the pool alone, and the maker's books still added up. Figures: [`docs/evidence/p3-03-index.md`](docs/evidence/p3-03-index.md).
 
