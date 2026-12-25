@@ -106,8 +106,9 @@ export const TRADER_MARK: Hex = '0x0000000000000000000000000000747261646572'
 /** The split planners the hook calls (D-35, D-36). Read here and not in constants.ts, where a property read of the
  *  file would stay in every page's bundle. */
 const { splitter, splitterOut } = deployments.contracts
+export const SPLITTERS: string[] = [splitter.address, splitterOut.address].map((a) => a.toLowerCase())
 
-const KNOWN = new Set([HOOK, LENS, GUARD, splitter.address, splitterOut.address, POOL_MANAGER, AQUA, ROUTER, UNIVERSAL_ROUTER, PERMIT2,
+const KNOWN = new Set([HOOK, LENS, GUARD, ...SPLITTERS, POOL_MANAGER, AQUA, ROUTER, UNIVERSAL_ROUTER, PERMIT2,
   ...TOKENS.map((t) => t.address)].map((a) => a.toLowerCase()))
 const TAKE = '0x0b0d9c09'
 const ECRECOVER = 1n
