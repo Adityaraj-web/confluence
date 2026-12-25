@@ -1,0 +1,225 @@
+# run 18, 2026-12-24T10:55:40Z, at 9b6f6dd
+$ node --import tsx --test --test-concurrency=1 test/live/*.test.ts
+TAP version 13
+# block 67361384, unichain-rpc.publicnode.com, mUSDC in, the ladder fills up to 3,000
+#      50: total 49295698100103555624 (49.2956 mMUMB), pool alone 49279108053624372129 from 50000000, legs 0:27214476516490210421
+#   1,000: total 980821692274852592003 (980.8216 mMUMB), pool alone 974311814464695546442 from 1000000000, legs 0:540782538866283202450
+#   2,000: total 1951035823817248051898 (1,951.0358 mMUMB), pool alone 1925446887460265409527 from 2000000000, legs 0:1075680110269633307528
+#   3,000: total 2910813548913850615172 (2,910.8135 mMUMB), pool alone 2057281095109450582893 from 2140510097, legs 0:1604823891574785794841
+# Subtest: test_P301_liveReadOnly
+    # Subtest: the Lens, V4Quoter and the ladder agree at one block, mUSDC in
+    ok 1 - the Lens, V4Quoter and the ladder agree at one block, mUSDC in
+      ---
+      duration_ms: 2963.943334
+      type: 'test'
+      ...
+# block 67361387, unichain-rpc.publicnode.com, mMUMB in, the ladder fills up to 3,000
+#      50: total 50382836 (50.3828 mUSDC), pool alone 50365785 from 50000000000000000000, legs 0:27739798
+#   1,000: total 1002395370 (1,002.3953 mUSDC), pool alone 995672029 from 1000000000000000000000, legs 0:552602481
+#   2,000: total 1993832255 (1,993.8322 mUSDC), pool alone 1967405653 from 2000000000000000000000, legs 0:1099200562
+#   3,000: total 2974489382 (2,974.4893 mUSDC), pool alone 2755388671 from 2828950006993081786022, legs 0:1639855556
+    # Subtest: the Lens, V4Quoter and the ladder agree at one block, mMUMB in
+    ok 2 - the Lens, V4Quoter and the ladder agree at one block, mMUMB in
+      ---
+      duration_ms: 1401.475485
+      type: 'test'
+      ...
+    1..2
+ok 1 - test_P301_liveReadOnly
+  ---
+  duration_ms: 4894.895595
+  type: 'suite'
+  ...
+# Subtest: test_P302_rehearsalLive
+    # Subtest: unichain-rpc.publicnode.com: pay 1,000 mUSDC
+    ok 1 - unichain-rpc.publicnode.com: pay 1,000 mUSDC
+      ---
+      duration_ms: 1926.938089
+      type: 'test'
+      ...
+    # Subtest: unichain-rpc.publicnode.com: pay 1,000 mMUMB
+    ok 2 - unichain-rpc.publicnode.com: pay 1,000 mMUMB
+      ---
+      duration_ms: 802.105219
+      type: 'test'
+      ...
+    # Subtest: unichain-rpc.publicnode.com: get 1,000 mMUMB
+    ok 3 - unichain-rpc.publicnode.com: get 1,000 mMUMB
+      ---
+      duration_ms: 599.620003
+      type: 'test'
+      ...
+    # Subtest: unichain-rpc.publicnode.com: get 1,000 mUSDC
+    ok 4 - unichain-rpc.publicnode.com: get 1,000 mUSDC
+      ---
+      duration_ms: 591.413858
+      type: 'test'
+      ...
+    # Subtest: unichain.drpc.org: pay 1,000 mUSDC
+    ok 5 - unichain.drpc.org: pay 1,000 mUSDC
+      ---
+      duration_ms: 2180.699157
+      type: 'test'
+      ...
+    # Subtest: unichain.drpc.org: pay 1,000 mMUMB
+    ok 6 - unichain.drpc.org: pay 1,000 mMUMB
+      ---
+      duration_ms: 652.278929
+      type: 'test'
+      ...
+    # Subtest: unichain.drpc.org: get 1,000 mMUMB
+    ok 7 - unichain.drpc.org: get 1,000 mMUMB
+      ---
+      duration_ms: 744.720456
+      type: 'test'
+      ...
+    # Subtest: unichain.drpc.org: get 1,000 mUSDC
+    ok 8 - unichain.drpc.org: get 1,000 mUSDC
+      ---
+      duration_ms: 677.21397
+      type: 'test'
+      ...
+    # Subtest: mainnet.unichain.org: pay 1,000 mUSDC
+    ok 9 - mainnet.unichain.org: pay 1,000 mUSDC
+      ---
+      duration_ms: 2279.828138
+      type: 'test'
+      ...
+    # Subtest: mainnet.unichain.org: pay 1,000 mMUMB
+    ok 10 - mainnet.unichain.org: pay 1,000 mMUMB
+      ---
+      duration_ms: 1017.457251
+      type: 'test'
+      ...
+    # Subtest: mainnet.unichain.org: get 1,000 mMUMB
+    ok 11 - mainnet.unichain.org: get 1,000 mMUMB
+      ---
+      duration_ms: 1003.311778
+      type: 'test'
+      ...
+# ┌─────────┬───────────────────────────────┬───────────────────┬──────────┬─────────┬─────────────────────────┬─────────────────────────┬─────────────────────────┬──────────┬────────┐
+# │ (index) │ endpoint                      │ swap              │ block    │ answer  │ quoter                  │ lens                    │ rehearsed               │ leg      │ gas    │
+# ├─────────┼───────────────────────────────┼───────────────────┼──────────┼─────────┼─────────────────────────┼─────────────────────────┼─────────────────────────┼──────────┼────────┤
+# │ 0       │ 'unichain-rpc.publicnode.com' │ 'pay 1,000 mUSDC' │ 67361393 │ 'mMUMB' │ '980821692274852592003' │ '980821692274852592003' │ '980821692274852592003' │ 'FILLED' │ 409045 │
+# │ 1       │ 'unichain-rpc.publicnode.com' │ 'pay 1,000 mMUMB' │ 67361394 │ 'mUSDC' │ '1002395370'            │ '1002395370'            │ '1002395370'            │ 'FILLED' │ 416266 │
+# │ 2       │ 'unichain-rpc.publicnode.com' │ 'get 1,000 mMUMB' │ 67361395 │ 'mUSDC' │ '1019662300'            │ '1019662300'            │ '1019662300'            │ 'FILLED' │ 409134 │
+# │ 3       │ 'unichain-rpc.publicnode.com' │ 'get 1,000 mUSDC' │ 67361396 │ 'mMUMB' │ '997597178950947763923' │ '997597178950947763923' │ '997597178950947763923' │ 'FILLED' │ 421405 │
+# │ 4       │ 'unichain.drpc.org'           │ 'pay 1,000 mUSDC' │ 67361397 │ 'mMUMB' │ '980821692274852592003' │ '980821692274852592003' │ '980821692274852592003' │ 'FILLED' │ 409045 │
+# │ 5       │ 'unichain.drpc.org'           │ 'pay 1,000 mMUMB' │ 67361398 │ 'mUSDC' │ '1002395370'            │ '1002395370'            │ '1002395370'            │ 'FILLED' │ 416266 │
+# │ 6       │ 'unichain.drpc.org'           │ 'get 1,000 mMUMB' │ 67361399 │ 'mUSDC' │ '1019662300'            │ '1019662300'            │ '1019662300'            │ 'FILLED' │ 409134 │
+# │ 7       │ 'unichain.drpc.org'           │ 'get 1,000 mUSDC' │ 67361400 │ 'mMUMB' │ '997597178950947763923' │ '997597178950947763923' │ '997597178950947763923' │ 'FILLED' │ 421405 │
+# │ 8       │ 'mainnet.unichain.org'        │ 'pay 1,000 mUSDC' │ 67361400 │ 'mMUMB' │ '980821692274852592003' │ '980821692274852592003' │ '980821692274852592003' │ 'FILLED' │ 409045 │
+# │ 9       │ 'mainnet.unichain.org'        │ 'pay 1,000 mMUMB' │ 67361402 │ 'mUSDC' │ '1002395370'            │ '1002395370'            │ '1002395370'            │ 'FILLED' │ 416266 │
+# │ 10      │ 'mainnet.unichain.org'        │ 'get 1,000 mMUMB' │ 67361403 │ 'mUSDC' │ '1019662300'            │ '1019662300'            │ '1019662300'            │ 'FILLED' │ 409134 │
+# │ 11      │ 'mainnet.unichain.org'        │ 'get 1,000 mUSDC' │ 67361404 │ 'mMUMB' │ '997597178950947763923' │ '997597178950947763923' │ '997597178950947763923' │ 'FILLED' │ 421405 │
+# └─────────┴───────────────────────────────┴───────────────────┴──────────┴─────────┴─────────────────────────┴─────────────────────────┴─────────────────────────┴──────────┴────────┘
+    # Subtest: mainnet.unichain.org: get 1,000 mUSDC
+    ok 12 - mainnet.unichain.org: get 1,000 mUSDC
+      ---
+      duration_ms: 1018.343193
+      type: 'test'
+      ...
+    1..12
+ok 2 - test_P302_rehearsalLive
+  ---
+  duration_ms: 13510.862341
+  type: 'suite'
+  ...
+# Subtest: test_P303_walkLive
+    # Subtest: unichain.drpc.org: down to the start, the record’s rows
+    ok 1 - unichain.drpc.org: down to the start, the record’s rows
+      ---
+      duration_ms: 6630.471928
+      type: 'test'
+      ...
+    # Subtest: unichain.drpc.org: with nothing new, two requests
+    ok 2 - unichain.drpc.org: with nothing new, two requests
+      ---
+      duration_ms: 1171.521532
+      type: 'test'
+      ...
+    # Subtest: mainnet.unichain.org: down to the start, the record’s rows
+    ok 3 - mainnet.unichain.org: down to the start, the record’s rows
+      ---
+      duration_ms: 7543.90697
+      type: 'test'
+      ...
+    # Subtest: mainnet.unichain.org: with nothing new, two requests
+    ok 4 - mainnet.unichain.org: with nothing new, two requests
+      ---
+      duration_ms: 556.638719
+      type: 'test'
+      ...
+# fault: gateway.tenderly.co eth_getLogs [{"address":["0xb2921D8c278033538c5Bda5ED366e73C1de14088","0x1F98400000000000000000000000000000000004"],"topics":[null,[ after 6007 ms: AbortError This operation was aborted 
+# resume: gateway.tenderly.co from block 67313523 after no answer in time; 2 left
+# fault: gateway.tenderly.co eth_getStorageAt ["0xb2921D8c278033538c5Bda5ED366e73C1de14088","0x4668de1c64786bf97bd4949e541a60e3149fbfaf15d99bfef4f5f8142ae98449","0x40 after 6019 ms: AbortError This operation was aborted 
+    # Subtest: gateway.tenderly.co: down to the start, the record’s rows
+    ok 5 - gateway.tenderly.co: down to the start, the record’s rows
+      ---
+      duration_ms: 17275.074757
+      type: 'test'
+      ...
+# ┌─────────┬─────────────────────────────────────────┬────────┬──────────┬─────────┬─────────┐
+# │ (index) │ endpoint                                │ blocks │ requests │ resumes │ seconds │
+# ├─────────┼─────────────────────────────────────────┼────────┼──────────┼─────────┼─────────┤
+# │ 0       │ 'unichain.drpc.org'                     │ 6      │ 24       │ 0       │ '6.6'   │
+# │ 1       │ 'unichain.drpc.org, from the record'    │ 0      │ 2        │ 0       │ ''      │
+# │ 2       │ 'mainnet.unichain.org'                  │ 6      │ 24       │ 0       │ '7.5'   │
+# │ 3       │ 'mainnet.unichain.org, from the record' │ 0      │ 2        │ 0       │ ''      │
+# │ 4       │ 'gateway.tenderly.co'                   │ 6      │ 27       │ 1       │ '17.3'  │
+# │ 5       │ 'gateway.tenderly.co, from the record'  │ 0      │ 2        │ 0       │ ''      │
+# └─────────┴─────────────────────────────────────────┴────────┴──────────┴─────────┴─────────┘
+    # Subtest: gateway.tenderly.co: with nothing new, two requests
+    ok 6 - gateway.tenderly.co: with nothing new, two requests
+      ---
+      duration_ms: 664.754852
+      type: 'test'
+      ...
+    1..6
+ok 3 - test_P303_walkLive
+  ---
+  duration_ms: 33849.382836
+  type: 'suite'
+  ...
+#   block 67137473: pool alone 984934194542570551127, the same from unichain.drpc.org
+#   block 67143046: pool alone 1017967056, the same from unichain.drpc.org
+#   block 67313523: pool alone 1006703734, the same from unichain.drpc.org
+#   block 67313592: pool alone 98497111830791474435, the same from unichain.drpc.org
+#   block 67314144: pool alone 99225212154500654371, the same from unichain.drpc.org
+# Subtest: test_P303_poolAloneLive
+    # Subtest: equals the Lens one block before, to the wei, for every recorded swap with a leg
+    ok 1 - equals the Lens one block before, to the wei, for every recorded swap with a leg
+      ---
+      duration_ms: 1924.550299
+      type: 'test'
+      ...
+    1..1
+ok 4 - test_P303_poolAloneLive
+  ---
+  duration_ms: 1925.590574
+  type: 'suite'
+  ...
+#   0xe4B6175C1549A20c57919c0EC776f50907FC61DD at block 67361447: beyond what the swaps explain, 0 and 0
+# Subtest: test_P303_booksLive
+    # Subtest: each registered maker’s books balance at the head, or `Pushed` logs explain the difference
+    ok 1 - each registered maker’s books balance at the head, or `Pushed` logs explain the difference
+      ---
+      duration_ms: 1529.031576
+      type: 'test'
+      ...
+    1..1
+ok 5 - test_P303_booksLive
+  ---
+  duration_ms: 1532.805244
+  type: 'suite'
+  ...
+1..5
+# tests 22
+# suites 5
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 68857.037191
+exit 0

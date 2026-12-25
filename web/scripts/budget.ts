@@ -5,8 +5,11 @@ import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
 
 /** Per page: its entry and everything it imports, lazy chunks included (D-82). */
-const PAGES = { 'index.html': 146_000, 'swap/index.html': 185_000 }
+const PAGES = { 'index.html': 146_000, 'swap/index.html': 185_000, 'activity/index.html': 130_000, 'maker/index.html': 130_000 }
 const FONTS = 90_000
+/** The record of /activity and /maker: its own file, the only one that holds the history's events. Gzipped. */
+const RECORD = 60_000
+const isRecord = (name: string) => /^assets\/history-[\w-]+\.json$/.test(name)
 
 const dist = process.argv[2] ?? fileURLToPath(new URL('../dist', import.meta.url))
 const files = readdirSync(dist, { recursive: true, encoding: 'utf8' })
@@ -44,8 +47,14 @@ for (const file of files) {
     if (text.includes(word.toLowerCase())) problems.push(`${file.name} contains ${word.length > 20 ? 'an anvil key' : word}`)
   for (const address of testFaucets)
     if (text.includes(address)) problems.push(`${file.name} holds a test faucet’s address`)
-  if (unshown.some((mark) => text.includes(mark.toLowerCase()))) problems.push(`${file.name} holds the history’s events`)
+  // viem's offchain lookup is left out of every bundle (D-108); this is the selector of its `OffchainLookup` error.
+  if (text.includes('0x556f1830')) problems.push(`${file.name} holds viem’s offchain lookup`)
+  if (!isRecord(file.name) && unshown.some((mark) => text.includes(mark.toLowerCase()))) problems.push(`${file.name} holds the history’s events`)
 }
+const records = files.filter((f) => isRecord(f.name))
+const record = records.length === 1 ? gzipSync(readFileSync(records[0]!.path)).length : 0
+if (records.length !== 1) problems.push(`${records.length} record files; there must be one`)
+if (record > RECORD) problems.push(`the record is ${record} B gzip, over ${RECORD}`)
 
 interface Chunk { file: string; imports?: string[]; dynamicImports?: string[] }
 const manifest = JSON.parse(readFileSync(`${dist}/.vite/manifest.json`, 'utf8')) as Record<string, Chunk>
@@ -74,17 +83,20 @@ for (const [page, limit] of Object.entries(PAGES)) {
   const bytes = own.reduce((sum, file) => sum + gzipSync(readFileSync(`${dist}/${file}`)).length, 0)
   if (bytes === 0) problems.push(`nothing to measure for ${page}`)
   if (bytes > limit) problems.push(`${page}: JavaScript is ${bytes} B gzip, over ${limit}`)
-  // No wallet code on the home page (D-74).
-  if (page === 'index.html')
-    for (const file of own)
-      if (readFileSync(`${dist}/${file}`, 'utf8').includes('eth_sendTransaction')) problems.push(`${file}, on the home page, can send a transaction`)
+  // Wallet code only on /swap (D-74), and no WebGL on the record's pages.
+  if (page !== 'swap/index.html')
+    for (const file of own) {
+      const code = readFileSync(`${dist}/${file}`, 'utf8')
+      if (code.includes('eth_sendTransaction')) problems.push(`${file}, on ${page}, can send a transaction`)
+      if (page !== 'index.html' && /getContext\(.{0,3}webgl/i.test(code)) problems.push(`${file}, on ${page}, draws with WebGL`)
+    }
   sizes.push(`${page} ${bytes} B (limit ${limit})`)
 }
 if (keys.length === 0) problems.push('.env.example has no key to look for')
 if (fonts === 0) problems.push(`no fonts in ${dist}`)
 if (fonts > FONTS) problems.push(`fonts are ${fonts} B, over ${FONTS}`)
 
-console.log(`JavaScript gzip: ${sizes.join(', ')}; fonts ${fonts} B (limit ${FONTS}); ${files.length} files checked`)
+console.log(`JavaScript gzip: ${sizes.join(', ')}; record ${record} B (limit ${RECORD}); fonts ${fonts} B (limit ${FONTS}); ${files.length} files checked`)
 if (problems.length) {
   console.error(problems.join('\n'))
   process.exit(1)

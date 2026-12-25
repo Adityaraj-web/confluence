@@ -70,7 +70,8 @@ export interface Model {
   locked: boolean
   /** Buttons in the main button's place, one for each wallet. */
   choices: WalletInfo[] | null
-  slip: { head: string; rows: Row[]; stamp: string; link?: string }
+  /** `activity`: after a live swap, where the page shows it. */
+  slip: { head: string; rows: Row[]; stamp: string; link?: string; activity?: string }
   ruler: { tick: number | null; rehearsed: number | null }
   note: string | null
 }
@@ -189,6 +190,7 @@ export function model(input: ModelInput): Model {
   let head = 'This swap'
   let stamp = sourceLine(quote, input.recordedAt)
   let link: string | undefined
+  let activity: string | undefined
   if (outcome) {
     const inToken = TOKENS[outcome.zeroForOne ? 0 : 1]
     const outToken = TOKENS[outcome.zeroForOne ? 1 : 0]
@@ -214,7 +216,7 @@ export function model(input: ModelInput): Model {
     stamp = outcome.sent
       ? `In block ${outcome.block.toLocaleString('en-US')}.${why ? ` ${why}` : ''}`
       : `Run at block ${outcome.block.toLocaleString('en-US')}. Nothing was sent.${why ? ` ${why}` : ''}`
-    if (outcome.sent && outcome.hash) link = `${UNISCAN}${outcome.hash}`
+    if (outcome.sent && outcome.hash) [link, activity] = [`${UNISCAN}${outcome.hash}`, `/activity?tx=${outcome.hash}`]
   } else if (fillable && usable) {
     rows.push(
       mode === 'in'
@@ -270,7 +272,7 @@ export function model(input: ModelInput): Model {
     },
     locked: pending?.phase === 'wallet',
     choices: input.choices?.length ? input.choices : null,
-    slip: { head, rows, stamp, link },
+    slip: { head, rows, stamp, link, activity },
     ruler: {
       tick: outcome?.sent ? outcome.tickAfter : (answer?.tick ?? null),
       rehearsed: outcome && !outcome.sent ? outcome.tickAfter : null,

@@ -5,10 +5,12 @@ import type { Page } from '@playwright/test'
 import { decodeAbiParameters, decodeFunctionData, parseAbiParameters } from 'viem'
 import { universalRouterAbi } from '../src/abi/universalRouter.ts'
 import type { Hex } from '../src/chain/reader.ts'
-import { ENDPOINTS } from '../src/chain/constants.ts'
+import { ENDPOINTS, WALK_ENDPOINTS } from '../src/chain/constants.ts'
 import { encodeLens, quoterTooBig, type Fill } from '../test/fixtures/lens.ts'
 import { answer, walletState, type Seen, type WalletState, type World } from '../test/fixtures/rpc.ts'
 import { swapLogs } from '../test/fixtures/swapLogs.ts'
+import type { Node } from '../test/fixtures/node.ts'
+import { FROZEN_TEXT } from '../test/fixtures/frozen.ts'
 
 export const HEAD = 67_200_000n
 /** What the page shows for a read at HEAD: two blocks behind it. */
@@ -164,6 +166,32 @@ export class Chain {
       await route.fulfill({ json: { jsonrpc: '2.0', id, ...reply }, headers })
     })
   }
+}
+
+/** The walk's and the maker's endpoints (`eth_getStorageAt`, `eth_getLogs`, Tenderly among them), answered by the
+ *  walk's scripted node. `hold` may keep an answer waiting. */
+/** Gives the built pages the frozen record in place of the committed one, which grows. Returns how often it was asked. */
+export async function serveFrozen(page: Page) {
+  let served = 0
+  await page.route('**/assets/history-*.json', (route) => {
+    served++
+    return route.fulfill({ contentType: 'application/json', body: FROZEN_TEXT })
+  })
+  return () => served
+}
+
+export async function attachLog(page: Page, node: Node, hold?: (method: string, params: unknown[]) => Promise<unknown>) {
+  const endpoints = new Map(WALK_ENDPOINTS.map((url) => [new URL(url).host, url]))
+  await page.route((url) => url.hostname !== 'localhost', async (route) => {
+    const url = endpoints.get(new URL(route.request().url()).host)
+    if (!url) return route.abort()
+    const body = route.request().postData()!
+    const { method, params } = JSON.parse(body)
+    await hold?.(method, params)
+    const answered = await node.fetchFn(url, { method: 'POST', body })
+    const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'content-type': 'application/json' }
+    await route.fulfill({ status: answered.status, body: await answered.text(), headers })
+  })
 }
 
 /** Makes the page think its tab is hidden or shown. */

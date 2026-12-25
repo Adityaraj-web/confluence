@@ -64,3 +64,16 @@ The demo pool is open to anyone and its tokens are worthless. What is at risk is
 - **The pool can be run to the floor** by one large swap with no price limit; every quote then reads 0. One swap of a computed amount puts it back (`pnpm --dir web pool`, `test_P302_floorAndBack`), and the maker returns once the EMA has caught up.
 - **The faucet's daily limit is per address.** Someone with many addresses can empty it or push the pool about. It has no owner and no withdrawal; refilling is one `mint` per token.
 - **A transaction replaced in the wallet** (sped up or cancelled) is noticed but not followed: the page unlocks and says to check the wallet (D-96). A node whose receipts ran more than 10 blocks behind its own transaction count would make it say so of a transaction that was mined; it never says that nothing was sent.
+
+## The activity and maker pages (P3-03)
+
+The pages only read. What is at risk is that they show something untrue. There is no server or database to attack.
+
+- **A node can lie by leaving out.** The hook's slot says a swap happened in a block, so a node that returns no log for it, or a log whose tick, EMA or time differ from the slot's word, is dropped and the next is asked. So is one that answers an empty slot, as a node without the old state might, while the record holds swaps below. A plain log scan cannot notice this.
+- **A node can lie consistently.** An invented swap with a matching slot would be shown, and a slot that names an older swap would hide the ones between. Every row links to Uniscan, and the committed record is checked against receipts.
+- **The maker's books can be moved by others.** `Aqua.push` is open to anyone, and a strategy can be registered on another pool of this hook. So a difference is reported ("It holds X more than these swaps explain"), not called an error.
+- **A position added and removed around one swap, inside one block,** passes the tick read, and that swap's pool-alone figure would be wrong (D-112).
+- **Thousands of worthless swaps** would fill the list. The walk stops after 100 steps and says so; the next `history` run takes them in.
+- **Nothing watches by itself** (D-103). A maker who registers after the record shows without a date, one who leaves and returns between two runs leaves no trace, and churn (D-48) is noticed only when `pnpm --dir web watch` is run.
+- **If all three endpoints stopped serving old state,** the pages would still be complete to the record, and `history --full` would still work by log scan.
+

@@ -46,6 +46,15 @@ export const ENDPOINTS = [
   'https://unichain.drpc.org',
   'https://mainnet.unichain.org',
 ]
+/** The walk of /activity and /maker reads old state, which publicnode refuses without a token (P3-03 plan). */
+export const WALK_ENDPOINTS = [
+  'https://unichain.drpc.org',
+  'https://mainnet.unichain.org',
+  'https://gateway.tenderly.co/public/unichain',
+]
+/** The pool's one position. A constant, so that a page can draw it without carrying recorded.json (D-110);
+ *  a test keeps it equal to the record. */
+export const POSITION = { lower: 275_700, upper: 276_900, liquidity: 81_385_316_166_712_666n } as const
 /** A request with no answer in this time counts as failed. */
 export const TIMEOUT_MS = 6_000
 /** Read this far behind an endpoint's head: heads differ by a block between endpoints. */

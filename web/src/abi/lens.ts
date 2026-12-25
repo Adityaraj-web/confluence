@@ -298,3 +298,138 @@ export const lensAbi = [
     "stateMutability": "view"
   }
 ] as const
+
+export const lensLimitsAbi = [
+  {
+    "type": "function",
+    "name": "makerLimits",
+    "inputs": [
+      {
+        "name": "key",
+        "type": "tuple",
+        "internalType": "struct PoolKey",
+        "components": [
+          {
+            "name": "currency0",
+            "type": "address",
+            "internalType": "Currency"
+          },
+          {
+            "name": "currency1",
+            "type": "address",
+            "internalType": "Currency"
+          },
+          {
+            "name": "fee",
+            "type": "uint24",
+            "internalType": "uint24"
+          },
+          {
+            "name": "tickSpacing",
+            "type": "int24",
+            "internalType": "int24"
+          },
+          {
+            "name": "hooks",
+            "type": "address",
+            "internalType": "contract IHooks"
+          }
+        ]
+      }
+    ],
+    "outputs": [
+      {
+        "name": "out",
+        "type": "tuple[]",
+        "internalType": "struct ConfluenceLens.MakerLimit[]",
+        "components": [
+          {
+            "name": "maker",
+            "type": "address",
+            "internalType": "address"
+          },
+          {
+            "name": "strategyHash",
+            "type": "bytes32",
+            "internalType": "bytes32"
+          },
+          {
+            "name": "zeroForOne",
+            "type": "tuple",
+            "internalType": "struct ConfluenceLens.Side",
+            "components": [
+              {
+                "name": "statusIn",
+                "type": "uint8",
+                "internalType": "uint8"
+              },
+              {
+                "name": "minIn",
+                "type": "uint256",
+                "internalType": "uint256"
+              },
+              {
+                "name": "maxIn",
+                "type": "uint256",
+                "internalType": "uint256"
+              },
+              {
+                "name": "statusOut",
+                "type": "uint8",
+                "internalType": "uint8"
+              },
+              {
+                "name": "minOut",
+                "type": "uint256",
+                "internalType": "uint256"
+              },
+              {
+                "name": "maxOut",
+                "type": "uint256",
+                "internalType": "uint256"
+              }
+            ]
+          },
+          {
+            "name": "oneForZero",
+            "type": "tuple",
+            "internalType": "struct ConfluenceLens.Side",
+            "components": [
+              {
+                "name": "statusIn",
+                "type": "uint8",
+                "internalType": "uint8"
+              },
+              {
+                "name": "minIn",
+                "type": "uint256",
+                "internalType": "uint256"
+              },
+              {
+                "name": "maxIn",
+                "type": "uint256",
+                "internalType": "uint256"
+              },
+              {
+                "name": "statusOut",
+                "type": "uint8",
+                "internalType": "uint8"
+              },
+              {
+                "name": "minOut",
+                "type": "uint256",
+                "internalType": "uint256"
+              },
+              {
+                "name": "maxOut",
+                "type": "uint256",
+                "internalType": "uint256"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "stateMutability": "view"
+  }
+] as const

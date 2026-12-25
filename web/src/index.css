@@ -131,6 +131,11 @@ footer :focus-visible{outline-color:var(--foam)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 /* ---- the build's additions ---- */
+/* The header's links have to end short of the river. With “Activity” among them, the links to this page's own sections
+   give way sooner than in the reference (D-131). */
+@media (max-width:1279px){header nav a[href="#guard"]{display:none}}
+@media (min-width:821px) and (max-width:1439px){header nav{gap:14px}}
+@media (min-width:821px) and (max-width:999px){header nav a[href="#inside"]{display:none}}
 #flat { display: block }
 .seabed { position: absolute; left: 0; right: 0; bottom: 0; height: 43vh; background: var(--mix) }
 /* Phones: keeps the source line clear of a maker stream at 100% (D-62; not in the reference). */

@@ -1,0 +1,229 @@
+# trial before the ten: test/live/walk.test.ts alone, on the code of cda22ee before it was committed
+TAP version 13
+# Subtest: test_P303_walkLive
+    # Subtest: unichain.drpc.org: down to the start, the record’s rows
+    ok 1 - unichain.drpc.org: down to the start, the record’s rows
+      ---
+      duration_ms: 4416.595459
+      type: 'test'
+      ...
+    # Subtest: unichain.drpc.org: with nothing new, two requests
+    ok 2 - unichain.drpc.org: with nothing new, two requests
+      ---
+      duration_ms: 389.186379
+      type: 'test'
+      ...
+    # Subtest: mainnet.unichain.org: down to the start, the record’s rows
+    ok 3 - mainnet.unichain.org: down to the start, the record’s rows
+      ---
+      duration_ms: 7884.057805
+      type: 'test'
+      ...
+    # Subtest: mainnet.unichain.org: with nothing new, two requests
+    ok 4 - mainnet.unichain.org: with nothing new, two requests
+      ---
+      duration_ms: 571.1342
+      type: 'test'
+      ...
+# fault: gateway.tenderly.co eth_call [{"data":"0xdbd035ff0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000 after 340 ms: HTTP 429 {"id":73,"jsonrpc":"2.0","error":{"code":-32005,"message":"rate limit exceeded"}}
+    # Subtest: gateway.tenderly.co: down to the start, the record’s rows
+    not ok 5 - gateway.tenderly.co: down to the start, the record’s rows
+      ---
+      duration_ms: 5091.312468
+      type: 'test'
+      location: './web/test/live/walk.test.ts:1:2107'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly deep-equal:
+        + actual - expected
+        ... Skipped lines
+        
+          [
+            {
+              block: 67129803n,
+              clean: null,
+              got: 0n,
+        ...
+              block: 67137473n,
+        +     clean: null,
+        -     clean: true,
+              got: 991549859869719173233n,
+              makerIn: 551312543n,
+              makerOut: 546653874936843700285n,
+              paid: 1000000000n,
+              tx: '0x0bdc5396778975814804c9ced1e18a966bc0b54ebce0cb6d3a11922cf4251eb4'
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected:
+        0:
+          block: 67129803n
+          tx: '0x4847292f7624ea165eb059b4bb60f92e066e48677666005cf8a630b965b2cc4b'
+          paid: 1n
+          got: 0n
+          makerIn: 0n
+          makerOut: 0n
+          clean: ~
+        1:
+          block: 67137473n
+          tx: '0x0bdc5396778975814804c9ced1e18a966bc0b54ebce0cb6d3a11922cf4251eb4'
+          paid: 1000000000n
+          got: 991549859869719173233n
+          makerIn: 551312543n
+          makerOut: 546653874936843700285n
+          clean: true
+        2:
+          block: 67143046n
+          tx: '0xf2f1518a7eaccd6b2011e94ab949aa79b46781b4bb115ca3a0fe54353442c818'
+          paid: 1011063097n
+          got: 991549859869719173233n
+          makerIn: 557041657n
+          makerOut: 546288890720655427375n
+          clean: true
+        3:
+          block: 67313523n
+          tx: '0xf2181a61a33f95c4b51f785194014bb7d1dc0cef45c555eb303d687b12ad75f6'
+          paid: 1000000000000000000000n
+          got: 1013549250n
+          makerIn: 551684470850724847965n
+          makerOut: 559161453n
+          clean: true
+        4:
+          block: 67313592n
+          tx: '0x51ceefa0e464b3f1c853893a5d4c50e1981cb4c8751eb6cfaa8e6de702e1b0df'
+          paid: 100000000n
+          got: 98564143070270425566n
+          makerIn: 55508368n
+          makerOut: 54711549449078621563n
+          clean: true
+        5:
+          block: 67314144n
+          tx: '0x28993ab80d5d82e56fcd24067581d172689bfd467949092c39f2b6563ca715a1'
+          paid: 99158270270542357561n
+          got: 100000000n
+          makerIn: 54704849758251195933n
+          makerOut: 55169246n
+          clean: true
+      actual:
+        0:
+          block: 67129803n
+          tx: '0x4847292f7624ea165eb059b4bb60f92e066e48677666005cf8a630b965b2cc4b'
+          paid: 1n
+          got: 0n
+          makerIn: 0n
+          makerOut: 0n
+          clean: ~
+        1:
+          block: 67137473n
+          tx: '0x0bdc5396778975814804c9ced1e18a966bc0b54ebce0cb6d3a11922cf4251eb4'
+          paid: 1000000000n
+          got: 991549859869719173233n
+          makerIn: 551312543n
+          makerOut: 546653874936843700285n
+          clean: ~
+        2:
+          block: 67143046n
+          tx: '0xf2f1518a7eaccd6b2011e94ab949aa79b46781b4bb115ca3a0fe54353442c818'
+          paid: 1011063097n
+          got: 991549859869719173233n
+          makerIn: 557041657n
+          makerOut: 546288890720655427375n
+          clean: true
+        3:
+          block: 67313523n
+          tx: '0xf2181a61a33f95c4b51f785194014bb7d1dc0cef45c555eb303d687b12ad75f6'
+          paid: 1000000000000000000000n
+          got: 1013549250n
+          makerIn: 551684470850724847965n
+          makerOut: 559161453n
+          clean: true
+        4:
+          block: 67313592n
+          tx: '0x51ceefa0e464b3f1c853893a5d4c50e1981cb4c8751eb6cfaa8e6de702e1b0df'
+          paid: 100000000n
+          got: 98564143070270425566n
+          makerIn: 55508368n
+          makerOut: 54711549449078621563n
+          clean: true
+        5:
+          block: 67314144n
+          tx: '0x28993ab80d5d82e56fcd24067581d172689bfd467949092c39f2b6563ca715a1'
+          paid: 99158270270542357561n
+          got: 100000000n
+          makerIn: 54704849758251195933n
+          makerOut: 55169246n
+          clean: true
+      operator: 'deepStrictEqual'
+      stack: |-
+        TestContext.<anonymous> (./web/test/live/walk.test.ts:76:14)
+        process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:744:7)
+      ...
+# ┌─────────┬─────────────────────────────────────────┬────────┬──────────┬─────────┬─────────┐
+# │ (index) │ endpoint                                │ blocks │ requests │ resumes │ seconds │
+# ├─────────┼─────────────────────────────────────────┼────────┼──────────┼─────────┼─────────┤
+# │ 0       │ 'unichain.drpc.org'                     │ 6      │ 24       │ 0       │ '4.4'   │
+# │ 1       │ 'unichain.drpc.org, from the record'    │ 0      │ 2        │ 0       │ ''      │
+# │ 2       │ 'mainnet.unichain.org'                  │ 6      │ 24       │ 0       │ '7.9'   │
+# │ 3       │ 'mainnet.unichain.org, from the record' │ 0      │ 2        │ 0       │ ''      │
+# │ 4       │ 'gateway.tenderly.co'                   │ 6      │ 24       │ 0       │ '5.1'   │
+# │ 5       │ 'gateway.tenderly.co, from the record'  │ 0      │ 2        │ 0       │ ''      │
+# └─────────┴─────────────────────────────────────────┴────────┴──────────┴─────────┴─────────┘
+    # Subtest: gateway.tenderly.co: with nothing new, two requests
+    ok 6 - gateway.tenderly.co: with nothing new, two requests
+      ---
+      duration_ms: 709.985684
+      type: 'test'
+      ...
+    1..6
+not ok 1 - test_P303_walkLive
+  ---
+  duration_ms: 19072.618383
+  type: 'suite'
+  location: './web/test/live/walk.test.ts:1:2008'
+  failureType: 'subtestsFailed'
+  error: '1 subtest failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+#   block 67137473: pool alone 984934194542570551127, the same from unichain.drpc.org
+#   block 67143046: pool alone 1017967056, the same from unichain.drpc.org
+#   block 67313523: pool alone 1006703734, the same from unichain.drpc.org
+#   block 67313592: pool alone 98497111830791474435, the same from unichain.drpc.org
+#   block 67314144: pool alone 99225212154500654371, the same from unichain.drpc.org
+# Subtest: test_P303_poolAloneLive
+    # Subtest: equals the Lens one block before, to the wei, for every recorded swap with a leg
+    ok 1 - equals the Lens one block before, to the wei, for every recorded swap with a leg
+      ---
+      duration_ms: 1965.217907
+      type: 'test'
+      ...
+    1..1
+ok 2 - test_P303_poolAloneLive
+  ---
+  duration_ms: 1965.774341
+  type: 'suite'
+  ...
+#   0xe4B6175C1549A20c57919c0EC776f50907FC61DD at block 67360303: beyond what the swaps explain, 0 and 0
+# Subtest: test_P303_booksLive
+    # Subtest: each registered maker’s books balance at the head, or `Pushed` logs explain the difference
+    ok 1 - each registered maker’s books balance at the head, or `Pushed` logs explain the difference
+      ---
+      duration_ms: 1135.818389
+      type: 'test'
+      ...
+    1..1
+ok 3 - test_P303_booksLive
+  ---
+  duration_ms: 1136.350685
+  type: 'suite'
+  ...
+1..3
+# tests 8
+# suites 3
+# pass 7
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 24357.976531

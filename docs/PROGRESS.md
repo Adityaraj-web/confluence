@@ -534,3 +534,51 @@ Entry format:
 - **Before the merge, Adityaraj's, on the preview:** Lighthouse on `/swap` (accessibility 100) and its `frame-ancestors` header.
 - **Follow-ups:** the faucet's source on Blockscout, uploaded by hand (`contracts/out-faucet/standard-input.json`); progress lines sit below the fold at 1520x730.
 - **Next:** P3-03. The merge of this branch makes swapping public.
+
+## 2026-12-24 · P3-02 · Adityaraj · Merged, with the checks left from before it
+- **Merged** to `main` (PR #17, `ce85c52`).
+- **Lighthouse on `/swap`** (Adityaraj, as the P3-03 spec gives them): accessibility 100 mobile and desktop; performance 98 mobile, 100 desktop.
+- **Header:** `content-security-policy: frame-ancestors 'none'` on the live `/swap` (Dec 24; checked again with `curl` the same day).
+- **Hidden-tab river test:** its first wait is 15 s (was Playwright's 5 s), for that test only.
+
+## 2026-12-24 · P3-03 · Adityaraj · Plan approved
+- **Plan:** read-only; all [VERIFY] answered except the preview path (C2). Eleven corrections to the spec, D-109 to D-119; the choices at approval, D-120. No daily job (D-103).
+- **Next:** C1, the data. No page code.
+
+## 2026-12-24 · P3-03 · Adityaraj · C1, the index (no page code)
+- **Built:** `web/src/log/` (rows, pool alone, sums, words, walk, store), the record's new fields through `history.ts`, the offchain-lookup stub. Figures and checks: `docs/evidence/p3-03-index.md`.
+- **Holds:** walk and scan agree (6 swap blocks); pool alone equals the Lens to the wei; the maker's books add up; the walk runs on drpc, mainnet.unichain.org and Tenderly.
+- **Sizes:** home 141,455 B, swap 154,071 B.
+- **Choice:** D-121 (totals during a later walk).
+- **Next:** C2, both pages from the record and fixtures. Then C3 live, C4 the live swap.
+
+## 2026-12-24 · P3-03 · Adityaraj · C2, the pages
+- **Built:** `/activity` and `/maker` from the record and fixtures; every state on `states-log.html`; browser tests (`e2e/log.spec.ts`); screenshots of every state at four sizes (`e2e/shots-log.ts`).
+- **Sizes:** home 141,091 B, swap 154,181 B, activity 127,083 B, maker 127,914 B (D-124).
+- **Checks:** unit 382, typecheck, lint, build, e2e 109/109 (20.8 min). `contracts/`, `scripts/`, `deployments/` and `reference/` are as on `main`.
+- **Screenshots:** not committed. `e2e/shots-log.ts` writes them to the git-ignored `web/screenshots/log/`.
+- **Choices:** D-124 (what the bundles leave out), D-125 (the river), D-126 (every difference from the reference).
+- **For C3:** `/maker` needs the live read, with 2,086 B left; "Try a swap of 1,000" pays mUSDC even when only the other direction is in; the preview path and its header are still to check.
+- **Next:** Adityaraj reads the screenshots and pushes for a preview. Then C3.
+
+## 2026-12-24 · P3-03 · Adityaraj · C3, the pages read the chain
+- **Built:** the walk and the maker's read behind `/activity` and `/maker`, arriving swaps, the links from Home and `/swap`, "See it in Activity" after a live swap, `pnpm --dir web watch`, `pool`'s read moved to `poolState.ts`. Before it, two river fixes (the bend, the jade at a maker's stream). Reviewed and approved by Adityaraj.
+- **Headers:** `/swap`'s phone header took D-120's fallback (D-128). Home's made room for "Activity" (D-131).
+- **Sizes:** home 141,446 B, swap 154,588 B, activity 127,658 B, maker 129,473 B (527 B under its limit; nothing more goes into `/maker`).
+- **Checks:** unit 408, typecheck, lint, build, live 25, e2e 116/116 (22.6 min). No P3-01 test loosened: two focus orders gained the new links. `contracts/`, `scripts/`, `deployments/` and `reference/` are as on `main`.
+- **`watch`, live:** exit 0, no swap since the record. **`pool`:** the same output before and after the move at block 67,384,170.
+- **Choices:** D-127 to D-131. Screenshots are not committed.
+- **Open:** `e2e/logLive.spec.ts` runs without software GL (D-130); an arrival has not been seen on a real phone.
+- **Next:** C4, one live swap, Adityaraj's; then `history`, `watch` at 0, the docs, `spec-reviewer`, the PR.
+
+## 2026-12-24 · P3-03 · Adityaraj · C4: the live swap, and the wrap-up
+- **Done:** Adityaraj swapped 250 mUSDC for 246.2093 mMUMB on the preview, block 67,400,031; the river opened smoothly on a real laptop. The record gained it (`history`), `watch` exits 0, the pool alone equals the Lens to the wei and the maker's books add up: `docs/evidence/p3-03-index.md`.
+- **Tests:** those that counted six swaps count seven; the page states' made-up swaps moved after the record (D-132).
+- **Fixed:** an arrival on the same day as the swap under it moved a scrolled view by 14 px (D-132).
+- **Review (spec-reviewer):** no wrong pool-alone figure, book, total or C4 figure, and no loosened test. Its six states that could mislead are fixed, red first (D-133).
+- **Tests and the record:** running `history` breaks none; exact figures come from a frozen copy of the record at C4 (D-134).
+- **Lighthouse on `/activity` and `/maker`** (Adityaraj, on the preview before the five C4 commits `de6485b` to `870d87c`): accessibility 100 mobile and desktop; performance 95 mobile, 99 desktop. Not taken again since.
+- **Not seen:** an arrival on a real phone.
+- **Before the merge, Adityaraj's, on the preview:** that both pages open without a trailing slash ([VERIFY] 4).
+- **Next:** Adityaraj opens the PR. Then P3-04; `/activity?tx=` is where its X-ray will hang.
+

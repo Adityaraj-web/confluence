@@ -1,0 +1,157 @@
+{
+ "note": "ConfluenceLens.quote on mainnet.unichain.org, read-only; the downward edge with slot0 overridden in eth_call",
+ "swaps": [
+  {
+   "block": 67137473,
+   "poolOnlyIn": "1000000000",
+   "poolOnlyOut": "984934194542570551127",
+   "poolOnlyExact": true
+  },
+  {
+   "block": 67143046,
+   "poolOnlyIn": "1017967056",
+   "poolOnlyOut": "991549859869719173233",
+   "poolOnlyExact": true
+  },
+  {
+   "block": 67313523,
+   "poolOnlyIn": "1000000000000000000000",
+   "poolOnlyOut": "1006703734",
+   "poolOnlyExact": true
+  },
+  {
+   "block": 67313592,
+   "poolOnlyIn": "100000000",
+   "poolOnlyOut": "98497111830791474435",
+   "poolOnlyExact": true
+  },
+  {
+   "block": 67314144,
+   "poolOnlyIn": "99225212154500654371",
+   "poolOnlyOut": "100000000",
+   "poolOnlyExact": true
+  }
+ ],
+ "edges": [
+  {
+   "block": 67357004,
+   "zeroForOne": false,
+   "spec": "-1500000000000000000000",
+   "sqrtPriceX96": "78797178068950455427699726840067686",
+   "liquidity": "81385316166712666",
+   "fee": 3000,
+   "crosses": 276420,
+   "poolOnlyIn": "1500000000000000000000",
+   "poolOnlyOut": "1484476859",
+   "poolOnlyExact": true
+  },
+  {
+   "block": 67357004,
+   "zeroForOne": false,
+   "spec": "1500000000",
+   "sqrtPriceX96": "78797178068950455427699726840067686",
+   "liquidity": "81385316166712666",
+   "fee": 3000,
+   "crosses": 276420,
+   "poolOnlyIn": "1515978358352452701576",
+   "poolOnlyOut": "1500000000",
+   "poolOnlyExact": true
+  },
+  {
+   "block": 67357004,
+   "zeroForOne": false,
+   "spec": "-2000000000000000000000",
+   "sqrtPriceX96": "78797178068950455427699726840067686",
+   "liquidity": "81385316166712666",
+   "fee": 3000,
+   "crosses": 276420,
+   "poolOnlyIn": "2000000000000000000000",
+   "poolOnlyOut": "1967405653",
+   "poolOnlyExact": true
+  },
+  {
+   "block": 67357004,
+   "zeroForOne": false,
+   "spec": "2000000000",
+   "sqrtPriceX96": "78797178068950455427699726840067686",
+   "liquidity": "81385316166712666",
+   "fee": 3000,
+   "crosses": 276420,
+   "poolOnlyIn": "2033964460845147731892",
+   "poolOnlyOut": "2000000000",
+   "poolOnlyExact": true
+  },
+  {
+   "block": 67357004,
+   "zeroForOne": false,
+   "spec": "-2500000000000000000000",
+   "sqrtPriceX96": "78797178068950455427699726840067686",
+   "liquidity": "81385316166712666",
+   "fee": 3000,
+   "crosses": 276420,
+   "poolOnlyIn": "2500000000000000000000",
+   "poolOnlyOut": "2444563733",
+   "poolOnlyExact": true
+  },
+  {
+   "block": 67357004,
+   "zeroForOne": false,
+   "spec": "2500000000",
+   "sqrtPriceX96": "78797178068950455427699726840067686",
+   "liquidity": "81385316166712666",
+   "fee": 3000,
+   "crosses": 276420,
+   "poolOnlyIn": "2558480036696256645438",
+   "poolOnlyOut": "2500000000",
+   "poolOnlyExact": true
+  },
+  {
+   "block": 67357004,
+   "zeroForOne": true,
+   "spec": "-500000000",
+   "sqrtPriceX96": "80731558722239678632192356799796692",
+   "liquidity": "81385316166712666",
+   "fee": 3000,
+   "crosses": 276480,
+   "poolOnlyIn": "500000000",
+   "poolOnlyOut": "514387591575544707484",
+   "poolOnlyExact": true
+  },
+  {
+   "block": 67357004,
+   "zeroForOne": true,
+   "spec": "500000000000000000000",
+   "sqrtPriceX96": "80731558722239678632192356799796692",
+   "liquidity": "81385316166712666",
+   "fee": 3000,
+   "crosses": 276480,
+   "poolOnlyIn": "485930005",
+   "poolOnlyOut": "500000000000000000000",
+   "poolOnlyExact": true
+  },
+  {
+   "block": 67357004,
+   "zeroForOne": true,
+   "spec": "-1000000000",
+   "sqrtPriceX96": "80731558722239678632192356799796692",
+   "liquidity": "81385316166712666",
+   "fee": 3000,
+   "crosses": 276480,
+   "poolOnlyIn": "1000000000",
+   "poolOnlyOut": "1022433335693897689691",
+   "poolOnlyExact": true
+  },
+  {
+   "block": 67357004,
+   "zeroForOne": true,
+   "spec": "1000000000000000000000",
+   "sqrtPriceX96": "80731558722239678632192356799796692",
+   "liquidity": "81385316166712666",
+   "fee": 3000,
+   "crosses": 276480,
+   "poolOnlyIn": "977791073",
+   "poolOnlyOut": "1000000000000000000000",
+   "poolOnlyExact": true
+  }
+ ]
+}

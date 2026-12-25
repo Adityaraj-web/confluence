@@ -63,6 +63,8 @@ function write(file: string, from: string, exports: Record<string, Fragment[]>) 
 mkdirSync(outDir, { recursive: true })
 write('lens', 'contracts/out/ConfluenceLens.sol', {
   lensAbi: pick('ConfluenceLens', 'function', ['quote', 'makerLimits']),
+  // Its own export: /maker asks only for this, and need not carry the quote's shape.
+  lensLimitsAbi: pick('ConfluenceLens', 'function', ['makerLimits']),
 })
 write('hook', 'contracts/out/ConfluenceHook.sol', {
   hookReadAbi: pick('ConfluenceHook', 'function', ['strategiesOf', 'anchorOfX']),
@@ -85,10 +87,19 @@ write('quoter', 'contracts/out/IV4Quoter.sol and v4-periphery sources', {
 write('poolManager', 'contracts/out/IPoolManager.sol', {
   poolManagerAbi: pick('IPoolManager', 'function', ['extsload'], ['bytes32']),
 })
-write('aqua', 'contracts/out/IAqua.sol', { aquaAbi: pick('IAqua', 'function', ['rawBalances']) })
+write('aqua', 'contracts/out/IAqua.sol', {
+  aquaAbi: pick('IAqua', 'function', ['rawBalances']),
+  // Its own export: only the live check of the books reads it.
+  aquaPushedAbi: pick('IAqua', 'event', ['Pushed']),
+})
 write('erc20', 'contracts/out/IERC20.sol', { erc20Abi: pick('IERC20', 'function', ['balanceOf', 'allowance']) })
 write('bandGuard', 'contracts/out/BandGuardV2.sol', {
   bandGuardAbi: pick('BandGuardV2', 'function', ['extruction', 'build']),
+})
+// For the activity and maker pages: the pool's part of a swap, and two bitmap words in one call.
+write('poolLog', 'contracts/out/IPoolManager.sol', {
+  poolSwapAbi: pick('IPoolManager', 'event', ['Swap']),
+  extsloadManyAbi: pick('IPoolManager', 'function', ['extsload'], ['bytes32[]']),
 })
 // For the swap page only, each in its own export so the home page's bundle does not grow.
 write('quoterOut', 'contracts/out/IV4Quoter.sol', {
