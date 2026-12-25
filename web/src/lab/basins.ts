@@ -116,7 +116,7 @@ export interface Tank {
   ghost: { d: string; x: number; y: number } | null
 }
 
-const INK = '#0B2B2C', RED = '#B93A22', JADE = '#0B645B', SILT = '#C18E53', SILT_INK = '#7A4E1F', FOAM = '#F8F6EA'
+const INK = '#0B2B2C', RED = '#B93A22', JADE = '#0B645B', SILT = '#C18E53', SILT_INK = '#7A4E1F', FOAM = '#F8F6EA', LAND = '#E9F0EC'
 const DARK = '#24150A'
 /** The width of a character against its size, a little generous, for keeping text off text. */
 const EM = 0.57
@@ -258,7 +258,8 @@ export function draw(lab: Lab, split: Split, scale: Scale, { W, H, phone }: { W:
     figures.push({
       x: cx, y: clear.y, text, size, box: b,
       fill: clear.on ? (basin.pool ? DARK : FOAM) : basin.pool ? SILT_INK : JADE,
-      ground: clear.on ? ground(b, colour) : null,
+      // Wider than its basin, it would be crossed by the banks.
+      ground: clear.on ? ground(b, colour) : b.x1 - b.x0 > w - 4 ? ground(b, LAND) : null,
     })
     taken.push(b)
   })

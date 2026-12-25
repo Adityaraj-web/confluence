@@ -31,11 +31,19 @@ const lidLevels = (lab: Lab, start: Start) =>
 const overlap = (a: Box, b: Box) => a.x0 < b.x1 - 0.01 && b.x0 < a.x1 - 0.01 && a.y0 < b.y1 - 0.01 && b.y0 < a.y1 - 0.01
 const texts = (tank: Tank) => [...tank.labels, ...tank.figures]
 
+/** Two makers, the second 2.5% behind the price: outside a 2% limit. */
+const outside = (start: Start): Lab => {
+  const two = addMaker(start.lab, start.lab)
+  const [first, second] = two.makers
+  const [x, y] = start.lab.zeroForOne ? [second!.x, (second!.y * 975n) / 1_000n] : [(second!.x * 975n) / 1_000n, second!.y]
+  return { ...two, makers: [first!, { ...second!, x, y }] }
+}
 /** States that crowd the drawing, in both directions. */
 const crowded = (start: Start): [string, Lab][] => [
   ['as it opens', start.lab], ['three makers', three(start)], ['three at 5%', withBand(three(start, 9_000), 500)],
   ['at the limit', pay(start.lab, 4_000)], ['tight', withBand(three(start), 50)], ['thin pool', pay(withDepth(start.lab, start.lab, 500), 1_500)],
   ['too much', pay(start.lab, 10_000)], ['no maker', takeOut(start.lab, 1)], ['a little', pay(three(start), 50)],
+  ['one outside its limit', outside(start)],
 ]
 
 describe('the scale', () => {
@@ -100,6 +108,21 @@ describe('the water', () => {
       }
       assert.ok(highest <= end * (1 + 1e-6), `${highest} over ${end}`)
       assert.ok(highest > end * 0.9, `${highest}: the sweep did not reach near the end`)
+    }
+  })
+})
+
+describe('a maker outside its limit', () => {
+  it('has its lid at its own price, on its floor, and no water', () => {
+    for (const start of [open, mumb]) {
+      const lab = outside(start)
+      assert.equal(split(stateOf(lab)).legs[1]!.status, 2)
+      const tank = tankOf(lab, start)
+      const out = tank.basins[2]!
+      assert.equal(out.water, null)
+      assert.ok(Math.abs(out.lid!.y - out.floorY) < 1e-6)
+      assert.ok(Math.abs(out.lid!.y - yOf(tank, start, lidLevels(lab, start)[2]!)) < 1e-6)
+      assert.ok(out.floorY < tank.basins[0]!.floorY, 'a worse price stands higher')
     }
   })
 })
