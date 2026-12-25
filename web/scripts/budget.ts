@@ -7,10 +7,10 @@ import { gzipSync } from 'node:zlib'
 /** Per page: its entry and everything it imports, lazy chunks included (D-82). */
 const PAGES = {
   'index.html': 146_000, 'swap/index.html': 185_000, 'activity/index.html': 130_000, 'maker/index.html': 130_000,
-  'xray/index.html': 130_000, 'lab/index.html': 130_000,
+  'xray/index.html': 130_000, 'lab/index.html': 130_000, 'docs/index.html': 85_000,
 }
-/** The two pages of the second build (D-136). No wallet code in either. */
-const INSIDE = ['xray/index.html', 'lab/index.html']
+/** The three pages of the second build (D-136). No wallet code in any. */
+const INSIDE = ['xray/index.html', 'lab/index.html', 'docs/index.html']
 /** A committed trace, gzipped. One file a swap, asked for by /xray alone, never part of the JavaScript. */
 const TRACE = 8_000
 const isTrace = (name: string) => /^traces\/0x[0-9a-f]{64}\.json$/.test(name)

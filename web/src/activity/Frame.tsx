@@ -21,7 +21,7 @@ export const DryBed = () => (
   </svg>
 )
 
-export default function Frame({ at, children }: { at: 'activity' | 'maker' | 'xray' | 'lab'; children: ReactNode }) {
+export default function Frame({ at, children }: { at: 'activity' | 'maker' | 'xray' | 'lab' | 'docs'; children: ReactNode }) {
   const here = (page: 'activity' | 'maker' | 'lab') => (at === page ? 'page' : undefined)
   return (
     <>
