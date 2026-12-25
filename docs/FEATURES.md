@@ -70,5 +70,5 @@ Solo build by Adityaraj from Nov 11, 2026. Design: `docs/ARCHITECTURE.md`. Build
 | P3-01 | Home page and live data, read-only | P2-03 | Done | D-58 to D-70; replaces the v1 web app; merged (PR #16); Lighthouse mobile 90/100/100, desktop 98/100/100 |
 | P3-02 | Swap page: rehearsal, wallet, faucet | P3-01 | Done | D-71 to D-101; `/swap` and the test-token faucet `0x7866…bbA4`; live claim and swaps in `docs/evidence/p3-02-live.md`, each limit equal to G, every leg FILLED |
 | P3-03 | Indexer, activity and maker pages | P3-02 | Done | D-102 to D-134; `/activity` and `/maker` from the hook's own slot plus the committed record, no server, no job; the live swap and the maker's books in `docs/evidence/p3-03-index.md`; merged Dec 25 (PR #18, `ba8b640`) |
-| P3-04 | Traces and simulation | P3-03 | Waiting for the PR | D-135 to D-169; spec `docs/specs/P3-04-xray-lab.md`; report `docs/evidence/p3-04-inside.md`; C1 to C4 done; the live swap (`0x964f8196…`) is recorded with its trace |
-| P3-05 | Docs pages, analytics, video | P3-04 | Not started | |
+| P3-04 | Traces and simulation | P3-03 | Done | D-135 to D-169; spec `docs/specs/P3-04-xray-lab.md`; report `docs/evidence/p3-04-inside.md`; C1 to C4 done; the live swap (`0x964f8196…`) is recorded with its trace; merged (PR #19, `f5971cb`); Lighthouse on the live site (Adityaraj), `/xray` and `/lab`: accessibility 100, performance 98 mobile and 100 desktop |
+| P3-05 | Docs page, README, film | P3-04 | In progress | D-170 onward; spec `docs/specs/P3-05-docs-film.md`; C1 (`/docs`, the links, the leftovers) under way |

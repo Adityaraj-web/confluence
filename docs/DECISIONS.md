@@ -1187,3 +1187,48 @@ While there was nothing to draw, the page was short, so the footer was on the sc
 - **Checked before it was recorded:** the port, given the pool and the maker as the chain held them one block before, equals the chain to the wei, and so does `ConfluenceLens.quote` at that block.
 - **[VERIFY] 7:** `/xray` and `/lab` open on the preview without a trailing slash.
 - **No test changes with the record** (D-134): those with exact figures read the frozen copy. The new swap's trace and lab state were held to the same assertions once, by hand.
+
+## D-170 P3-05: one docs page, mostly drawn (Dec 25, 2026; Adityaraj left the choice open)
+
+One page, `/docs`, drawn from the swap of 21 December, so that a visitor from a post stays on the site. Depth stays on GitHub.
+
+## D-171 P3-05: no new analytics (Dec 25, 2026; Adityaraj)
+
+`/activity` already shows the swaps, the maker's share and the gain. No visitor counting either.
+
+## D-172 P3-05: the README describes the current version only (Dec 25, 2026; Adityaraj)
+
+With a short last part, "Initially built at ETHGlobal Mumbai". The v1 text is not copied to another file: it is whole at the tag `v1-hackathon`, and the README links there.
+
+## D-173 P3-05: the film is made by a script (Dec 25, 2026; Adityaraj)
+
+From the live site, with captions under the picture and no voice or music. The file is not committed.
+
+## D-174 P3-05: "Docs" in the header only where there is room (Dec 25, 2026)
+
+In the footer everywhere. Not in the header of `/swap` (51 px were left before it) or Home (D-131).
+
+## D-175 P3-05: `/docs` may be 85,000 B of JavaScript (Dec 25, 2026; Adityaraj, at the plan)
+
+The spec said 80,000. Its figure came from a prototype without the page's own code: React, the shared frame and the addresses alone are about 72,700 B, and a prototype with the reference's own drawing code came to 78,006. No other limit changes.
+
+## D-176 P3-05: where the build differs from the reference, and the spec's readings (Dec 25, 2026; Adityaraj, at the plan)
+
+The reference is not edited.
+
+- **The upper stops** stand above the highest bank across their own width, and at least 8 px from one another. In the reference, from 1061 to about 1095 px "The guard" and "The maker" overlap by up to 5 px, and from 1061 to about 1240 px "The hook" reaches up to 4 px into the maker's water.
+- **The Universal Router** is written `0xEf74…Eaf3`, as `shortAddress` writes every address. The reference has five characters at the end.
+- **"No label on the water"** means the stop buttons. Up to 1060 px the numbered discs stand on the water, as in the reference.
+- **"The widths' ratio is the swap's split within 3 points"** is held by the mean width along the island (worst 2.5, at 283 px). At one x the banks' wobble, which does not scale down on a phone, gives up to 7.5.
+- **The amounts on the water** show above 1060 px only, as in the reference; the chart's name carries 1,000 and 991.55.
+- **"Docs" is in all seven footers,** as the spec says. The reference's footer has none.
+- **The two splitters' addresses** are read in `web/src/docs/stops.ts` from `deployments/unichain.json`: `chain/constants.ts` has neither, and adding them there would grow every page (P3-04's carry-over).
+- **Files beyond the spec's list:** `activity/Frame.tsx`, `swap/SwapView.tsx`, `page/Sea.tsx` (links), `page/Scene.tsx` (the plate), the swap page's model (the waiting lines), `package.json` (the film script) and the tests.
+
+## D-177 P3-05: the first rule's sentence (Dec 25, 2026; Adityaraj, at the plan)
+
+"The best split leaves the maker and the pool at the same price, until one reaches its limit." The reference stops at "price", which holds only while no limit binds. Its other sentences stay.
+
+## D-178 P3-05: the README's contract commands are not re-run (Dec 25, 2026; Adityaraj, at the plan)
+
+The spec said each command in "Run it" is run. No forge runs for this spec. The two contract commands are copied as CLAUDE.md has them; the evidence names the last full run (393 passed, at `7d23281`, P2-03, in `docs/PROGRESS.md`) and shows `git diff 7d23281 HEAD -- contracts`: P3-02's faucet folder and its own profile, nothing in `src`, `test`, `script` or `lib`. Every web command in the README is run.

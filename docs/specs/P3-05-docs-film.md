@@ -63,7 +63,7 @@ At most 180 lines. Order:
 3. **How one swap works**: at most eight lines and one diagram of the current contracts.
 4. **What has run**: the 21 December swap against the pool alone, every digit, and links to the evidence files.
 5. **On Unichain**: the table of contracts, tokens, pool and faucet.
-6. **Run it**: the site, and the contract tests. Commands copied from CLAUDE.md, and each one run.
+6. **Run it**: the site, and the contract tests. Commands copied from CLAUDE.md. Each web command is run and recorded. The two contract commands are not re-run (no forge run for this spec): the evidence names the last full run and shows what has changed in `contracts/` since (D-178).
 7. **Known limits**: at most eight lines, then THREATS.
 8. **Where things are**: folders and docs.
 9. **How AI was used**, licence and credits: the present facts, shorter.
@@ -136,7 +136,7 @@ E2E:
 - `test_P305_plate`, `test_P305_waiting` (leftovers 1 and 2), `test_P305_axe`, `test_P305_keyboard`.
 
 Also:
-- JavaScript, gzip: `/docs` at most 80,000 B. All other limits unchanged. No new runtime dependency.
+- JavaScript, gzip: `/docs` at most 85,000 B (D-175). All other limits unchanged. No new runtime dependency.
 - Lighthouse on the preview (Adityaraj): accessibility 100; performance at least 90 mobile and 95 desktop.
 - `git diff main --stat -- contracts scripts deployments reference` is empty.
 - Red first. At least three mutations, each caught and restored: one address changed, the split drawn the wrong way round, one README link broken.
