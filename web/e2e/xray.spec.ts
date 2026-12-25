@@ -362,7 +362,7 @@ async function tabbed(page: Page, most: number) {
 test('test_P304_keyboard: on /xray, every control is reached in order, shows where the focus is and works', async ({ page }) => {
   await state(page, 'Recorded')
   expect(await tabbed(page, 30)).toEqual([
-    'Confluence, home', 'Home', 'Swap', 'Activity', 'Maker', 'GitHub', 'See it on Uniscan',
+    'Confluence, home', 'Home', 'Swap', 'Activity', 'Maker', 'Lab', 'GitHub', 'See it on Uniscan',
     '1 Ask', '2 Plan', '3 Borrow', '4 Guard', '5 Maker pays', '6 Pool fills', '7 Settle',
     'Follow it', 'Change it in the lab', 'All 54 calls', 'Known risks', 'Contracts',
   ])

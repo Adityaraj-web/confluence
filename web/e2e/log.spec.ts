@@ -279,13 +279,13 @@ async function tabbed(page: Page, stops: number) {
   }
   return seen
 }
-const NAV = ['Confluence, home', 'Home', 'Swap', 'Activity', 'Maker', 'GitHub']
+const NAV = ['Confluence, home', 'Home', 'Swap', 'Activity', 'Maker', 'Lab', 'GitHub']
 const FOOT = ['Known risks', 'Contracts']
 
 test('test_P303_keyboard: every control is reached in order, shows where the focus is and works', async ({ page }) => {
   await open(page, '/activity')
   const names = await swaps(page).locator('.row').evaluateAll((all) => all.map((e) => e.textContent!.trim()))
-  expect(await tabbed(page, 30)).toEqual([...NAV, ...names, 'See it on Uniscan', 'Try the same swap', ...FOOT])
+  expect(await tabbed(page, 30)).toEqual([...NAV, ...names, 'See it on Uniscan', 'See inside it', 'Try the same swap', ...FOOT])
   // A row's name is what it shows: the whole sentence.
   await expect(swaps(page).nth(5).locator('.row')).toHaveAccessibleName('20:43 1,000 mUSDC for 991.54 mMUMB 6.61 more than the pool alone')
   await swaps(page).nth(5).locator('.row').focus()
