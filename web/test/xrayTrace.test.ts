@@ -1,5 +1,5 @@
-// The traces of the recorded swaps, as committed, and two made by drpc's debug_traceCall for states that never happened
-// (test/fixtures/traces/simulate.ts). Every figure is compared with the frozen record, not typed here.
+// The traces of the recorded swaps, as committed, and four made by drpc's debug_traceCall for states that never happened
+// (test/fixtures/p304/make.ts). The recorded swaps' figures are compared with the frozen record.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
