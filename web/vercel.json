@@ -3,7 +3,9 @@
   "rewrites": [
     { "source": "/swap", "destination": "/swap/index.html" },
     { "source": "/activity", "destination": "/activity/index.html" },
-    { "source": "/maker", "destination": "/maker/index.html" }
+    { "source": "/maker", "destination": "/maker/index.html" },
+    { "source": "/xray", "destination": "/xray/index.html" },
+    { "source": "/lab", "destination": "/lab/index.html" }
   ],
   "headers": [
     {

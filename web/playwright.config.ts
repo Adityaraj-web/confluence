@@ -12,7 +12,7 @@ export default defineConfig({
   workers: 1,
   use: { baseURL: URL, launchOptions: { args: SOFTWARE_GL } },
   webServer: {
-    command: 'pnpm exec vite build --outDir dist-e2e && pnpm exec vite preview --outDir dist-e2e --port 4178 --strictPort',
+    command: 'pnpm exec vite build --outDir dist-e2e && pnpm exec vite build --mode inside --outDir dist-e2e && pnpm exec vite preview --outDir dist-e2e --port 4178 --strictPort',
     // Ready when vite says so. With `url`, Playwright first probes the port, and under WSL a closed port times out
     // instead of refusing: two minutes a run.
     wait: { stdout: /Local/ },

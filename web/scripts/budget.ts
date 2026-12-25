@@ -5,7 +5,15 @@ import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
 
 /** Per page: its entry and everything it imports, lazy chunks included (D-82). */
-const PAGES = { 'index.html': 146_000, 'swap/index.html': 185_000, 'activity/index.html': 130_000, 'maker/index.html': 130_000 }
+const PAGES = {
+  'index.html': 146_000, 'swap/index.html': 185_000, 'activity/index.html': 130_000, 'maker/index.html': 130_000,
+  'xray/index.html': 130_000, 'lab/index.html': 130_000,
+}
+/** The two pages of the second build (D-136). No wallet code in either. */
+const INSIDE = ['xray/index.html', 'lab/index.html']
+/** A committed trace, gzipped. One file a swap, asked for by /xray alone, never part of the JavaScript. */
+const TRACE = 8_000
+const isTrace = (name: string) => /^traces\/0x[0-9a-f]{64}\.json$/.test(name)
 const FONTS = 90_000
 /** The record of /activity and /maker: its own file, the only one that holds the history's events. Gzipped. */
 const RECORD = 60_000
@@ -56,11 +64,28 @@ const record = records.length === 1 ? gzipSync(readFileSync(records[0]!.path)).l
 if (records.length !== 1) problems.push(`${records.length} record files; there must be one`)
 if (record > RECORD) problems.push(`the record is ${record} B gzip, over ${RECORD}`)
 
+const traces = files.filter((f) => isTrace(f.name))
+let largest = 0
+for (const file of traces) {
+  const bytes = gzipSync(readFileSync(file.path)).length
+  largest = Math.max(largest, bytes)
+  if (bytes > TRACE) problems.push(`${file.name} is ${bytes} B gzip, over ${TRACE}`)
+}
+// A trace's first call holds the router's calldata, its deadline and amounts: no JavaScript may hold it.
+const calldata = traces.map((f) => (JSON.parse(readFileSync(f.path, 'utf8')) as { input: string }).input.toLowerCase())
+for (const file of files.filter((f) => f.name.endsWith('.js'))) {
+  const code = readFileSync(file.path, 'utf8').toLowerCase()
+  if (calldata.some((input) => code.includes(input.slice(0, 600)))) problems.push(`${file.name} holds a trace`)
+}
+
 interface Chunk { file: string; imports?: string[]; dynamicImports?: string[] }
-const manifest = JSON.parse(readFileSync(`${dist}/.vite/manifest.json`, 'utf8')) as Record<string, Chunk>
+type Manifest = Record<string, Chunk>
+const manifests = ['manifest', 'inside'].map((name) => JSON.parse(readFileSync(`${dist}/.vite/${name}.json`, 'utf8')) as Manifest)
 
 /** The JavaScript files a page can load. */
 function filesOf(entry: string): string[] {
+  // Each build has its own manifest, and a page is in one of them.
+  const manifest = manifests.find((m) => m[entry]) ?? {}
   const seen = new Set<string>()
   const queue = [entry]
   while (queue.length) {
@@ -89,6 +114,8 @@ for (const [page, limit] of Object.entries(PAGES)) {
       const code = readFileSync(`${dist}/${file}`, 'utf8')
       if (code.includes('eth_sendTransaction')) problems.push(`${file}, on ${page}, can send a transaction`)
       if (page !== 'index.html' && /getContext\(.{0,3}webgl/i.test(code)) problems.push(`${file}, on ${page}, draws with WebGL`)
+      if (INSIDE.includes(page) && /eth_requestAccounts|eth_signTypedData|wallet_switchEthereumChain/.test(code))
+        problems.push(`${file}, on ${page}, holds wallet code`)
     }
   sizes.push(`${page} ${bytes} B (limit ${limit})`)
 }
@@ -96,7 +123,7 @@ if (keys.length === 0) problems.push('.env.example has no key to look for')
 if (fonts === 0) problems.push(`no fonts in ${dist}`)
 if (fonts > FONTS) problems.push(`fonts are ${fonts} B, over ${FONTS}`)
 
-console.log(`JavaScript gzip: ${sizes.join(', ')}; record ${record} B (limit ${RECORD}); fonts ${fonts} B (limit ${FONTS}); ${files.length} files checked`)
+console.log(`JavaScript gzip: ${sizes.join(', ')}; record ${record} B (limit ${RECORD}); ${traces.length} traces, largest ${largest} B (limit ${TRACE}); fonts ${fonts} B (limit ${FONTS}); ${files.length} files checked`)
 if (problems.length) {
   console.error(problems.join('\n'))
   process.exit(1)
