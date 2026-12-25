@@ -23,6 +23,8 @@ export interface Fill {
   /** What the leg took in and gave; for a refused one, what was asked of it and 0. */
   amountIn: bigint
   amountOut: bigint
+  /** The plan's figure for this leg, in the swap's own amount: the router's `amount`. */
+  planned: bigint
   /** The fill's price against the opening price, as the guard saw it, in bps; null if the guard was not reached. */
   awayBps: number | null
   bandBps: number
@@ -33,6 +35,10 @@ export interface Fill {
 export interface Swap {
   zeroForOne: boolean
   exactIn: boolean
+  /** The swap's own amount: the input for exact input, the output for exact output. */
+  asked: bigint
+  /** What the hook took from the PoolManager for the fills. */
+  borrowed: bigint
   /** What the trader paid and got. */
   paid: bigint
   got: bigint
@@ -84,7 +90,7 @@ function fillOf(call: Call, approval: Call, zeroForOne: boolean): Fill {
   const failed = call.output.slice(0, 10)
   const guard = guardOf(call, zeroForOne)
   return {
-    call, ok: !call.undone, maker,
+    call, ok: !call.undone, maker, planned: uintAt(call.input, 3),
     // A refused fill moved nothing. What was asked of it is what the hook approved: the gross input in both modes,
     // where the router's own `amount` is the output for exact output.
     amountIn: call.undone ? uintAt(approval.input, 1) : push ? uintAt(push.input, 4) : 0n,
@@ -109,7 +115,8 @@ export function stepsOf(trace: Trace): Swap | null {
   const take = inHook.find((c) => c.to === manager && named(c, 'take'))
   const routers = inHook.filter((c) => c.to === ROUTER.toLowerCase() && named(c, 'swap'))
   const zeroForOne = uintAt(swap.input, 5) === 1n
-  const exactIn = BigInt.asIntN(256, uintAt(swap.input, 6)) < 0n
+  const specified = BigInt.asIntN(256, uintAt(swap.input, 6))
+  const exactIn = specified < 0n
   // The approval before each fill: the hook's last `approve` ahead of the router's call.
   const approvals = routers.map((r) => inHook.findLast((c) => named(c, 'approve') && c.place < r.place)!)
   const fills = routers.map((r, i) => fillOf(r, approvals[i]!, zeroForOne))
@@ -157,5 +164,8 @@ export function stepsOf(trace: Trace): Swap | null {
   const sum = (why: 'settle' | 'take') => debts.moves
     .filter((m) => m.who === root.to && m.why === why)
     .reduce((total, m) => total + (m.by < 0n ? -m.by : m.by), 0n)
-  return { zeroForOne, exactIn, paid: sum('settle'), got: sum('take'), fills, steps, debts }
+  return {
+    zeroForOne, exactIn, asked: exactIn ? -specified : specified, borrowed: take ? uintAt(take.input, 2) : 0n,
+    paid: sum('settle'), got: sum('take'), fills, steps, debts,
+  }
 }

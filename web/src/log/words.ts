@@ -9,7 +9,7 @@ import { gainOf } from './sums.ts'
 const sides = (row: SwapRow) => (row.zeroForOne ? [TOKENS[0], TOKENS[1]] as const : [TOKENS[1], TOKENS[0]] as const)
 
 /** Two decimals, or as many as it takes to show two figures of a tiny amount. */
-function short(value: bigint, decimals: number, up: boolean): string {
+export function short(value: bigint, decimals: number, up: boolean): string {
   let places = 2
   while (value > 0n && places < decimals && value < 10n ** BigInt(decimals - places + 1)) places++
   const full = (up ? cutUp : cut)(value, decimals, places)
