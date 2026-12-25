@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
 import { stepsOf, type StepId } from '../src/xray/steps.ts'
 import { readTrace, type RawCall } from '../src/xray/trace.ts'
-import { headingOf, slipOf, stepName, sublineOf, tell } from '../src/xray/words.ts'
+import { callsSummary, headingOf, NO_STEPS, slipOf, stepName, sublineOf, tell, TOO_MANY, waitingLine, whoOf, WHY_NOT } from '../src/xray/words.ts'
 import { frozenRecord } from './fixtures/frozen.ts'
 import { simulated } from './fixtures/p304/loaded.ts'
 
@@ -87,6 +87,33 @@ describe('test_P304_words', () => {
     assert.ok(furthest > 200, 'the furthest is the refused one')
     assert.equal(step(data, 'plan').head, '4,497.61 mUSDC to the makers, 100.01 mUSDC to the pool')
     assert.equal(step(data, 'pays').under, 'They get 2,097.61 mUSDC for it.')
+  })
+  it('while it loads, and when there is no replay', () => {
+    const row = rowOf('0xbd479a51')
+    assert.equal(waitingLine([row], 'asking'), '250 mUSDC for 246.2 mMUMB. Asking a node to replay it…')
+    assert.equal(waitingLine([row], 'reading'), '250 mUSDC for 246.2 mMUMB. Reading its trace…')
+    assert.equal(waitingLine([], 'looking'), 'Looking for the transaction…')
+    assert.deepEqual(WHY_NOT, {
+      silent: 'Only one free node replays swaps, and it didn’t answer.',
+      doubted: 'The replay doesn’t match the receipt, so it isn’t shown.',
+      unreached: 'Unichain didn’t answer.',
+      absent: 'Unichain has no receipt for that transaction.',
+      other: 'There’s no swap of this pool in that transaction.',
+    })
+    assert.equal(NO_STEPS, 'This isn’t one swap through Uniswap’s router, so it isn’t cut into steps.')
+    assert.equal(TOO_MANY, 'Too many calls to draw.')
+  })
+  it('the list of calls: its heading, singular and plural, and who each call went to', () => {
+    assert.equal(callsSummary(54, null), 'All 54 calls')
+    assert.equal(callsSummary(54, 5), '5 calls in this step')
+    assert.equal(callsSummary(54, 1), '1 call in this step')
+    assert.equal(callsSummary(54, 0), 'No calls in this step')
+    const { calls } = recorded('0xf2181a61').trace
+    const names = new Set(calls.map((c) => whoOf(c)))
+    for (const name of ['Router', 'PoolManager', 'Hook', 'Splitter', 'Guard', 'Aqua', '1inch router', 'Permit2', 'mUSDC', 'mMUMB', 'ecrecover'])
+      assert.ok(names.has(name), name)
+    assert.equal(whoOf({ ...calls[0]!, to: '0x0000000000000000000000000000747261646572' }), 'the trader')
+    assert.equal(whoOf({ ...calls[0]!, to: `0x${'12'.repeat(20)}` }), '0x1212…1212')
   })
   it('the heading, the line under it and the slip', () => {
     const row = rowOf('0xbd479a51')

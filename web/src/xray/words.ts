@@ -1,9 +1,12 @@
 // Every sentence of /xray. Pure: a swap read from its trace, and its row, in. Amounts are formatted as /activity's.
+import { shortAddress } from '../activity/address.ts'
 import { cut } from '../chain/format.ts'
-import { TOKENS } from '../chain/constants.ts'
+import { AQUA, GUARD, HOOK, LENS, PERMIT2, POOL_MANAGER, ROUTER, TOKENS, UNIVERSAL_ROUTER } from '../chain/constants.ts'
 import { filledLegs, type SwapRow } from '../log/row.ts'
 import { clockTime, headline, shortDay, short, underLine } from '../log/words.ts'
+import { PRECOMPILES } from './names.ts'
 import type { StepId, Swap } from './steps.ts'
+import { SPLITTERS, TRADER_MARK, type Call } from './trace.ts'
 
 const NAMES: Record<Exclude<StepId, 'pays'>, string> = {
   ask: 'Ask', plan: 'Plan', borrow: 'Borrow', guard: 'Guard', back: 'Hand back', pool: 'Pool fills', settle: 'Settle',
@@ -109,3 +112,33 @@ export function slipOf(row: SwapRow): Line[] {
   legs.forEach((leg, n) => lines.push({ k: legs.length > 1 ? `from maker ${n + 1}` : 'from the maker', v: got(leg.amountOut), c: 'j' }))
   return [...lines, { k: 'from the pool', v: got(row.poolOut), c: 's' }]
 }
+
+/** While the page has nothing to draw: reading the committed trace, looking for a transaction that is not recorded, or
+ *  waiting for its replay. */
+export function waitingLine(rows: readonly SwapRow[], stage: 'reading' | 'looking' | 'asking'): string {
+  const words = { reading: 'Reading its trace…', looking: 'Looking for the transaction…', asking: 'Asking a node to replay it…' }[stage]
+  return rows.length === 1 ? `${headline(rows[0]!)}. ${words}` : words
+}
+
+export const WHY_NOT = {
+  silent: 'Only one free node replays swaps, and it didn’t answer.',
+  doubted: 'The replay doesn’t match the receipt, so it isn’t shown.',
+  unreached: 'Unichain didn’t answer.',
+  absent: 'Unichain has no receipt for that transaction.',
+  other: 'There’s no swap of this pool in that transaction.',
+} as const
+export const NO_STEPS = 'This isn’t one swap through Uniswap’s router, so it isn’t cut into steps.'
+export const TOO_MANY = 'Too many calls to draw.'
+
+/** Over the list of calls: all of them, or how many the chosen step holds. */
+export const callsSummary = (all: number, inStep: number | null) =>
+  inStep === null ? `All ${all} calls` : `${inStep || 'No'} call${inStep === 1 ? '' : 's'} in this step`
+
+const WHO: Record<string, string> = Object.fromEntries(([
+  [UNIVERSAL_ROUTER, 'Router'], [POOL_MANAGER, 'PoolManager'], [HOOK, 'Hook'], [GUARD, 'Guard'], [LENS, 'Lens'], [AQUA, 'Aqua'],
+  [ROUTER, '1inch router'], [PERMIT2, 'Permit2'], [TRADER_MARK, 'the trader'],
+  ...SPLITTERS.map((a) => [a, 'Splitter'] as const), ...TOKENS.map((t) => [t.address, t.symbol] as const),
+] as const).map(([address, name]) => [address.toLowerCase(), name]))
+
+/** Who a call went to: a fixed table, a precompile's name, or the address cut to its two ends. */
+export const whoOf = (call: Pick<Call, 'to'>) => WHO[call.to] ?? PRECOMPILES[call.to] ?? shortAddress(call.to)
