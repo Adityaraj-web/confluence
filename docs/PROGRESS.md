@@ -591,3 +591,11 @@ Entry format:
 - **Carry-over, C2 and C3:** the Lens stops walking the pool after 16 steps, a real swap does not; a claim about a swap past the liquidity needs the router's run. W2's two sentences, D-150's no-drpc receipts in the page, D-154's scale and `test_P304_words` are still to build.
 - **Carry-over, C3:** `check` can answer `differs` with no figures, when the swap did not go through: "The contracts didn't let this swap through." (D-157).
 - **Next:** Adityaraj reviews the pushed code. Then C2, `/xray`.
+
+## 2026-12-25 · P3-04 · Adityaraj · C2: `/xray`
+- **First, from the C1 review:** a refused fill's input is the hook's approval; partly refused steps (D-156); 34 vector cases and D-155 corrected; the trace test's header.
+- **Done:** `/xray` with every state, "Follow it", its gallery and browser tests (D-158 to D-161). Report: `docs/evidence/p3-04-inside.md`, the C2 part.
+- **Checks:** unit 478, e2e 126, live 35; the four old pages serve the same bytes as `main`.
+- **Carry-over, C3 and C4:** Tailwind reads all of `src/`: compare the four old pages' built files after each checkpoint. A word such as `outline` in a new file changes the home page's CSS.
+- **Carry-over, C3:** "The contracts didn't let this swap through." (D-157); D-154's scale.
+- **Next:** Adityaraj compares `/xray` with the reference and pushes a preview ([VERIFY] 7, Lighthouse). Then C3, `/lab`.

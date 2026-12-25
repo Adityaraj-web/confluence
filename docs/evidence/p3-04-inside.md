@@ -97,3 +97,40 @@ Eight, each applied, caught and restored.
 ## Not done here
 - The page parts of D-144 (the short-swap sentences), D-150 (no drpc receipt in the page) and D-154 (the scale) come with C2 and C3, with `words.ts`, `load.ts` and `test_P304_words`.
 - `[VERIFY]` 5, 7 and 8 belong to C2 to C4.
+
+# P3-04 C2: `/xray`
+
+25 December 2026. Web only; nothing was signed or sent, and no forge was run. The sections above are C1's and keep C1's figures.
+
+## What was built
+- `web/src/xray/`: `words.ts`, `load.ts`, `section.ts`, `follow.ts`, `Section.tsx`, `XrayPage.tsx`, `main.tsx`, `xray.css`.
+- `web/e2e/states-xray.html` and `.tsx`: the 18 states, from fixtures. `web/e2e/xray.spec.ts`: 9 tests.
+- D-158 to D-161.
+
+## Sizes (JavaScript, gzip, bytes)
+
+| Page | Now | Limit |
+| --- | ---: | ---: |
+| `/` | 141,446 | 146,000 |
+| `/swap` | 154,588 | 185,000 |
+| `/activity` | 127,826 | 130,000 |
+| `/maker` | 129,653 | 130,000 |
+| `/xray` | 109,186 | 130,000 |
+| `/lab` (empty) | 67,973 | 130,000 |
+
+Record 2,006 (limit 60,000); largest trace 3,119 (limit 8,000); fonts 81,140 (limit 90,000). Every file the four old pages serve is byte-identical to a build of `main`.
+
+## Checks
+- `test` 478 of 478; `typecheck`, `lint`, `build` clean; `e2e` 126 of 126; `run test:live` 35 of 35.
+- `load` against the real endpoints, with each of the seven recorded swaps treated as unknown: all seven replayed, believed, with the record's paid, got and time, in 1.0 to 4.4 s.
+- `git diff main --stat -- contracts scripts deployments reference` is empty.
+
+## Found while building
+- Tailwind reads every source file for class names: a field named `outline` added a rule to the home page's stylesheet. Renamed. A new source file can do this again.
+- The step buttons overlapped at 701 px (the port had a clamp the reference does not).
+- A card's last line was below the fold at 1520x730, and a step could be focused under the sticky drawing on a phone (D-161).
+- Ending "Follow it" by choosing a step would have removed that step's dimming; resizing during a run would have left the tide cut at the old width. Both fixed before the first commit of the page, and tested.
+
+## Not done here
+- The "Lab" link in the header, and every link to `/xray`: C4. `/lab` is empty until C3, so "Change it in the lab" leads to an empty page.
+- `[VERIFY]` 7 and Lighthouse need the preview.

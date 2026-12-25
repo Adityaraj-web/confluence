@@ -1123,3 +1123,19 @@ When some fills are refused and not all, a refused fill's Guard stretch ends wit
 
 `check` (`web/src/lab/run.ts`) can answer `differs` with `contracts: null`: the simulated swap did not go through, so there is no figure to put in red. The page says "The contracts didn't let this swap through."
 
+
+## D-158 P3-04: where `/xray` gets a swap, and what it says when it cannot (Dec 25, 2026)
+
+A live swap needs its receipt and its block's hook and PoolManager logs, both from the receipt endpoints. No header is read: the block's first swap writes `AnchorUpdated`, which carries the block's time, so D-150's header is not needed. If every endpoint answers that it has no receipt, the page says "Unichain has no receipt for that transaction." (the spec had no sentence). "Ask again" starts at the next receipt endpoint. The calls and depth are the trace's; the gas is the trace's root, which equals the receipt's on all seven recorded swaps.
+
+## D-159 P3-04: what "Follow it" changes (Dec 25, 2026)
+
+It sets a style's opacity on the blocks already drawn, moves the lead line, and scales a clip over the tide: nothing is rendered again, and React sets none of the three, so ending a run by any route leaves the last render as it was. The card and the pressed step follow the step that holds the line's place, not the last step begun. A new width or height ends the run. With reduced motion and no steps (a trace that does not fit) there is no "Follow it".
+
+## D-160 P3-04: the `/xray` states the reference does not have (Dec 25, 2026)
+
+A trace that does not fit the steps says "This isn’t one swap through Uniswap’s router, so it isn’t cut into steps." over its slip, with the drawing, the debts and all the calls. Over 400 calls: the three figures, the slip and "Too many calls to draw." In the list of calls a reverted call is "refused" when its error is the guard's and "failed" otherwise (D-146's rule).
+
+## D-161 P3-04: two places where the reference's styles did not hold (Dec 25, 2026)
+
+At 1520x730 a two-line sentence pushed the card's last line off the screen (to 774 px in the reference), against the spec's "in view". On screens of 800 px or less the sentences over 42 letters are set smaller and on one line. On a phone a step reached backwards with the keyboard stood under the sticky drawing; each step now has a scroll margin of the drawing's height. Where the seven step buttons do not fit (701 px), the first stands in the page's margin, as in the reference.
