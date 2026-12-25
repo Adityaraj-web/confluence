@@ -83,3 +83,14 @@ The pages only read. What is at risk is that they show something untrue. There i
 - **Measured (Dec 25, read-only).** One maker, 5% limit, pool depth 1,000, maker stock 100,000, 4,250 mUSDC in: 1,034.795965 goes through and the maker's leg is 0, while the maker's cap is 5,279. The contracts and the browser port give the same. A sweep of 4,680 one-maker states found 99 such.
 - **What it costs.** No funds: only what went through is paid, and the swapper's minimum-out bound applies to the result. The hook is immutable, so this stays. `/lab` says it in a sentence (D-144).
 
+
+## The X-ray and the lab (P3-04)
+
+Both pages only read, hold no wallet code and send nothing. What is at risk is that they show something untrue.
+
+- **One free endpoint replays swaps.** A recorded swap's trace is committed, so its X-ray needs nobody. A newer one is replayed by drpc alone. If drpc stops, those show their figures and no replay. The figures are then the block's logs as one endpoint gives them, with nothing to check them against.
+- **A replay is believed only against the receipt** from another endpoint: the same logs, every debt back to zero, and the router's own reads of its debt equal to what the page works out. The calls between the logs, their gas and the reads are drpc's word.
+- **The lab's check is one endpoint's word.** It runs the real router on overridden state with `eth_simulateV1`. A dishonest endpoint could confirm a wrong figure, or dispute a right one. A differing answer is shown in red and never asked again elsewhere.
+- **The lab's swap is from rest.** Snapshot equals EMA, so no maker pauses for drift, and every maker starts at the pool's price unless the state came from a recorded swap.
+- **The overrides depend on storage layouts.** All five contracts are immutable, so these cannot change under the page.
+- **A committed trace holds no trader's address** (D-142): a fixed marker stands wherever it stood, and a permit's signature, which would give it back, is zeroed.

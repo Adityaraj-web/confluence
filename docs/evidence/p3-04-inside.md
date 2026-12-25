@@ -202,3 +202,57 @@ The slider's left edge moved up to 205 px before and 0 after. At 390 px `#depth`
 
 - `test` 518 of 518, `e2e` 144 of 144; `typecheck`, `lint`, `build` clean. `/lab` 123,958 B (limit 130,000); the other pages as above. The four old pages' files as `main`'s.
 - The drag, column and column-unit tests failed on the old code, and so did the two for the lids' names. `labDragLetGo` was written after; breaking the hold either way fails it or `labDrag`.
+
+# P3-04 C4, part 1: the footer, the links, the docs
+
+25 December 2026. Web and docs only; nothing was signed or sent, and no forge was run.
+
+## The footer (D-167)
+Layout shift with the record and the trace each held back 400 ms, at 412x823 and 1350x940:
+
+| Page | Before | After |
+| --- | --- | --- |
+| `/xray` | 0.135 and 0.032 | 0.001 and 0.002 |
+| `/lab?tx=` | 0.036 and 0.001 | 0.001 and 0.001 |
+
+`/lab?tx=` already passed the 0.05 bound; its new test failed on the old code for the footer's place.
+
+## The links (D-168)
+"See inside it" on `/activity`, "Lab" in the headers of `/activity`, `/maker`, `/xray` and `/lab`, and on `/swap` from 1024 px; two links under "Follow the 1,000". Home's hero and both headings stand where `main`'s do at six sizes; the water test (D-67) passes. The four old pages' style sheets differ from `main`'s only by the links' own rules.
+
+## Sizes (JavaScript, gzip, bytes)
+
+| Page | Now | Limit |
+| --- | ---: | ---: |
+| `/` | 141,501 | 146,000 |
+| `/swap` | 154,602 | 185,000 |
+| `/activity` | 127,861 | 130,000 |
+| `/maker` | 129,667 | 130,000 |
+| `/xray` | 111,266 | 130,000 |
+| `/lab` | 123,981 | 130,000 |
+
+Record 2,006 (limit 60,000); largest trace 3,119 (limit 8,000); fonts 81,140 (limit 90,000).
+
+## Lighthouse (Adityaraj, on the preview, before this checkpoint)
+Accessibility 100 on `/xray` and `/lab`. Performance 85 on `/xray` mobile (the footer, D-167) and 87 on `/lab` desktop (cause not found; to be measured again on the live site).
+
+## Earlier tests changed ([VERIFY] 8)
+- `test_P301_keyboard`: Home's two links in the order.
+- `test_P302_keyboard`: "Lab" in the order.
+- `test_P303_keyboard`: "Lab" in its `NAV` list, and "See inside it" in the order.
+- `test_P304_keyboard`, both pages: "Lab" in the order.
+
+No other assertion changed. The lab's test helper `built` took a fifth argument.
+
+## Checks
+- `test` 518 of 518; `typecheck`, `lint`, `build` clean.
+- `e2e` 149 of 151. The two:
+  - `test_P303_swapHeader`, **open**: at 1024 px it counts 5 links on `/swap` and there are 6, "Lab" among them (D-128). The plan expected this test not to change, so it is as it was, for Adityaraj. Run with that count allowed, it passes: one row, one line of wallet label, 51 px to spare.
+  - `test_P301_pausePersists`: a click passed its 30 s limit while the live tests ran beside it. Alone, 4 of 4 passed, in 10 to 14 s.
+- `run test:live`: the first run failed 1 of 35, and which one was not kept. Three runs after it passed 35 of 35, with the same seeded lab states.
+- spec-reviewer: no code defect and no loosened test. It found this section missing, [VERIFY] 7 and 8 unrecorded, and two sentences of THREATS wrong; all but [VERIFY] 7 are fixed.
+- `git diff main --stat -- contracts scripts deployments reference` is empty.
+
+## Not done here
+- [VERIFY] 7, that `/xray` and `/lab` open on a preview without a trailing slash, is not recorded.
+- Part 2: the live swap, its X-ray before `history`, `history`, `watch`, the PR.

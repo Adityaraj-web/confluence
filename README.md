@@ -4,7 +4,7 @@
 
 *A v4 pool with almost no locked liquidity that trades deep, because its depth sits in makers' own wallets via Aqua.*
 
-The [site](https://confluence-app.vercel.app/) quotes a swap on the live Unichain contracts, with no wallet. Its [swap page](https://confluence-app.vercel.app/swap) rehearses the real transaction with no wallet, or sends it from yours with free test tokens. [Activity](https://confluence-app.vercel.app/activity) shows every swap the pool has had, and [Maker](https://confluence-app.vercel.app/maker) the maker's rules, fills and books. The v1 demo runs on a local fork (see [Run it](#5-run-it)).
+The [site](https://confluence-app.vercel.app/) quotes a swap on the live Unichain contracts, with no wallet. Its [swap page](https://confluence-app.vercel.app/swap) rehearses the real transaction with no wallet, or sends it from yours with free test tokens. [Activity](https://confluence-app.vercel.app/activity) shows every swap the pool has had, and [Maker](https://confluence-app.vercel.app/maker) the maker's rules, fills and books. The [X-ray](https://confluence-app.vercel.app/xray) opens one swap call by call, and the [lab](https://confluence-app.vercel.app/lab) lets you change the pool, the makers and the amount. The v1 demo runs on a local fork (see [Run it](#5-run-it)).
 
 ![The site: one swap, fed by two waters](docs/site-home.png)
 
@@ -60,6 +60,12 @@ There is no server, database or job. The hook's first storage slot holds the blo
 
 The first swap seen arriving on the page was [`0xbd479a51…719ebb1c`](https://uniscan.xyz/tx/0xbd479a511a281b5e7413b5fc359f9c36ff62a9a874876062e1d9f265719ebb1c): 250 mUSDC for 246.209… mMUMB, 0.412… more than the pool alone, and the maker's books still added up. Figures: [`docs/evidence/p3-03-index.md`](docs/evidence/p3-03-index.md).
 
+### Inside one swap, and the lab (Dec 25, 2026)
+
+[`/xray`](https://confluence-app.vercel.app/xray) opens one real swap: every call it made, in seven steps, with what is owed to the pool going back to zero. Recorded swaps are drawn from traces committed in [`web/public/traces/`](web/public/traces/), with the trader's address replaced by a marker. A newer swap is replayed by a free public node, and shown only if the replay's logs match the receipt from another.
+
+[`/lab`](https://confluence-app.vercel.app/lab) works out the best split in the browser as the pool, the makers and the amount change, then has the real contracts run that swap on an overridden copy of their state and says whether they give the same, to the last digit. Nothing is sent. The port equals `ConfluenceLens.quote` on 60 saved states and the recorded exact-input swaps, to the wei: [`docs/evidence/p3-04-inside.md`](docs/evidence/p3-04-inside.md).
+
 Transactions, constructor arguments and compiler settings are in [`deployments/unichain.json`](deployments/unichain.json); the runbook is [`docs/DEPLOY.md`](docs/DEPLOY.md). Blockscout shows a partial match: the code is identical, the metadata hash is not reproducible there (D-54).
 
 ## v2 (Phase 1: the protocol)
@@ -71,7 +77,7 @@ A Uniswap v4 pool that blends its own liquidity with makers' 1inch Aqua strategi
 - Makers carry their own guard: fills are pinned to a block-start price no single transaction can move (`BandGuardV2`).
 - The hook is immutable and ownerless. Aqua can never make a swap fail where the same swap pool-only passes, if the pool's own path fits the walk bound ([`docs/GAS.md`](docs/GAS.md) section 6).
 - Design: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) (v2 in sections 1 to 8, v1 in Appendix A). Attacks and residual risks: [`docs/THREATS.md`](docs/THREATS.md). Gas: [`docs/GAS.md`](docs/GAS.md). Why things are as they are: [`docs/DECISIONS.md`](docs/DECISIONS.md) (D-27 onward is v2). Status: [`docs/FEATURES.md`](docs/FEATURES.md).
-- Phase 1 (specs V2-00 to V2-12) is the protocol. The contracts are deployed (above), with a pool of test tokens only. The site and its pages are Phase 3 (P3-01 to P3-03). The sections below describe v1 and its demo.
+- Phase 1 (specs V2-00 to V2-12) is the protocol. The contracts are deployed (above), with a pool of test tokens only. The site and its pages are Phase 3 (P3-01 to P3-04). The sections below describe v1 and its demo.
 
 ---
 
@@ -262,8 +268,8 @@ pnpm --dir scripts run test:int                          # 12 live tests; needs 
 pnpm --dir scripts run typecheck
 
 # web
-pnpm --dir web test                                      # 201 unit tests, no chain
-pnpm --dir web e2e                                       # 100 browser tests, every RPC answer and wallet mocked
+pnpm --dir web test                                      # 518 unit tests, no chain
+pnpm --dir web e2e                                       # 151 browser tests, every RPC answer and wallet mocked
 pnpm --dir web run test:live                             # 14 read-only checks against Unichain
 pnpm --dir web run test:fork                             # the wallet's path on a local anvil fork (needs UNICHAIN_RPC_URL)
 (cd contracts && FOUNDRY_PROFILE=faucet forge test)      # 11 faucet tests on a fork of Unichain

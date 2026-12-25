@@ -611,3 +611,14 @@ Entry format:
 - **Tests:** the drag and the layout tests failed on the old code; `labDraw`'s placement test rewritten; no other test changed.
 - **Checks:** unit 518; the four old pages' files as `main`'s. A word for a two-column layout in a comment had put its rule on the home page again; reworded.
 - **Next:** Adityaraj looks. Then C4.
+
+## 2026-12-25 · P3-04 · Adityaraj · C4, part 1: the footer, the links, the docs
+- **C3 accepted,** with D-166.
+- **Done:** the footer waits below the first screen while `/xray` and `/lab?tx=` load (D-167); "See inside it" on `/activity`, "Lab" in the headers, two links under "Follow the 1,000" (D-168); README, THREATS, CLAUDE.md.
+- **Sizes:** `/maker` has 333 B left, `/activity` 2,139.
+- **Tests changed:** the focus orders of `test_P301_keyboard`, `test_P302_keyboard`, `test_P303_keyboard` (with `NAV`) and `test_P304_keyboard` ([VERIFY] 8).
+- **Checks:** unit 518; e2e 149 of 151; live 35 of 35, after one unnamed failure in a first run; spec-reviewer found no code defect.
+- **Open:** `test_P303_swapHeader` counts 5 links on `/swap` at 1024 px and there are 6; unchanged until Adityaraj says. [VERIFY] 7 is not recorded.
+- **Lighthouse on the preview** (Adityaraj, before this checkpoint): accessibility 100 on both pages; performance 85 on `/xray` mobile (the footer, D-167) and 87 on `/lab` desktop (cause not found; to be measured again on the live site).
+- **Seen, not changed:** on `main` too, at phone widths Home's waiting plate covers the foot of "The trader pays in".
+- **Next:** Adityaraj looks. Then part 2: one live swap from their phone, its X-ray before `history`, then `history` with its trace, `watch` at 0, and the PR.
