@@ -1077,3 +1077,113 @@ Accepted by Adityaraj (Dec 24): "Just now" for 90 blocks at most; the day worked
 - **The committed record** has checks that hold at any length: it parses; its first 13 events and `demo` are unchanged; all that was in it at C4 is still there, in order; and its books add up. One browser test gives the built pages the record unaltered and takes what to expect from it.
 - **What "add up" means offline.** The record holds no reading of the chain, and anyone may push tokens to a maker (finding 7), so an equality at the newest block could fail through no fault. The books are compared with what Aqua held at the two blocks where it was read, and no maker may ever give what it does not have. The whole length is compared with the chain by `history`, which prints it, and by the live test, which explains a difference from the `Pushed` logs.
 
+
+## D-135 to D-142 P3-04: the spec's eight decisions (Dec 25, 2026; approved by Adityaraj)
+
+Reasons and measurements are in `docs/specs/P3-04-xray-lab.md`.
+
+- **D-135 One spec, two pages, X-ray first.** `/xray` and `/lab` are pages of their own, not a chunk of `/activity`.
+- **D-136 A second Vite build for the two pages.** In one build the shared chunks are cut differently, and `/activity` and `/maker` pass their limits with no change to either. The cost: going from `/activity` to `/xray` downloads the shared code once more, about 105 kB.
+- **D-137 Recorded swaps have committed traces; newer ones are replayed live, by drpc alone.** If it does not answer, the page says so and still shows the swap's figures from its receipt.
+- **D-138 A trace is believed only if its logs are the receipt's logs,** and the receipt comes from another endpoint.
+- **D-139 The drawing's width is order, not gas.** One call, one place. `callTracer` gives no start times, so a gas axis would need invented gaps.
+- **D-140 The lab works out the split in the browser and the contracts check it.** Neither is shown as the other.
+- **D-141 The lab changes five things:** the amount, the pool's depth, how many makers (0 to 3), each maker's stock, and one limit for all of them.
+- **D-142 No trader's address** (D-106), in a page or in a committed trace.
+
+## D-143 to D-153 P3-04: what the plan found wrong in the spec (Dec 25, 2026; all eleven accepted by Adityaraj, with the changes noted)
+
+Measured on Dec 25, read-only.
+
+- **D-143 The lab replaces the PoolManager's storage, it does not patch it.** Anyone can add a position to the live pool. With one, an override of the two end ticks alone ran 4,451.99 on the contracts against 2,499.99 in the browser. Adityaraj's change to the plan's fix (writing bitmap words): the PoolManager is overridden with `state`, not `stateDiff`, holding only this pool's slot0, liquidity, two end ticks and their bitmap bits. A swap too big to fill walks up to 75 words down and 39 up, so no window of words is enough (a position 30 words away let 10,000 mUSDC through in full instead of 2,586.989911). The other contracts stay on `stateDiff`. Tested with a stranger's tick near and one 30 words away.
+- **D-144 The sentence for a swap that goes through short.** The spec's "It is more than all of them can fill" is false in many states. With makers: "Only 1,034 of 4,250 goes through. The best split would ask the pool for more than it holds, so the hook leaves it all to the pool." Adityaraj's change: with no maker, "Only 2,586 of 4,000 goes through. The pool holds no more." The case is recorded in `THREATS.md` as a known limit of the hook.
+- **D-145 Steps' gas is `unlock`'s gas.** A call outside `unlock` (the recorded mMUMB swap has a Permit2 `permit` before it) keeps its place in the first step and adds no gas.
+- **D-146 The refused fill of the fixtures is the real guard's.** A refusal cannot come from storage alone, because planner and guard read the same anchor, and the reference's `extruction` had its code replaced. The fixture replaces only the splitter, with a stub that plans too much; the real hook, router and guard then revert. "The guard refuses" is said only for the guard's own error selectors.
+- **D-147 Precompiles are named by address** (the permit's call to `ecrecover` starts with a hash, not a selector).
+- **D-148 Trimming a trace blanks the permit's signature and the `ecrecover` input too,** which give the trader's address back. Receipt fixtures are scrubbed the same way; the live test compares after trimming. (The seed swap's sender is the deployer, who is also the maker.)
+- **D-149 The Lens statuses of the tests are 0, 2, 3, 4, 5 and 8** (6 and 9 are not ported; 7 needs reserves over 2^128), and `split.ts` takes an EMA apart from the snapshot, for 3. No common level exists in a status-8 state or after a second drop round. Adityaraj's change: the level test counts what it skips, by reason, and still checks at least 400 states.
+- **D-150 Without a replay the slip needs more than the receipt:** the block's hook and PoolManager logs (only the block's first swap emits `AnchorUpdated`) and its header. Adityaraj's change: receipts, block logs and headers for `/xray` never come from drpc, in the page and in `scripts/traces.ts`. If no other endpoint answers, the page says "Unichain didn't answer." with "Ask again", and shows no replay.
+- **D-151 The lab draws both directions.** For a swap that pays mMUMB, the token names swap in the labels, the axis, the controls and the slip. The reference is not edited.
+- **D-152 A `?tx=` the lab opens** is recorded, exact input, with a maker's leg filled, ticks clean, and its snapshot tick equal to the tick of the pool's price. Adityaraj's addition: the log's liquidity equals the recorded position's, and a unit test checks that every suitable recorded swap opens in the lab with its own result, to the wei. If one does not, `/lab` opens on the opening state.
+- **D-153 Files the spec did not list:** `web/playwright.config.ts`, `src/index.css`, `src/page/Scene.tsx`, `src/swap/SwapView.tsx`, `swap.css`, `src/activity/Frame.tsx`, `src/log/alone.ts`, `src/chain/guard.ts`.
+
+## D-154 P3-04: the lab's vertical scale (Dec 25, 2026; Adityaraj)
+
+The scale is fixed by the lab's starting state: the pool's end in that direction, plus a margin. The reference's 0.036 is too low for mMUMB starts (up to 0.0422). A maker's limit above the top is not drawn as a line; its label sits at the top and says so, "5% limit, higher up". A lid is never drawn at a height that is not its own.
+
+## D-155 P3-04: which vectors the port is held to (Dec 25, 2026; corrected at the C1 review)
+
+The spec's "all 30 exact-input cases in `contracts/test/vectors/`" are `split_2v`, `split_3v` and `split_caps` (26) and `pool_crossing` (4); the spec did not name its files. All 30 are equal to the wei, the crossing ones through `piecewise`. The test also takes the four cases of `v1_demo.json` as an extra, 34 in all. Those are not held as written: their closed form is a real-number solve (`reference/gen_vectors.py`), and the two mMUMB cases differ from any integer solve by about 2e11 wei. So they are held, to the wei, to the reference model's integer solve of the same inputs (`web/test/fixtures/p304/v1-demo.json`), and, as the contracts are (`test_V201_matchesV1DemoClosedForm`), to the closed form within `amount / 1e9`. Against the Lens and the router nothing is allowed: 0 wei. This entry first said the spec was wrong; it had taken `v1_demo` for part of the 30.
+
+## D-156 P3-04: the steps of a partly refused swap (Dec 25, 2026; Adityaraj, at the C1 review)
+
+When some fills are refused and not all, a refused fill's Guard stretch ends with its own approval's reset. What the hook does after the last fill's reset (sync, transfer and settle, for what did not fill and for what was bought) is part of Maker pays, whichever maker was refused. A refused fill's input is what the hook approved for it: the gross input in both modes, where the router's `amount` is the output for exact output. Fixtures made as in D-146: a refused exact-output fill, and three makers with only the last refused.
+
+## D-157 P3-04: a lab check with no figures (Dec 25, 2026; Adityaraj; to build in C3)
+
+`check` (`web/src/lab/run.ts`) can answer `differs` with `contracts: null`: the simulated swap did not go through, so there is no figure to put in red. The page says "The contracts didn't let this swap through."
+
+
+## D-158 P3-04: where `/xray` gets a swap, and what it says when it cannot (Dec 25, 2026)
+
+A live swap needs its receipt and its block's hook and PoolManager logs, both from the receipt endpoints. No header is read: the block's first swap writes `AnchorUpdated`, which carries the block's time, so D-150's header is not needed. If every endpoint answers that it has no receipt, the page says "Unichain has no receipt for that transaction." (the spec had no sentence). "Ask again" starts at the next receipt endpoint. The calls and depth are the trace's; the gas is the trace's root, which equals the receipt's on all seven recorded swaps.
+
+## D-159 P3-04: what "Follow it" changes (Dec 25, 2026)
+
+It sets a style's opacity on the blocks already drawn, moves the lead line, and scales a clip over the tide: nothing is rendered again, and React sets none of the three, so ending a run by any route leaves the last render as it was. The card and the pressed step follow the step that holds the line's place, not the last step begun. A new width or height ends the run. With reduced motion and no steps (a trace that does not fit) there is no "Follow it".
+
+## D-160 P3-04: the `/xray` states the reference does not have (Dec 25, 2026)
+
+A trace that does not fit the steps says "This isn’t one swap through Uniswap’s router, so it isn’t cut into steps." over its slip, with the drawing, the debts and all the calls. Over 400 calls: the three figures, the slip and "Too many calls to draw." In the list of calls a reverted call is "refused" when its error is the guard's and "failed" otherwise (D-146's rule).
+
+## D-161 P3-04: two places where the reference's styles did not hold (Dec 25, 2026)
+
+At 1520x730 a two-line sentence pushed the card's last line off the screen (to 761 px in the reference, 748 in the build as first ported), against the spec's "in view". On screens of 800 px or less the sentences over 42 letters are set smaller and on one line. On a phone a step reached backwards with the keyboard stood under the sticky drawing; each step now has a scroll margin of the drawing's height. Where the seven step buttons do not fit (701 px), the first stands in the page's margin, as in the reference.
+
+## D-162 P3-04: what a control of `/lab` changes (Dec 25, 2026)
+
+Each control sets its own field and no other, to the last unit: a recorded swap's amount, balances and limit stay as recorded until that one control is moved. A slider's arrow key moves it by one of its values, not by a pixel (the reference's sliders can stick, where two positions round to one value). An amount the slider cannot show (under 50, over 10,000, or with more decimals) is kept and shown whole; a key never moves it further from the range. A typed amount inside 50 to 10,000 applies as it is typed; one outside waits for Enter or leaving the field, then goes to the nearer end; an amount typed and put back as it was is nothing typed. While the field holds something the figures do not show, no answer of the check stands under it (D-140).
+
+## D-163 P3-04: the sentences of `/lab` that the reference does not have (Dec 25, 2026)
+
+Short swaps: D-144's two. No maker's leg fills: "No maker.", "The price is outside the limit.", "Too small a part for a maker.", "A maker’s part would do no better than the pool alone." or "No maker takes a part.", then "The pool fills all of it." The slip lists a maker that takes nothing with its reason ("nothing: price outside its limit", "nothing: part too small", "nothing: no better than the pool alone") when another fills, when reasons differ, or on a short swap. The check, when it differs: "The contracts give X." (every decimal, if four places would read the same), "The contracts take X." or "The contracts split it differently."; when the swap did not go through, D-157's sentence with "Run on Unichain at block N. Nothing was sent." under it. While a recorded swap is fetched: "Reading the record…".
+
+## D-164 P3-04: the lab's drawing where the reference's did not hold (Dec 25, 2026)
+
+The water never stands above the pool's end: past what the pool holds the hook leaves the makers out (checked over 1,200 random states), so nothing draws water above the top. Every basin with water carries its figure; one wider than its basin stands on a patch of ground. The figures are cents of the token paid and add up to what was paid, rounded up to the cent; the pool's is the rest after the makers'. Each slider stands under its basin where they fit side by side, and in a grid where they do not. On screens of 800 px or less the column is set tighter, so that at 1520x730 the slip down to the limit is in view (the reference's ends at 808 px with three makers).
+
+## D-165 P3-04: names and files of `/lab` (Dec 25, 2026)
+
+A "Take out" button's accessible name begins with its own words, "Take out maker 2", "Take out the maker" (the reference's "Take maker 2 out" fails axe's label-content-name-mismatch). Beside the spec's files: `web/src/lab/words.ts`, the gallery `web/e2e/states-lab.{html,tsx}` with `web/test/fixtures/p304/lab-states.ts`, and `LabPage`'s `initial`, which only the gallery sets.
+
+## D-166 P3-04: the lab's columns (Dec 25, 2026; Adityaraj, at the C3 review)
+
+Replaces D-154's and D-164's words on basin widths and slider places; the vertical scale, the lids, the figures and the port are as they were. The fault: a slider took its width and place from its basin, so moving it moved it (at 1440 px `#depth` grew from 190 to 544 px under a drag and its value went back 58 times). This came from the design reference, which is not edited.
+
+- The drawing is cut into equal columns from the axis to the right edge: one a basin, and on a wide screen one more for "Add a maker", never over four. They depend on the width and the number of makers only.
+- Each basin is centred in its column, to one measure for all: the start's widest takes 75% of a column less the gap, and if one would pass its column all are drawn smaller together. A sliver is held at 3 px. The dashed basin is centred in the spare column at 75%.
+- A slider is its column less 20 px, centred under its basin. Under 145 px (135 with four columns) they are set two to a row. Under 220 px the label drops the token's name.
+
+Chosen while building:
+- A slider the pointer holds keeps its thumb at the pointer and takes its values as it passes them; let go, the thumb goes to its value. Without this it sat up to half a step off.
+- A lid's name is written where the column has room for it, not the basin: the narrower basins had dropped "the pool ends" and "2% limit". "the pool alone" is measured the same way; a phone keeps "alone". A name wider than its basin stands on a patch of ground, as a figure does.
+
+## D-167 P3-04: the footer waits while `/xray` and `/lab?tx=` load (Dec 25, 2026; Adityaraj, at C4)
+
+While there was nothing to draw, the page was short, so the footer was on the screen and then jumped down. Measured on a local build at the review: layout shift 0.103 at 412x823 and 0.027 at 1350x940 on `/xray`.
+
+- `main` is at least `100svh` tall while it loads: `/xray` under "Reading the record…" and over the empty bed, `/lab?tx=` under "Reading the record…". A page that ends short (no swap, no receipt, no answer, no record) is not held open.
+- Measured with the record and the trace each held back 400 ms, before and after, at 412x823 and 1350x940: `/xray` 0.135 and 0.032, after 0.001 and 0.002; `/lab?tx=` 0.036 and 0.001, after 0.001 and 0.001.
+
+## D-168 P3-04: where the links stand (Dec 25, 2026, at C4)
+
+- **`/activity`'s slip:** "See inside it" first on the slip's last line, before "Try the same swap", and alone there for a swap too small to try again.
+- **Home:** "See the real one, call by call" and "Change the numbers" between "Follow the 1,000" and its scene, in the heading's column; one above the other on a phone. The hero and both headings stand where they did.
+- **Headers:** "Lab" after "Maker". On `/swap` it has no `keep` class and is hidden under 1024 px (D-128). `/xray` has no header link of its own, so none is marked there.
+
+## D-169 P3-04: C4, the live swap (Dec 25, 2026; Adityaraj)
+
+- **The swap:** 200 mMUMB for 201.915382 mUSDC, `0x964f8196…`, sent by Adityaraj from a laptop on the preview with `/activity` open on a phone, and opened in `/xray` before `history` ran. Figures: `docs/evidence/p3-04-inside.md`.
+- **Checked before it was recorded:** the port, given the pool and the maker as the chain held them one block before, equals the chain to the wei, and so does `ConfluenceLens.quote` at that block.
+- **[VERIFY] 7:** `/xray` and `/lab` open on the preview without a trailing slash.
+- **No test changes with the record** (D-134): those with exact figures read the frozen copy. The new swap's trace and lab state were held to the same assertions once, by hand.

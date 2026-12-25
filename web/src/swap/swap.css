@@ -125,6 +125,8 @@ dl.slip dd { padding-left: 12px }
 /* The wallet button shares one row with the links, and its label must not wrap (D-120). Hiding “Maker” alone left it
    wrapping, so all are smaller on a phone, again below 375 px, and below 344 px the links have a row of their own.
    Between a phone and a tablet, Home and GitHub wait for the room. */
+/* “Lab” waits for a wide window: beside the wallet button a phone has no room for it (D-128). */
+@media (max-width: 1023px) { header nav a.wide { display: none } }
 @media (max-width: 620px) { header nav a:not(.keep) { display: none } }
 @media (max-width: 479px) {
   header { gap: 10px }

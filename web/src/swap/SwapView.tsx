@@ -56,6 +56,7 @@ export default function SwapView({ m, still, paused, on, onStats }: {
           <a href="/swap" className="keep" aria-current="page">Swap</a>
           <a href="/activity" className="keep">Activity</a>
           <a href="/maker" className="keep">Maker</a>
+          <a href="/lab" className="wide">Lab</a>
           <a href={REPO}>GitHub</a>
         </nav>
         <button type="button" id="wallet" className={connected ? 'on num' : ''} onClick={on.onConnect}

@@ -5,25 +5,25 @@ import { sqrtPriceAtTick } from '../chain/guard.ts'
 import { filledLegs, type SwapRow } from './row.ts'
 
 const Q96 = 1n << 96n
-const ONE = 1_000_000n
+export const ONE = 1_000_000n
 const SPACING = POOL_KEY.tickSpacing
 
-const divUp = (a: bigint, b: bigint) => (a + b - 1n) / b
-const mulDiv = (a: bigint, b: bigint, d: bigint) => (a * b) / d
-const mulDivUp = (a: bigint, b: bigint, d: bigint) => divUp(a * b, d)
+export const divUp = (a: bigint, b: bigint) => (a + b - 1n) / b
+export const mulDiv = (a: bigint, b: bigint, d: bigint) => (a * b) / d
+export const mulDivUp = (a: bigint, b: bigint, d: bigint) => divUp(a * b, d)
 
-function amount0(a: bigint, b: bigint, liquidity: bigint, up: boolean): bigint {
+export function amount0(a: bigint, b: bigint, liquidity: bigint, up: boolean): bigint {
   const [low, high] = a < b ? [a, b] : [b, a]
   const n = liquidity << 96n
   return up ? divUp(mulDivUp(n, high - low, high), low) : mulDiv(n, high - low, high) / low
 }
 
-function amount1(a: bigint, b: bigint, liquidity: bigint, up: boolean): bigint {
+export function amount1(a: bigint, b: bigint, liquidity: bigint, up: boolean): bigint {
   const d = a < b ? b - a : a - b
   return up ? mulDivUp(liquidity, d, Q96) : mulDiv(liquidity, d, Q96)
 }
 
-const priceFromInput = (p: bigint, liquidity: bigint, amount: bigint, zeroForOne: boolean) => {
+export const priceFromInput = (p: bigint, liquidity: bigint, amount: bigint, zeroForOne: boolean) => {
   if (!zeroForOne) return p + (amount << 96n) / liquidity
   const n = liquidity << 96n
   return mulDivUp(n, p, n + amount * p)
@@ -36,7 +36,7 @@ const priceFromOutput = (p: bigint, liquidity: bigint, amount: bigint, zeroForOn
 }
 
 /** The prices at which v4 ends a step on the way to the position's end: each bitmap word's edge, then the end. */
-function stops(from: bigint, zeroForOne: boolean): bigint[] {
+export function stops(from: bigint, zeroForOne: boolean): bigint[] {
   const word = (tick: number) => Math.floor(tick / SPACING / 256)
   const edges: number[] = []
   for (let w = word(POSITION.lower); w <= word(POSITION.upper); w++) {

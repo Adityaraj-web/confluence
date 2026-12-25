@@ -3,8 +3,8 @@
  "chainId": 130,
  "hook": "0xb2921D8c278033538c5Bda5ED366e73C1de14088",
  "readAt": {
-  "block": 67400788,
-  "timestamp": 1798149147
+  "block": 67472493,
+  "timestamp": 1798220852
  },
  "events": [
   {
@@ -316,6 +316,49 @@
     "amount0": "-112132895",
     "amount1": "110432632928898356377",
     "sqrtPriceX96": "78689672501599137180812525436641860",
+    "clean": true
+   }
+  },
+  {
+   "name": "AnchorUpdated",
+   "block": 67472118,
+   "logIndex": 0,
+   "tx": "0x964f8196acbb3403172c47a53601b67d6b2abd763b9c7560362b34037596a0da",
+   "args": {
+    "poolId": "0x5221a5866b6b4df5540522daf5b04607b3e5cc31808b8310e57757ad5823c263",
+    "snapTick": 276187,
+    "emaTickX": "18100191232",
+    "timestamp": 1798220477
+   }
+  },
+  {
+   "name": "ConfluenceSwap",
+   "block": 67472118,
+   "logIndex": 12,
+   "tx": "0x964f8196acbb3403172c47a53601b67d6b2abd763b9c7560362b34037596a0da",
+   "args": {
+    "poolId": "0x5221a5866b6b4df5540522daf5b04607b3e5cc31808b8310e57757ad5823c263",
+    "zeroForOne": false,
+    "exactIn": true,
+    "amountSpecified": "-200000000000000000000",
+    "snapTick": 276187,
+    "emaTick": 276187,
+    "sqrtPriceX96": "78689672501599137180812525436641860",
+    "liquidity": "81385316166712666",
+    "swapFee": 3000,
+    "legs": [
+     {
+      "strategyHash": "0xd9199c2452c9a2a87f4dc9aed92a2176e39153cd0a9fa708f87d2c82f6124a18",
+      "amountIn": "110355724571960255109",
+      "amountOut": "111412694",
+      "status": 0
+     }
+    ]
+   },
+   "pool": {
+    "amount0": "90502688",
+    "amount1": "-89644275428039744891",
+    "sqrtPriceX96": "78776678911378450159345103619995176",
     "clean": true
    }
   }

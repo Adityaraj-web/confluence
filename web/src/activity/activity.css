@@ -61,6 +61,7 @@ dl.slip dt{color:var(--ink-2)} dl.slip dd{text-align:right;font-weight:600;font-
 dl.slip .j{color:var(--jade)} dl.slip .s{color:var(--silt-ink)}
 dl.slip .sum{font-size:22px;font-weight:700;color:var(--ink)}
 .stamp{margin-top:14px;font-size:16px;color:var(--ink-2)}
+.ways{display:flex;flex-wrap:wrap;gap:6px 24px}
 .ruler{margin-top:22px;display:block;width:100%;max-width:460px;height:auto;overflow:visible}
 aside section+section{margin-top:42px}
 footer{max-width:1600px;margin:0 auto;padding:0 var(--gut) 34px;display:flex;gap:8px 28px;flex-wrap:wrap;align-items:center;font-size:16px;color:var(--ink-2)}

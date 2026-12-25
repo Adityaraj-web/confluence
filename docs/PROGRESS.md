@@ -579,6 +579,57 @@ Entry format:
 - **Tests and the record:** running `history` breaks none; exact figures come from a frozen copy of the record at C4 (D-134).
 - **Lighthouse on `/activity` and `/maker`** (Adityaraj, on the preview before the five C4 commits `de6485b` to `870d87c`): accessibility 100 mobile and desktop; performance 95 mobile, 99 desktop. Not taken again since.
 - **Not seen:** an arrival on a real phone.
-- **Before the merge, Adityaraj's, on the preview:** that both pages open without a trailing slash ([VERIFY] 4).
+- **Before the merge, Adityaraj's, on the preview:** that both pages open without a trailing slash ([VERIFY] 4). Done (Dec 25): both pages open without one, with `frame-ancestors 'none'`; PR #18 merged, `ba8b640`.
 - **Next:** Adityaraj opens the PR. Then P3-04; `/activity?tx=` is where its X-ray will hang.
 
+
+## 2026-12-25 · P3-04 · Adityaraj · C1: the data
+- **Done:** the second build with empty `/xray` and `/lab`; traces read, debts and steps; the seven recorded traces; the exact-input split in the browser, its overrides and its check on the router. Report: `docs/evidence/p3-04-inside.md`.
+- **Plan changes, as asked:** D-143 to D-154.
+- **Vectors:** the spec's 30 cases (26 split, 4 `pool_crossing`) are equal to the wei; `v1_demo`'s 4 are an extra, held to the integer solve (D-155, corrected at review: the spec did not name its files, and was not wrong).
+- **Carry-over, all pages:** a new property read of `deployments/unichain.json` in `chain/constants.ts` lands in every page's bundle; put a page's own addresses in its own module. `/maker` has 347 B left before its "Lab" link.
+- **Carry-over, C2 and C3:** the Lens stops walking the pool after 16 steps, a real swap does not; a claim about a swap past the liquidity needs the router's run. W2's two sentences, D-150's no-drpc receipts in the page, D-154's scale and `test_P304_words` are still to build.
+- **Carry-over, C3:** `check` can answer `differs` with no figures, when the swap did not go through: "The contracts didn't let this swap through." (D-157).
+- **Next:** Adityaraj reviews the pushed code. Then C2, `/xray`.
+
+## 2026-12-25 · P3-04 · Adityaraj · C2: `/xray`
+- **First, from the C1 review:** a refused fill's input is the hook's approval; partly refused steps (D-156); 34 vector cases and D-155 corrected; the trace test's header.
+- **Done:** `/xray` with every state, "Follow it", its gallery and browser tests (D-158 to D-161). Report: `docs/evidence/p3-04-inside.md`, the C2 part.
+- **Checks:** unit 478, e2e 126, live 35; the four old pages serve the same bytes as `main`.
+- **Carry-over, C3 and C4:** Tailwind reads all of `src/`: compare the four old pages' built files after each checkpoint. A word such as `outline` in a new file changes the home page's CSS.
+- **Carry-over, C3:** "The contracts didn't let this swap through." (D-157); D-154's scale.
+- **Next:** Adityaraj compares `/xray` with the reference and pushes a preview ([VERIFY] 7, Lighthouse). Then C3, `/lab`.
+
+## 2026-12-25 · P3-04 · Adityaraj · C3: `/lab`
+- **Done:** `/lab` with its gallery and browser tests (D-157 built, D-162 to D-165). Report: `docs/evidence/p3-04-inside.md`, the C3 part.
+- **Checks:** unit 514, e2e 141, live 35; the built page's check equal to the contracts in 18 states on Unichain; the four old pages' files as `main`'s.
+- **Carry-over, C4:** Tailwind reads every file under `web/`, tests and comments too: compare the four old pages' built files again.
+- **Next:** Adityaraj compares `/lab` with the reference, approves its new sentences and pushes a preview ([VERIFY] 7, Lighthouse on both pages). Then C4, the links and the live path.
+
+## 2026-12-25 · P3-04 · Adityaraj · C3 review: the lab's columns
+- **The fault, from the review:** a basin's slider moved under the drag. **Done:** equal columns (D-166); a held thumb stays at the pointer. D-163's sentences approved.
+- **Tests:** the drag and the layout tests failed on the old code; `labDraw`'s placement test rewritten; no other test changed.
+- **Checks:** unit 518; the four old pages' files as `main`'s. A word for a two-column layout in a comment had put its rule on the home page again; reworded.
+- **Next:** Adityaraj looks. Then C4.
+
+## 2026-12-25 · P3-04 · Adityaraj · C4, part 1: the footer, the links, the docs
+- **C3 accepted,** with D-166.
+- **Done:** the footer waits below the first screen while `/xray` and `/lab?tx=` load (D-167); "See inside it" on `/activity`, "Lab" in the headers, two links under "Follow the 1,000" (D-168); README, THREATS, CLAUDE.md.
+- **Sizes:** `/maker` has 333 B left, `/activity` 2,139.
+- **Tests changed:** the focus orders of `test_P301_keyboard`, `test_P302_keyboard`, `test_P303_keyboard` (with `NAV`) and `test_P304_keyboard` ([VERIFY] 8); `test_P303_swapHeader` expects 6 header links on `/swap` at 1024 px, approved by Adityaraj.
+- **Checks:** unit 518; e2e 149 of 151 in the full run, and its two failures pass when run alone; live 35 of 35, after one early run that failed 1 of 35 with the test's name lost; spec-reviewer found no code defect.
+- **Open:** [VERIFY] 7, the trailing slash on the new preview, for Adityaraj.
+- **Lighthouse on the preview** (Adityaraj, before this checkpoint): accessibility 100 on both pages; performance 85 on `/xray` mobile (the footer, D-167) and 87 on `/lab` desktop (cause not found; to be measured again on the live site).
+- **Leftover for P3-05:** at phone widths Home's waiting "1,000" plate can cover the foot of "The trader pays in". It is on `main` already, and was not fixed here.
+- **Next:** Adityaraj looks. Then part 2: one live swap from their phone, its X-ray before `history`, then `history` with its trace, `watch` at 0, and the PR.
+
+## 2026-12-25 · P3-04 · Adityaraj · C4, part 2: the live swap, and the wrap-up
+- **C4 part 1 accepted.**
+- **Done:** Adityaraj swapped 200 mMUMB for 201.915382 mUSDC on the preview, block 67,472,118, and opened it in `/xray` before it was recorded. Port, Lens and chain equal to the wei; `history` added it with its trace (8 swaps, 8 traces, 17 events), `watch` exits 0, `pool` has nothing to do, the maker's books add up (D-169).
+- **Fixed in the record:** D-167's first figures were from a local build at the review, not from Lighthouse on the preview.
+- **Closed:** [VERIFY] 7, on the preview. P3-03's "an arriving swap has not been seen on a real phone".
+- **Open:** Lighthouse on `/lab` desktop, on the live site. `/xray` mobile scored 85 before D-167, and no later figure is recorded.
+- **Leftover for P3-05:** the phone plate on Home.
+- **Checks:** unit 518; live 35 of 35, after `test_P302_rehearsalLive` timed out on publicnode in the run before; e2e 149 of 151 in the full run, and `test_P301_pausePersists` and `test_P304_links` each passed alone.
+- **Watch:** on a loaded machine `test_P304_links` can pass its 30 s limit, and `test_P301_pausePersists` can see one more frame 1.5 s after the pause (19 for 18); in part 1 it also passed the limit.
+- **Next:** Adityaraj opens P3-04's PR. Then P3-05.

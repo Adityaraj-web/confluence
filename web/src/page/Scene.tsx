@@ -100,6 +100,10 @@ export default function Scene({ geo, onScreen }: { geo: Geometry | null; onScree
   return (
     <section id="inside" data-river="scene">
       <h2>Follow the 1,000</h2>
+      <p className="links real">
+        <a href={`/xray?tx=${exactIn.tx}`}>See the real one, call by call</a>
+        <a href="/lab">Change the numbers</a>
+      </p>
       <div className="scene" id="scene" ref={scene} aria-hidden="true">{plates}</div>
       <ol className="sr">
         <li>The trader pays {AMOUNT.in} {MUSDC.symbol}.</li>

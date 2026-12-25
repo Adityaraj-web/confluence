@@ -3,11 +3,11 @@ import react from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, type Connect, type Plugin } from 'vite'
 
-/** `/swap` is `swap/index.html`, and /activity and /maker the same. Without this, Vite's dev server and preview answer
+/** `/swap` is `swap/index.html`, and /activity, /maker, /xray and /lab the same. Without this, Vite's dev server and preview answer
  *  them with the home page; on Vercel the same are rewrites in vercel.json. */
 function pagePaths(): Plugin {
   const rewrite: Connect.NextHandleFunction = (req, _res, next) => {
-    req.url = req.url?.replace(/^\/(swap|activity|maker)\/?(?=\?|$)/, '/$1/index.html')
+    req.url = req.url?.replace(/^\/(swap|activity|maker|xray|lab)\/?(?=\?|$)/, '/$1/index.html')
     next()
   }
   return {
@@ -84,18 +84,27 @@ function noOffchainLookup(): Plugin {
 
 const page = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 
+const FIRST = {
+  home: page('index.html'), swap: page('swap/index.html'), activity: page('activity/index.html'), maker: page('maker/index.html'),
+}
+/** /xray and /lab are built apart (`vite build --mode inside`), into the same folder: in one build the shared chunks
+ *  are cut differently, and /activity and /maker pass their limits with no change to either (D-136). */
+const INSIDE = { xray: page('xray/index.html'), lab: page('lab/index.html') }
+
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ command, mode }) => ({
   plugins: [
     react(), tailwindcss(), pagePaths(), historyDemoOnly, trimmedDeployments(otherDeployments), noOffchainLookup(),
     ...(otherDeployments ? [deploymentsFrom(otherDeployments)] : []),
   ],
-  // Four pages and no router (D-74): no fallback to the home page for unknown paths.
+  // Six pages and no router (D-74): no fallback to the home page for unknown paths.
   appType: 'mpa',
   // The manifest is what scripts/budget.ts counts each page's files from.
-  build: { manifest: true, rollupOptions: { input: {
-    home: page('index.html'), swap: page('swap/index.html'), activity: page('activity/index.html'), maker: page('maker/index.html'),
-  } } },
+  build: {
+    ...(mode === 'inside' ? { emptyOutDir: false, manifest: '.vite/inside.json' } : { manifest: true }),
+    // The dev server serves every page; a build takes its own set.
+    rollupOptions: { input: command === 'serve' ? { ...FIRST, ...INSIDE } : mode === 'inside' ? INSIDE : FIRST },
+  },
   // Addresses come from ../deployments/unichain.json, outside the web root.
   server: { fs: { allow: ['..'] } },
-})
+}))

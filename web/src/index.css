@@ -91,6 +91,7 @@ ol.steps .v{grid-row:1;grid-column:3;font-weight:650;font-variant-numeric:tabula
 .two ul{margin:0;padding:0;list-style:none} .two li{padding:11px 0 9px;border-top:1px solid var(--line);font-size:17px;line-height:1.45}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #inside h2{margin-left:58%}
+#inside .real{margin-left:58%;margin-top:18px}
 .scene{position:relative;height:1750px;margin-top:40px}
 .cap{position:absolute;left:58%;font:italic 500 34px/1.05 var(--water);max-width:9.5em}
 .float{position:absolute;transform:translate(-50%,-50%);background:var(--foam);padding:11px 15px 7px;border-radius:3px;font:700 25px/1.05 var(--road);font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap;border-bottom:6px solid var(--ink)}
@@ -122,7 +123,7 @@ footer :focus-visible{outline-color:var(--foam)}
   .digits dd{font-size:clamp(20px,5.9vw,30px)}
   ol.steps li{grid-template-columns:1.7em 1fr} ol.steps .v{grid-column:2;grid-row:auto;text-align:left}
   .staff{position:relative;transform:none;left:auto!important;top:auto!important;margin:30px auto 0;height:380px}
-  #inside h2{margin-left:0} .scene{height:1500px;margin-top:250px} .cap{left:50%;transform:translateX(-50%);width:max-content;max-width:86vw;font-size:23px;background:var(--land);padding:5px 10px 3px;border-radius:3px} .float{font-size:18px;padding:8px 9px 5px}.float small{font-size:13px}
+  #inside h2{margin-left:0} #inside .real{margin-left:0} .scene{height:1500px;margin-top:250px} .cap{left:50%;transform:translateX(-50%);width:max-content;max-width:86vw;font-size:23px;background:var(--land);padding:5px 10px 3px;border-radius:3px} .float{font-size:18px;padding:8px 9px 5px}.float small{font-size:13px}
   #inside{padding-right:var(--gut);padding-bottom:130px}
   .two{grid-template-columns:1fr} tr{display:block;border-top:1px solid var(--line);padding:12px 0} td,th{display:block;border:0;padding:2px 0} td.a{font-size:15px;overflow-wrap:anywhere}
   #record{padding-top:130px}

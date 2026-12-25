@@ -21,8 +21,8 @@ export const DryBed = () => (
   </svg>
 )
 
-export default function Frame({ at, children }: { at: 'activity' | 'maker'; children: ReactNode }) {
-  const here = (page: 'activity' | 'maker') => (at === page ? 'page' : undefined)
+export default function Frame({ at, children }: { at: 'activity' | 'maker' | 'xray' | 'lab'; children: ReactNode }) {
+  const here = (page: 'activity' | 'maker' | 'lab') => (at === page ? 'page' : undefined)
   return (
     <>
       <header>
@@ -41,6 +41,7 @@ export default function Frame({ at, children }: { at: 'activity' | 'maker'; chil
           <a href="/swap" className="keep">Swap</a>
           <a href="/activity" className="keep" aria-current={here('activity')}>Activity</a>
           <a href="/maker" className="keep" aria-current={here('maker')}>Maker</a>
+          <a href="/lab" className="keep" aria-current={here('lab')}>Lab</a>
           <a href={REPO}>GitHub</a>
         </nav>
       </header>

@@ -55,6 +55,14 @@ export const WALK_ENDPOINTS = [
 /** The pool's one position. A constant, so that a page can draw it without carrying recorded.json (D-110);
  *  a test keeps it equal to the record. */
 export const POSITION = { lower: 275_700, upper: 276_900, liquidity: 81_385_316_166_712_666n } as const
+/** The only free endpoint that replays a transaction (P3-04). It is asked for nothing else by /xray. */
+export const TRACE_ENDPOINT = 'https://unichain.drpc.org'
+/** Receipts, block logs and headers for /xray: never the endpoint that answers the replay (D-138, D-150). */
+export const RECEIPT_ENDPOINTS = [
+  'https://mainnet.unichain.org',
+  'https://unichain-rpc.publicnode.com',
+  'https://gateway.tenderly.co/public/unichain',
+]
 /** A request with no answer in this time counts as failed. */
 export const TIMEOUT_MS = 6_000
 /** Read this far behind an endpoint's head: heads differ by a block between endpoints. */

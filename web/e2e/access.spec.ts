@@ -65,7 +65,7 @@ test('test_P301_keyboard: every control is reached in order, shows where the foc
   expect(seen).toEqual([
     'Confluence, top of page', 'Swap', 'Activity', 'The record', 'Inside a swap', 'The guard', 'GitHub', 'amt', 'Reverse direction', 'rng',
     'Swap this amount',
-    'See it on Uniscan', 'See the exact-output swap', 'Every swap since', 'try', 'Read the code', 'Read the code', 'Read the code',
+    'See it on Uniscan', 'See the exact-output swap', 'Every swap since', 'See the real one, call by call', 'Change the numbers', 'try', 'Read the code', 'Read the code', 'Read the code',
     'Source on GitHub', 'Known risks', 'Pause the water',
   ])
 })

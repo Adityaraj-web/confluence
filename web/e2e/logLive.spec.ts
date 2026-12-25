@@ -2,6 +2,7 @@
 // scripted node, whose blocks go on from the record's last.
 import { expect, test, type Page } from '@playwright/test'
 import { numberToHex } from 'viem'
+import { exactIn } from '../src/data/demo.ts'
 import { frozenRecord as record } from '../test/fixtures/frozen.ts'
 import { Node, type Block } from '../test/fixtures/node.ts'
 import { attachLog, Chain, serveFrozen, setHidden } from './chain.ts'
@@ -222,6 +223,103 @@ test('test_P303_links: from Home and Swap to the two pages, and between them', a
   await between('/maker')
 })
 
+test('test_P304_links: into /xray and /lab from Home and Activity, and “Lab” in the headers that have it', async ({ page }) => {
+  const header = page.locator('header')
+  const lab = header.getByRole('link', { name: 'Lab', exact: true })
+  const wide = { width: 1440, height: 900 }
+  const phone = { width: 390, height: 844 }
+
+  // Home: two links under “Follow the 1,000”, none in the header (D-131).
+  await new Chain().attach(page)
+  await serveFrozen(page)
+  await page.goto('/')
+  await expect(header.getByRole('link', { name: /lab|x-ray|inside it/i })).toHaveCount(0)
+  const real = page.locator('#inside').getByRole('link', { name: 'See the real one, call by call' })
+  const numbers = page.locator('#inside').getByRole('link', { name: 'Change the numbers' })
+  for (const size of [wide, phone]) {
+    await page.setViewportSize(size)
+    await expect(real).toHaveAttribute('href', `/xray?tx=${exactIn.tx}`)
+    await expect(numbers).toHaveAttribute('href', '/lab')
+    await expect(real).toBeVisible()
+    await expect(numbers).toBeVisible()
+  }
+  await page.setViewportSize(wide)
+  await real.click()
+  await expect(page.locator('h1')).toHaveText('Inside the swap of 21 December')
+  await page.goBack()
+  await numbers.click()
+  await expect(page.locator('#lgot')).toHaveText('991.5498mMUMB')
+
+  // Activity: every swap's slip leads inside it.
+  await page.unrouteAll({ behavior: 'ignoreErrors' })
+  await attach(page, chainAfter())
+  await page.goto('/activity')
+  const listed = [...record.rows].reverse()
+  await expect(swaps(page)).toHaveCount(listed.length)
+  const inside = page.getByRole('link', { name: 'See inside it' })
+  for (const [i, row] of listed.entries()) {
+    await swaps(page).nth(i).locator('.row').click()
+    await expect(inside).toHaveAttribute('href', `/xray?tx=${row.tx}`)
+  }
+  await page.setViewportSize(phone)
+  await swaps(page).nth(0).locator('.row').click()
+  await swaps(page).nth(1).locator('.row').click()
+  await expect(page.locator('.inrow').getByRole('link', { name: 'See inside it' })).toHaveAttribute('href', `/xray?tx=${listed[1]!.tx}`)
+  await inside.click()
+  await expect(page.locator('#bed')).toBeVisible()
+
+  // “Lab” in the other headers, the current page on /lab alone; on /swap from 1024 px up (D-128).
+  for (const path of ['/activity', '/maker', '/xray', '/lab']) {
+    await page.goto(path)
+    for (const size of [wide, phone]) {
+      await page.setViewportSize(size)
+      await expect(lab, path).toBeVisible()
+      await expect(lab, path).toHaveAttribute('href', '/lab')
+    }
+    await expect(header.locator('a[aria-current="page"]'), path)
+      .toHaveText({ '/activity': ['Activity'], '/maker': ['Maker'], '/xray': [], '/lab': ['Lab'] }[path]!)
+  }
+  await page.unrouteAll({ behavior: 'ignoreErrors' })
+  await new Chain().attach(page)
+  await page.goto('/swap')
+  for (const [width, shown] of [[1440, true], [1024, true], [1023, false], [390, false]] as const) {
+    await page.setViewportSize({ width, height: 844 })
+    await expect(lab, `/swap at ${width}`).toBeVisible({ visible: shown })
+  }
+})
+
+test('test_P304_links: each header keeps to one row of whole words, with no sideways scroll', async ({ page }) => {
+  for (const path of ['/', '/swap', '/activity', '/maker', '/xray', '/lab']) {
+    // Home and /swap ask for quotes; the pages with the record walk the chain past it.
+    await page.unrouteAll({ behavior: 'ignoreErrors' })
+    if (path === '/' || path === '/swap') await new Chain().attach(page)
+    else await attach(page, chainAfter())
+    await page.goto(path)
+    await page.evaluate(() => document.fonts.ready.then(() => undefined))
+    for (const width of [320, 390, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 844 })
+      const measure = () => page.evaluate(() => {
+        const links = [...document.querySelectorAll('header nav a')].filter((a) => a.getClientRects().length > 0)
+        const lines = (a: Element) => {
+          const words = document.createRange()
+          words.selectNodeContents(a)
+          return new Set([...words.getClientRects()].map((r) => Math.round(r.top))).size
+        }
+        const boxes = [...document.querySelectorAll('header a, header button')].filter((e) => e.getClientRects().length > 0)
+          .map((e) => e.getBoundingClientRect())
+        return {
+          rows: new Set(links.map((a) => Math.round(a.getBoundingClientRect().top))).size,
+          wrapped: links.filter((a) => lines(a) !== 1).map((a) => a.textContent),
+          past: boxes.filter((b) => b.right > document.documentElement.clientWidth + 0.5 || b.left < -0.5).length,
+          sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        }
+      })
+      // Polled: Home's plates over the water take a moment to follow a narrower window.
+      await expect.poll(measure, { message: `${path} at ${width}` }).toEqual({ rows: 1, wrapped: [], past: 0, sideways: 0 })
+    }
+  }
+})
+
 test('test_P303_swapHeader: with the wallet button, one row and no wrapped label on a phone', async ({ page }) => {
   const chain = new Chain()
   const wallet = new MockWallet(chain)
@@ -263,7 +361,7 @@ test('test_P303_swapHeader: with the wallet button, one row and no wrapped label
       expect(found.lines, `${what}: the wallet label wraps`).toBe(1)
       expect(found.out, `${what}: past the edge`).toBeLessThanOrEqual(0)
       expect(found.linkRows, what).toBe(1)
-      expect(found.links, what).toBe(width <= 620 ? 3 : 5)
+      expect(found.links, what).toBe(width <= 620 ? 3 : width < 1024 ? 5 : 6)
       if (width < 344) expect(found.under, `${what}: the links are not on their own row`).toBe(true)
       else expect(found.beside, `${what}: the header is two rows`).toBe(true)
     }

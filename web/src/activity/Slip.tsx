@@ -60,7 +60,10 @@ export default function Slip({ row, alone, makers }: { row: SwapRow; alone: Alon
         Block {cut(row.block, 0, 0)}, {shortDay(row.timestamp)}, {clockTime(row.timestamp)} UTC.{' '}
         <a href={`https://uniscan.xyz/tx/${row.tx}`}>See it on Uniscan</a>
       </p>
-      {!dust && <p className="stamp"><a href={`/swap?pay=${pay.symbol}&amount=${again}`}><b>Try the same swap</b></a></p>}
+      <p className="stamp ways">
+        <a href={`/xray?tx=${row.tx}`}><b>See inside it</b></a>
+        {!dust && <a href={`/swap?pay=${pay.symbol}&amount=${again}`}><b>Try the same swap</b></a>}
+      </p>
     </>
   )
 }

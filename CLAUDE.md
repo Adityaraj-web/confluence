@@ -2,7 +2,7 @@
 
 CONFLUENCE is a Uniswap v4 hook that blends a native pool with makers' 1inch Aqua strategies inside one swap.
 v1 was built at ETHGlobal Mumbai (Nov 5-7, 2026) by Adityaraj Paul and Ayush Bhowmick (tag `v1-hackathon`).
-v2 is a solo continuation by Adityaraj. **Phase 1 (protocol), specs V2-00 to V2-12, and Phase 2 (deployment), P2-01 to P2-03, are merged: the five contracts and a test-token demo pool with two FILLED swaps are live on Unichain (`deployments/unichain.json`). Phase 3 (front end) is under way: P3-01 (the home page), P3-02 (`/swap`: rehearsal, wallet, and a test-token faucet live on Unichain) and P3-03 (`/activity` and `/maker`, indexed by the hook's own slot plus the committed record, with no server) are done; next is P3-04.**
+v2 is a solo continuation by Adityaraj. **Phase 1 (protocol), specs V2-00 to V2-12, and Phase 2 (deployment), P2-01 to P2-03, are merged: the five contracts and a test-token demo pool with two FILLED swaps are live on Unichain (`deployments/unichain.json`). Phase 3 (front end) is under way: P3-01 (the home page), P3-02 (`/swap`: rehearsal, wallet, and a test-token faucet live on Unichain) and P3-03 (`/activity` and `/maker`, indexed by the hook's own slot plus the committed record, with no server) are done. P3-04 (`/xray`: one swap call by call; `/lab`: the split in the browser, checked on the real contracts) is built, linked and checked by a live swap, and waits for its PR; next is P3-05.**
 
 ## v2 in seven steps (one swap)
 1. Any caller swaps on the pool with empty `hookData`; the PoolManager calls `beforeSwap`.
@@ -77,7 +77,7 @@ contracts/
   test/sdk-vectors/                    t1_sdk.json from the 1inch SDK (reference/sdk/gen_t1.ts)
 reference/                 Python reference model (stdlib only)
 scripts/                   TypeScript (strategy builder, demo runner)
-web/                       the site: `/` (P3-01), `/swap` (P3-02), `/activity` and `/maker` (P3-03): src/{river,chain,abi,data,page,swap,log,activity,maker}, e2e/
+web/                       the site: `/` (P3-01), `/swap` (P3-02), `/activity` and `/maker` (P3-03), `/xray` and `/lab` (P3-04, a second Vite build): src/{river,chain,abi,data,page,swap,log,activity,maker,xray,lab}, public/traces/, e2e/
 contracts/faucet/          P3-02 test-token faucet, its tests and scripts; builds only under FOUNDRY_PROFILE=faucet
 docs/                      ARCHITECTURE.md (v2; v1 in Appendix A), specs/V2-*.md, DECISIONS, PROGRESS, FEATURES, THREATS, GAS
 ```
@@ -89,7 +89,8 @@ docs/                      ARCHITECTURE.md (v2; v1 in Appendix A), specs/V2-*.md
 - Local chain: `set -a; source .env; set +a; anvil --fork-url $MAINNET_RPC_URL --fork-block-number $FORK_BLOCK`
 - SDK fixture for template T1 (repo root): `scripts/node_modules/.bin/tsx reference/sdk/gen_t1.ts` writes `contracts/test/sdk-vectors/t1_sdk.json` (byte-identical on rerun)
 - Scripts: `pnpm --dir scripts <script>`; typecheck `pnpm --dir scripts tsc --noEmit`
-- Web (`pnpm --dir web ...`): `dev`, `test`, `typecheck`, `lint`, `build` (checks sizes and bundle contents), `e2e` (Playwright, mocked, one worker, about 25 minutes; run it in the background), `parity`, `run test:live` (read-only, Unichain), `run test:fork` (local anvil fork; needs `UNICHAIN_RPC_URL`). Data: `abis` (from `contracts/out` and `out-faucet`, no build), `record`, `history` (continues the record from its block; `--full` from the hook's deploy block), `watch` (read-only check, run by hand: exit 0 clear, 1 a problem, 2 not checked), `og`, `pool` (read-only: the swap that puts the demo pool back), `run evidence` (P3-02's live transactions)
+- Web (`pnpm --dir web ...`): `dev`, `test`, `typecheck`, `lint`, `build` (checks sizes and bundle contents), `e2e` (Playwright, mocked, one worker, about 25 minutes; run it in the background), `parity`, `run test:live` (read-only, Unichain), `run test:fork` (local anvil fork; needs `UNICHAIN_RPC_URL`). Data: `abis` (from `contracts/out` and `out-faucet`, no build), `record`, `history` (continues the record from its block, with each new swap's trace; `--full` from the hook's deploy block), `run traces` (fills missing traces), `watch` (read-only check, run by hand: exit 0 clear, 1 a problem, 2 not checked), `og`, `pool` (read-only: the swap that puts the demo pool back), `run evidence` (P3-02's live transactions)
+- Tailwind reads every file under `web/`, tests and comments too: a word that names a utility adds its rule to Home's CSS.
 - Faucet (from `contracts/`): `FOUNDRY_PROFILE=faucet forge test`; runbook in `docs/DEPLOY.md`, the P3-02 section
 - Recorded page state against the reference model: `python3 -m unittest reference/test_live_quote.py`
 
