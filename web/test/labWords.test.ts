@@ -33,7 +33,7 @@ describe('test_P304_words: the lab', () => {
     assert.equal(axisLine(true), 'What the next mUSDC buys, in mMUMB')
     assert.equal(axisLine(false), 'What the next mMUMB buys, in mUSDC')
     assert.deepEqual([makerName(0, 1), makerName(0, 2), makerName(2, 3)], ['The maker', 'Maker 1', 'Maker 3'])
-    assert.deepEqual([takeOutName(0, 1), takeOutName(1, 2)], ['Take the maker out', 'Take maker 2 out'])
+    assert.deepEqual([takeOutName(0, 1), takeOutName(1, 2)], ['Take out the maker', 'Take out maker 2'])
     assert.equal(holdsWords(2_500, true, false), '2,500 mMUMB')
     assert.equal(holdsWords(100_000, false, false), '100,000 mUSDC')
     assert.equal(holdsWords(100_000, true, true), '100,000')

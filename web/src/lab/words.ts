@@ -19,7 +19,8 @@ export const axisLine = (zeroForOne: boolean) =>
   `What the next ${symbol(tokenIn({ zeroForOne }))} buys, in ${symbol(tokenOut({ zeroForOne }))}`
 
 export const makerName = (i: number, makers: number) => (makers > 1 ? `Maker ${i + 1}` : 'The maker')
-export const takeOutName = (i: number, makers: number) => (makers > 1 ? `Take maker ${i + 1} out` : 'Take the maker out')
+/** It holds the button's own words, so that saying them finds it. */
+export const takeOutName = (i: number, makers: number) => (makers > 1 ? `Take out maker ${i + 1}` : 'Take out the maker')
 /** Under a basin: what it can give. `short` leaves the token's name to the axis, where four stand in a row. */
 export const holdsWords = (tokens: number, zeroForOne: boolean, short: boolean) =>
   `${group(tokens)}${short ? '' : ` ${symbol(tokenOut({ zeroForOne }))}`}`
