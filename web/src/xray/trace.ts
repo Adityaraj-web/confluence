@@ -156,6 +156,10 @@ export type Doubt = 'logs' | 'swap' | 'debts' | 'exttload'
 
 const SWAPPED = toEventSelector('Swap(bytes32,address,int128,int128,uint160,uint128,int24,uint24)')
 
+/** The PoolManager's `Swap` of this pool. */
+export const isPoolSwap = (log: RawLog) => log.address.toLowerCase() === POOL_MANAGER.toLowerCase()
+  && log.topics[0]?.toLowerCase() === SWAPPED && log.topics[1]?.toLowerCase() === POOL_ID.toLowerCase()
+
 /** Null: believed. `receipt` is the transaction's logs from another endpoint (D-138), scrubbed as the trace was; a
  *  committed trace was compared with them when it was saved. */
 export function believe(trace: Trace, debts: Debts, receipt?: readonly RawLog[]): Doubt | null {
@@ -163,8 +167,7 @@ export function believe(trace: Trace, debts: Debts, receipt?: readonly RawLog[])
     const word = (l: RawLog) => [l.address, ...l.topics, '', l.data].join().toLowerCase()
     if (receipt.length !== trace.logs.length || receipt.some((l, i) => word(l) !== word(trace.logs[i]!))) return 'logs'
   }
-  const ours = trace.logs.some((l) => l.address === lower(POOL_MANAGER) && l.topics[0] === SWAPPED && l.topics[1] === lower(POOL_ID))
-  if (!ours) return 'swap'
+  if (!trace.logs.some(isPoolSwap)) return 'swap'
   if (debts.open.length > 0) return 'debts'
   if (debts.checks.some((c) => c.said !== c.worked)) return 'exttload'
   return null
