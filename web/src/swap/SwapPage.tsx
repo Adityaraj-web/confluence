@@ -38,6 +38,13 @@ function recordedAnswer(): Answer | null {
 
 const clock = () => BigInt(Math.floor(Date.now() / 1000))
 
+/** Two columns (swap.css breaks at 1140) and at most 800 px high: the line under the button is below the fold. */
+const LOW = matchMedia('(min-width: 1141px) and (max-height: 800px)')
+const lowChanged = (changed: () => void) => {
+  LOW.addEventListener('change', changed)
+  return () => LOW.removeEventListener('change', changed)
+}
+
 /** A browser that refuses storage loses only the memory of a reload. */
 function storageOf(kind: 'localStorage' | 'sessionStorage'): Storage | null {
   try {
@@ -81,6 +88,7 @@ export default function SwapPage() {
   const [stats, setStats] = useState<RiverStats | null>(null)
 
   const { zeroForOne, mode, text } = typed
+  const low = useSyncExternalStore(lowChanged, () => LOW.matches)
   // Ticks only while something is waited for.
   const [now, setNow] = useState(clock)
   const waitingFor = sent.pending !== null
@@ -145,7 +153,7 @@ export default function SwapPage() {
   // What the wallet was asked for comes before the last rehearsal.
   const shown = sent.pending || sent.last || sent.outcome ? sent : rehearsal
   const m = model({
-    ...typed, quote, recordedAt, account: sent.account,
+    ...typed, quote, recordedAt, low, account: sent.account,
     wallet: wallet.owner && wallet.chainId !== null ? { chainId: wallet.chainId, account: wallet.owner } : null,
     pending: shown.pending, last: shown.last, outcome: shown.outcome, now, hash: sent.hash,
     choices: wallet.choosing ? wallet.found : null,

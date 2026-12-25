@@ -90,15 +90,19 @@ function opensAt(at: bigint, now: bigint): string {
     : `${time} on ${date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}`
 }
 
+/** The wallet or the chain has not answered for a minute, which the step's line then says. */
+export const heldUp = (pending: Pending | null, now: bigint) =>
+  !!pending && pending.kind !== 'rehearsal' && pending.phase !== 'running' && now - pending.since >= HELD_UP
+
 function pendingStep({ pending, wallet, now }: StepInput & { pending: Pending }): NextStep {
-  const waited = now - pending.since
+  const late = heldUp(pending, now)
   const on = wallet ? ({ on: pending.kind === 'claim' ? 0 : pending.kind === 'approve' ? 1 : 2 } as const) : {}
   const off = { ...on, disabled: true }
   if (pending.kind === 'rehearsal') return make('wait', 'Rehearsing', '', off)
   if (pending.phase === 'running') return make('wait', 'Checking', '', off)
   if (pending.phase === 'wallet')
-    return make('wait', 'Confirm in your wallet', waited >= HELD_UP ? 'Nothing showing? Open your wallet.' : '', off)
-  return make('wait', 'On its way', waited >= HELD_UP ? 'Still waiting.' : 'Sent. Waiting for the next block.', off)
+    return make('wait', 'Confirm in your wallet', late ? 'Nothing showing? Open your wallet.' : '', off)
+  return make('wait', 'On its way', late ? 'Still waiting.' : 'Sent. Waiting for the next block.', off)
 }
 
 export function nextStep(input: StepInput): NextStep {

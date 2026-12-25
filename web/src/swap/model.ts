@@ -11,7 +11,7 @@ import { gasCost } from './gas.ts'
 import { parts } from './parts.ts'
 import { outcomeSentence, type Swapped } from './receipt.ts'
 import type { SwapShown } from './quoteStore.ts'
-import { nextStep, type Account, type Last, type NextStep, type Pending } from './steps.ts'
+import { heldUp, nextStep, type Account, type Last, type NextStep, type Pending } from './steps.ts'
 import type { Found } from './wallet.ts'
 
 type WalletInfo = Found['info']
@@ -49,6 +49,8 @@ export interface ModelInput {
   choices?: WalletInfo[] | null
   /** A connection was asked for and there is no wallet. */
   noWallet?: string | null
+  /** A window so low and wide that the line under the button is out of view. */
+  low?: boolean
 }
 
 export interface Row { label: string; value: string; tone?: 'maker' | 'pool' | 'sum' }
@@ -239,7 +241,11 @@ export function model(input: ModelInput): Model {
 
   const holding = wallet && account && wallet.chainId === 130 ? account.tokens[zeroForOne ? 0 : 1] : null
   const blocked = !!input.noWallet && !wallet
-  const alert: Line = blocked ? [input.noWallet!] : next.alert ? next.line : []
+  const said: Line = blocked ? [input.noWallet!] : next.alert ? next.line : []
+  // On a low window a long wait is said where the alert is, over the gain sentence. An alert already there stays, and
+  // the wait then keeps its own place under the button.
+  const long = !!input.low && heldUp(pending, now)
+  const alert = long && said.length === 0 ? next.line : said
 
   // Read with the quote, so it shows with no wallet.
   const faucet = answer?.faucet
@@ -265,7 +271,7 @@ export function model(input: ModelInput): Model {
     brief,
     step: {
       ...next, waiting, disabled: next.disabled || waiting || (next.step === 'rehearse' && !fillable),
-      ...(alert.length ? { line: [] } : {}),
+      ...(alert.length && !(long && said.length) ? { line: [] } : {}),
       ...(blocked ? { bad: false } : {}),
       ...(pending?.phase === 'sent' && input.hash ? { link: `${UNISCAN}${input.hash}` } : {}),
       ...(!pending && last?.kind === 'failed' && last.hash ? { link: `${UNISCAN}${last.hash}` } : {}),
