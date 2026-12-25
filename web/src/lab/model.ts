@@ -65,8 +65,8 @@ const NEW_STOCK = 100_000n
 
 const unit = (token: 0 | 1) => 10n ** BigInt(TOKENS[token].decimals)
 /** The token paid in and the token paid out. */
-export const tokenIn = (lab: { zeroForOne: boolean }) => (lab.zeroForOne ? 0 : 1)
-export const tokenOut = (lab: { zeroForOne: boolean }) => (lab.zeroForOne ? 1 : 0)
+export const tokenIn = (lab: { zeroForOne: boolean }): 0 | 1 => (lab.zeroForOne ? 0 : 1)
+export const tokenOut = (lab: { zeroForOne: boolean }): 0 | 1 => (lab.zeroForOne ? 1 : 0)
 /** What a maker holds of the token paid out: what its slider sets. */
 const stockOf = (zeroForOne: boolean, h: Holding) => (zeroForOne ? h.y : h.x)
 /** To the nearest whole token. */
