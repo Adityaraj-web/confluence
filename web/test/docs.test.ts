@@ -27,7 +27,7 @@ describe('test_P305_stops', () => {
       ['You get', 'You get one payment', '991.55 mMUMB: 6.61 more than the pool alone would give.'],
     ])
     // The 2% is this maker's own band.
-    assert.equal(dep.demo.maker.bandBps, 200)
+    assert.equal(dep.demo.maker.params.bandBps, 200)
   })
 
   it('every address is the deployment’s or constants.ts’s, and every link is Uniscan’s', () => {
@@ -94,8 +94,8 @@ describe('test_P305_chart', () => {
   })
 
   it('a water’s path closes on the banks it was given', () => {
-    assert.equal(band(2, () => 1, () => 3).slice(0, 14), 'M-6 1.0L-2 1.0')
-    assert.ok(band(2, () => 1, () => 3).endsWith('L-6 3.0Z'))
+    assert.equal(band(4, () => 1, () => 3).slice(0, 14), 'M-6 1.0L-2 1.0')
+    assert.ok(band(4, () => 1, () => 3).endsWith('L-6 3.0Z'))
   })
 })
 
