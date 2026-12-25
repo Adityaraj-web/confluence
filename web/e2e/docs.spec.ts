@@ -4,7 +4,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { existsSync, readFileSync } from 'node:fs'
 import { COMMAND } from '../src/docs/quote.ts'
-import { STOPS } from '../src/docs/stops.ts'
+import { SHARE, STOPS } from '../src/docs/stops.ts'
 import { redrawn } from './browser.ts'
 
 // Nothing here is WebGL, so no software GL.
@@ -137,7 +137,12 @@ const onTheMap = (page: Page) => page.evaluate(() => {
     if (!card.closest('.stops') && hit(r, box(card.querySelector('dl')!))) wrong.push(`stop ${i + 1} is on the contracts`)
   })
   if (document.documentElement.scrollWidth > document.documentElement.clientWidth) wrong.push('the page scrolls sideways')
+  // The maker's part of the two waters as drawn, along the island.
+  const drawn = [0, 0]
+  for (let x = svg.clientWidth * 0.38; x <= svg.clientWidth * 0.62; x += 4) for (let y = 0; y <= svg.clientHeight; y += 0.5)
+    waters.forEach((w, i) => { if (w.isPointInFill(new DOMPoint(x, y))) drawn[i]!++ })
   return {
+    share: drawn[0]! / (drawn[0]! + drawn[1]!),
     wrong, stops: stops.length, water: waters.length,
     inList: !!document.querySelector('.stops li #stop'), discs: svg.querySelectorAll('[data-disc]').length,
   }
@@ -149,7 +154,9 @@ test('test_P305_layout: no two stops overlap, none stands on the water, nothing 
     await page.setViewportSize({ width, height: 900 })
     await redrawn(page, '#map')
     const narrow = width <= 1060
-    expect(await onTheMap(page), `${width} px`).toEqual({ wrong: [], stops: 6, water: 2, inList: narrow, discs: narrow ? 6 : 0 })
+    const { share, ...seen } = await onTheMap(page)
+    expect(seen, `${width} px`).toEqual({ wrong: [], stops: 6, water: 2, inList: narrow, discs: narrow ? 6 : 0 })
+    expect(Math.abs(share - SHARE), `${width} px: the maker’s water is ${share} of the river, for ${SHARE}`).toBeLessThanOrEqual(0.03)
   }
 })
 
