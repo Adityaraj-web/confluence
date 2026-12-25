@@ -1138,4 +1138,4 @@ A trace that does not fit the steps says "This isnâ€™t one swap through Uniswapâ
 
 ## D-161 P3-04: two places where the reference's styles did not hold (Dec 25, 2026)
 
-At 1520x730 a two-line sentence pushed the card's last line off the screen (to 774 px in the reference), against the spec's "in view". On screens of 800 px or less the sentences over 42 letters are set smaller and on one line. On a phone a step reached backwards with the keyboard stood under the sticky drawing; each step now has a scroll margin of the drawing's height. Where the seven step buttons do not fit (701 px), the first stands in the page's margin, as in the reference.
+At 1520x730 a two-line sentence pushed the card's last line off the screen (to 761 px in the reference, 748 in the build as first ported), against the spec's "in view". On screens of 800 px or less the sentences over 42 letters are set smaller and on one line. On a phone a step reached backwards with the keyboard stood under the sticky drawing; each step now has a scroll margin of the drawing's height. Where the seven step buttons do not fit (701 px), the first stands in the page's margin, as in the reference.
