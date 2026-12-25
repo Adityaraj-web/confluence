@@ -137,9 +137,10 @@ const onTheMap = (page: Page) => page.evaluate(() => {
     if (!card.closest('.stops') && hit(r, box(card.querySelector('dl')!))) wrong.push(`stop ${i + 1} is on the contracts`)
   })
   if (document.documentElement.scrollWidth > document.documentElement.clientWidth) wrong.push('the page scrolls sideways')
-  // The maker's part of the two waters as drawn, along the island.
+  // The maker's part of the two waters as drawn, along the island where it is fully open (chart.ts's `open` is 1).
+  const [start, end] = innerWidth <= 1060 ? [0.33, 0.67] : [0.365, 0.645]
   const drawn = [0, 0]
-  for (let x = svg.clientWidth * 0.38; x <= svg.clientWidth * 0.62; x += 4) for (let y = 0; y <= svg.clientHeight; y += 0.5)
+  for (let x = svg.clientWidth * start; x <= svg.clientWidth * end; x += 4) for (let y = 0; y <= svg.clientHeight; y += 0.5)
     waters.forEach((w, i) => { if (w.isPointInFill(new DOMPoint(x, y))) drawn[i]!++ })
   return {
     share: drawn[0]! / (drawn[0]! + drawn[1]!),
