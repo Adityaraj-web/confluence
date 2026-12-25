@@ -19,6 +19,23 @@ async function open(page: Page, size = DESKTOP, still = true, firstQuoteMs?: num
 /** How often the river has been drawn. */
 const drawn = (page: Page) => page.locator('#water').evaluate((c) => Number((c as HTMLElement).dataset.drawn ?? 0))
 
+/** The count once it has stood still for 1.5 s, waited for at most 8 s: on a slow machine the frame already under way
+ *  lands late. A loop still running never stands still. */
+async function atRest(page: Page) {
+  const until = Date.now() + 8_000
+  let count = await drawn(page)
+  for (let since = Date.now(); Date.now() - since < 1500;) {
+    expect(Date.now(), 'the river did not come to rest').toBeLessThan(until)
+    await page.waitForTimeout(250)
+    const now = await drawn(page)
+    if (now !== count) {
+      count = now
+      since = Date.now()
+    }
+  }
+  return count
+}
+
 const LINKS = [['The record', '#record'], ['Inside a swap', '#inside'], ['The guard', '#guard']] as const
 
 for (const size of [{ width: 1920, height: 1080 }, DESKTOP, { width: 1280, height: 720 }]) {
@@ -179,12 +196,8 @@ test('test_P301_pausePersists: "Pause the water" stops the loop and is remembere
   await expect.poll(() => drawn(page)).toBeGreaterThan(running)
   await page.getByRole('button', { name: 'Pause the water' }).click()
   for (const visit of ['this', 'the next']) {
-    // Software GL draws about 4 frames a second here: the frame already under way lands within the first wait, and a
-    // loop still running would draw several times in the second.
-    await page.waitForTimeout(1500)
-    const rest = await drawn(page)
-    await page.waitForTimeout(1500)
-    expect(await drawn(page), visit).toBe(rest)
+    // Software GL draws about 4 frames a second here, so 1.5 s without one is a loop that has stopped.
+    await test.step(`${visit} visit`, () => atRest(page))
     await expect(page.getByRole('button', { name: 'Let the water run' })).toBeVisible()
     await page.reload()
   }
