@@ -337,7 +337,7 @@ test('test_P302_keyboard: everything is reached in order, with a visible ring', 
   }
   expect(seen).toEqual([
     'Confluence, home', 'Home', 'Swap', 'Activity', 'Maker', 'Lab', 'GitHub', 'wallet', 'a', 'flip', 'b', 'Rehearse this swap', 'Connect a wallet',
-    'Known risks', 'Contracts', 'pause',
+    'Docs', 'Known risks', 'Contracts', 'pause',
   ])
   await page.locator('#a').focus()
   const bank = await page.locator('.bank').first().evaluate((e) => getComputedStyle(e).boxShadow)

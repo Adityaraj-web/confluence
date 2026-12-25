@@ -192,3 +192,32 @@ test('test_P305_keyboard: every control of the page is reached in order and show
     'Every known risk', 'Architecture', 'Gas, measured', 'Every decision, and why', 'What ran, with receipts',
   ])
 })
+
+test('test_P305_links: “Docs” in the headers and footers that have it, and in no other', async ({ page }) => {
+  // Only the frames are read here, so nothing is answered from outside.
+  await page.route((url) => url.hostname !== 'localhost', (route) => route.abort())
+  const texts = (links: string) => page.locator(links).evaluateAll((all) => all.map((a) => a.textContent!.trim()))
+  for (const path of ['/', '/swap', '/activity', '/maker', '/xray', '/lab', '/docs']) {
+    await page.setViewportSize(DESKTOP)
+    await page.goto(path)
+    // First of the footer's links, on all seven pages.
+    await expect(page.locator('footer a[href="/docs"]'), path).toHaveText('Docs')
+    expect((await texts('footer a'))[0], path).toBe('Docs')
+    const header = await texts('header a')
+    if (path === '/' || path === '/swap') {
+      expect(header, path).not.toContain('Docs')
+      continue
+    }
+    expect(header.slice(header.indexOf('Lab'), header.indexOf('Lab') + 3), path).toEqual(['Lab', 'Docs', 'GitHub'])
+    await expect(page.locator('header a[href="/docs"][aria-current="page"]'), path).toHaveCount(path === '/docs' ? 1 : 0)
+    // From 701 px up, on one row with the rest; at 700 it goes, and the footer's stays.
+    await page.setViewportSize({ width: 701, height: 844 })
+    await expect(page.locator('header a[href="/docs"]'), path).toBeVisible()
+    const rows = await page.locator('header nav a:visible').evaluateAll((all) => new Set(all.map((a) => Math.round(a.getBoundingClientRect().top))).size)
+    expect(rows, path).toBe(1)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), path).toBeLessThanOrEqual(0)
+    await page.setViewportSize({ width: 700, height: 844 })
+    await expect(page.locator('header a[href="/docs"]'), path).toBeHidden()
+    await expect(page.locator('footer a[href="/docs"]'), path).toBeVisible()
+  }
+})

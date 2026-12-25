@@ -599,8 +599,8 @@ test('test_P304_keyboard: on /lab, every control is reached in order, shows wher
   await built(page, '/lab')
   await expect(page.locator('#tank')).toBeVisible()
   expect(await tabbed(page, 30)).toEqual([
-    'Confluence, home', 'Home', 'Swap', 'Activity', 'Maker', 'Lab', 'GitHub', 'lamt', 'Amount to swap', 'Add a maker', 'depth',
-    'stock-1', 'Take out the maker', 'rlim', 'Known risks', 'Contracts',
+    'Confluence, home', 'Home', 'Swap', 'Activity', 'Maker', 'Lab', 'Docs', 'GitHub', 'lamt', 'Amount to swap', 'Add a maker', 'depth',
+    'stock-1', 'Take out the maker', 'rlim', 'Docs', 'Known risks', 'Contracts',
   ])
   await expect(slider(page, 'ramt')).toHaveAttribute('aria-valuetext', '1,000 mUSDC')
   await expect(slider(page, 'depth')).toHaveAttribute('aria-valuetext', '2,500 mMUMB to give')
