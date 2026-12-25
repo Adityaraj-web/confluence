@@ -5,14 +5,14 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { before, describe, it } from 'node:test'
-import { concatHex, decodeFunctionResult, encodeAbiParameters, encodeFunctionData, keccak256, numberToHex, type Hex } from 'viem'
-import { lensAbi } from '../../src/abi/lens.ts'
+import { concatHex, encodeAbiParameters, keccak256, numberToHex, type Hex } from 'viem'
 import { atOneBlock } from '../../src/chain/client.ts'
-import { ENDPOINTS, LENS, POOL_ID, POOL_KEY, POOL_MANAGER, POSITION, TOKENS } from '../../src/chain/constants.ts'
-import { check } from '../../src/lab/run.ts'
+import { ENDPOINTS, POOL_ID, POOL_KEY, POOL_MANAGER, POSITION, TOKENS } from '../../src/chain/constants.ts'
+import { check, requestOf } from '../../src/lab/run.ts'
 import { split, tickAt, type LabState } from '../../src/lab/split.ts'
 import { overrides, type Overrides } from '../../src/lab/state.ts'
 import { VISITOR } from '../../src/swap/calls.ts'
+import { decodeSwap, type Log } from '../../src/swap/receipt.ts'
 import { recordedSwaps, traced, traceFile } from '../../scripts/traces.ts'
 
 const OPEN = 79228162514264337593543950336000000n
@@ -81,15 +81,17 @@ describe('test_P304_liveLab', () => {
     })
 })
 
-/** The Lens on a lab state, at one endpoint. */
-async function lensOn(url: string, state: LabState, stateOverrides: Overrides) {
+/** The real router's swap on a lab state, with the storage the caller gives. */
+async function runOn(url: string, state: LabState, stateOverrides: Overrides) {
   const { value } = await atOneBlock({ urls: [url], timeout: 30_000 })(async (client, at) => {
-    const data = encodeFunctionData({ abi: lensAbi, functionName: 'quote', args: [POOL_KEY, state.zeroForOne, -state.amount] })
-    return (await client.request({
-      method: 'eth_call', params: [{ from: VISITOR, to: LENS, data }, numberToHex(at), stateOverrides],
-    } as never)) as Hex
+    const request = requestOf(state)
+    request.blockStateCalls[0]!.stateOverrides = stateOverrides
+    const [{ calls }] = (await client.request({ method: 'eth_simulateV1', params: [request, numberToHex(at)] } as never)) as
+      [{ calls: { status: Hex; logs: Log[] }[] }]
+    assert.equal(calls[0]!.status, '0x1', 'the swap did not go through')
+    return decodeSwap({ logs: calls[0]!.logs, trader: VISITOR, zeroForOne: state.zeroForOne })!
   })
-  return decodeFunctionResult({ abi: lensAbi, functionName: 'quote', data: value })
+  return value
 }
 
 describe('test_P304_liveStranger', () => {
@@ -111,18 +113,37 @@ describe('test_P304_liveStranger', () => {
     return { ...overridden, [POOL_MANAGER]: { state: manager } }
   }
 
+  // A position can be added by anyone. What stands for "no one else's" is that the PoolManager's storage is replaced:
+  // every word the lab does not write reads as zero. Its owner, at slot 0, is such a word, and is not zero on chain.
+  for (const url of ENDPOINTS)
+    it(`${new URL(url).host} replaces the PoolManager’s storage rather than patching it`, async (t) => {
+      if (offline) return t.skip('no network')
+      const extsload = { to: POOL_MANAGER, data: concatHex(['0x1e2eaeaf', word(0n)]) }
+      const { value } = await atOneBlock({ urls: [url], timeout: 30_000 })(async (client, at) => {
+        const real = await client.request({ method: 'eth_call', params: [extsload, numberToHex(at)] } as never) as Hex
+        const [{ calls }] = await client.request({
+          method: 'eth_simulateV1',
+          params: [{ blockStateCalls: [{ stateOverrides: overrides(state), calls: [extsload] }] }, numberToHex(at)],
+        } as never) as [{ calls: { returnData: Hex }[] }]
+        return { real, under: calls[0]!.returnData }
+      })
+      assert.notEqual(BigInt(value.real), 0n)
+      assert.equal(BigInt(value.under), 0n)
+    })
+
+  // The real swap walks on past the planner's sixteen steps, so this is the router's run and not the Lens's quote.
   for (const [name, away] of [['a stranger’s tick near the position', 20], ['one 30 bitmap words away', 30 * 256]] as const)
-    it(`${name} would change the answer; the replaced storage holds none`, async (t) => {
+    it(`${name} would let more through; the lab’s pool holds none`, async (t) => {
       if (offline) return t.skip('no network')
       const upper = POSITION.lower - away * POOL_KEY.tickSpacing
       const lower = upper - 20 * POOL_KEY.tickSpacing
       assert.ok(upper <= tickAt(state.sqrtPriceX96))
       const port = split(state)
-      const clean = await lensOn(ENDPOINTS[0]!, state, overrides(state))
-      const strange = await lensOn(ENDPOINTS[0]!, state, withStranger(overrides(state), lower, upper))
-      console.log(`${name}: ${port.paid} in the port and in the lab’s pool (${clean.totalIn}), ${strange.totalIn} with it`)
-      assert.equal(clean.totalIn, port.paid)
-      assert.equal(clean.totalOut, port.got)
-      assert.notEqual(strange.totalOut, port.got)
+      const clean = await runOn(ENDPOINTS[0]!, state, overrides(state))
+      const strange = await runOn(ENDPOINTS[0]!, state, withStranger(overrides(state), lower, upper))
+      console.log(`${name}: ${clean.paid} goes through in the lab’s pool (the port: ${port.paid}), ${strange.paid} with it`)
+      assert.equal(clean.paid, port.paid)
+      assert.equal(clean.got, port.got)
+      assert.ok(strange.paid > port.paid)
     })
 })
