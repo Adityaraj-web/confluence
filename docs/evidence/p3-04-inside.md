@@ -134,3 +134,52 @@ Record 2,006 (limit 60,000); largest trace 3,119 (limit 8,000); fonts 81,140 (li
 ## Not done here
 - The "Lab" link in the header, and every link to `/xray`: C4. `/lab` is empty until C3, so "Change it in the lab" leads to an empty page.
 - `[VERIFY]` 7 and Lighthouse need the preview.
+
+# P3-04 C3: `/lab`
+
+25 December 2026. Web only; nothing was signed or sent, and no forge was run.
+
+## What was built
+- `web/src/lab/`: `model.ts`, `words.ts`, `basins.ts`, `LabPage.tsx`, `main.tsx`, `lab.css`.
+- `web/e2e/states-lab.html` and `.tsx`: 22 states, from fixtures. `web/e2e/lab.spec.ts`: 15 tests.
+- D-157 built; D-162 to D-165.
+
+## Sizes (JavaScript, gzip, bytes)
+
+| Page | Now | Limit |
+| --- | ---: | ---: |
+| `/` | 141,446 | 146,000 |
+| `/swap` | 154,588 | 185,000 |
+| `/activity` | 127,826 | 130,000 |
+| `/maker` | 129,653 | 130,000 |
+| `/xray` | 111,223 | 130,000 |
+| `/lab` | 123,876 | 130,000 |
+
+Record 2,006 (limit 60,000); largest trace 3,119 (limit 8,000); fonts 81,140 (limit 90,000). `/xray` is 2,060 B more than at C2: the two pages now share a chunk. The four old pages' files are byte-identical to a build of `main`; only the manifest's font paths differ (the copy's `node_modules` is a link).
+
+## Checks
+- `test` 514 of 514; `typecheck`, `lint`, `build` clean; `e2e` 141 of 141; `run test:live` 35 of 35.
+- The built page against Unichain, read-only: 18 states, both directions, one to three makers and none, limits 0.5% to 5%, short swaps, the four recorded swaps. All 18 "the same, to the last digit", blocks 67,454,619 to 67,454,651. The page made `eth_blockNumber` and `eth_simulateV1` calls only, with no page error.
+- `git diff main --stat -- contracts scripts deployments reference` is empty.
+- The unit tests of the model, the words and the drawing ran red first. The browser tests were written after the page; the one for an amount typed and put back ran red and was fixed.
+
+## Mutations
+Six of this checkpoint's code, each applied, caught and restored. The spec's eight were done in C1.
+
+| Mutation | Caught by |
+| --- | --- |
+| The answer not tied to what is on screen | `labCheck`, `labCheckGoes` |
+| The limit's control rounds the amount | `labModel`, `labExact`, `labOutsideTheSlider` |
+| A lid above the drawing drawn at its top | `labDraw` |
+| The scale follows the controls | `labChange` |
+| The pool's figure cut from its own part | `labWords` |
+| No focus after a basin goes | `labChange`, `labThreeMakers` |
+
+## Found while building
+- Tailwind reads tests and comments too, not only `src/`: "relative" in a comment and "blur" in a test's message put two rules on the home page. Reworded.
+- An amount outside 50 to 10,000, typed into and put back, was clamped on leaving the field. Fixed.
+- A figure wider than its basin was crossed by the basin's sides; it has a ground now.
+
+## Not done here
+- The "Lab" link and every other link to `/lab`: C4.
+- `[VERIFY]` 7 and Lighthouse need the preview.

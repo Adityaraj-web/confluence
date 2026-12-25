@@ -1139,3 +1139,19 @@ A trace that does not fit the steps says "This isn’t one swap through Uniswap�
 ## D-161 P3-04: two places where the reference's styles did not hold (Dec 25, 2026)
 
 At 1520x730 a two-line sentence pushed the card's last line off the screen (to 761 px in the reference, 748 in the build as first ported), against the spec's "in view". On screens of 800 px or less the sentences over 42 letters are set smaller and on one line. On a phone a step reached backwards with the keyboard stood under the sticky drawing; each step now has a scroll margin of the drawing's height. Where the seven step buttons do not fit (701 px), the first stands in the page's margin, as in the reference.
+
+## D-162 P3-04: what a control of `/lab` changes (Dec 25, 2026)
+
+Each control sets its own field and no other, to the last unit: a recorded swap's amount, balances and limit stay as recorded until that one control is moved. A slider's arrow key moves it by one of its values, not by a pixel (the reference's sliders can stick, where two positions round to one value). An amount the slider cannot show (under 50, over 10,000, or with more decimals) is kept and shown whole; a key never moves it further from the range. A typed amount inside 50 to 10,000 applies as it is typed; one outside waits for Enter or leaving the field, then goes to the nearer end; an amount typed and put back as it was is nothing typed. While the field holds something the figures do not show, no answer of the check stands under it (D-140).
+
+## D-163 P3-04: the sentences of `/lab` that the reference does not have (Dec 25, 2026)
+
+Short swaps: D-144's two. No maker's leg fills: "No maker.", "The price is outside the limit.", "Too small a part for a maker.", "A maker’s part would do no better than the pool alone." or "No maker takes a part.", then "The pool fills all of it." The slip lists a maker that takes nothing with its reason ("nothing: price outside its limit", "nothing: part too small", "nothing: no better than the pool alone") when another fills, when reasons differ, or on a short swap. The check, when it differs: "The contracts give X." (every decimal, if four places would read the same), "The contracts take X." or "The contracts split it differently."; when the swap did not go through, D-157's sentence with "Run on Unichain at block N. Nothing was sent." under it. While a recorded swap is fetched: "Reading the record…".
+
+## D-164 P3-04: the lab's drawing where the reference's did not hold (Dec 25, 2026)
+
+The water never stands above the pool's end: past what the pool holds the hook leaves the makers out (checked over 1,200 random states), so nothing draws water above the top. Every basin with water carries its figure; one wider than its basin stands on a patch of ground. The figures are cents of the token paid and add up to what was paid, rounded up to the cent; the pool's is the rest after the makers'. Each slider stands under its basin where they fit side by side, and in a grid where they do not. On screens of 800 px or less the column is set tighter, so that at 1520x730 the slip down to the limit is in view (the reference's ends at 808 px with three makers).
+
+## D-165 P3-04: names and files of `/lab` (Dec 25, 2026)
+
+A "Take out" button's accessible name begins with its own words, "Take out maker 2", "Take out the maker" (the reference's "Take maker 2 out" fails axe's label-content-name-mismatch). Beside the spec's files: `web/src/lab/words.ts`, the gallery `web/e2e/states-lab.{html,tsx}` with `web/test/fixtures/p304/lab-states.ts`, and `LabPage`'s `initial`, which only the gallery sets.

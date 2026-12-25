@@ -599,3 +599,9 @@ Entry format:
 - **Carry-over, C3 and C4:** Tailwind reads all of `src/`: compare the four old pages' built files after each checkpoint. A word such as `outline` in a new file changes the home page's CSS.
 - **Carry-over, C3:** "The contracts didn't let this swap through." (D-157); D-154's scale.
 - **Next:** Adityaraj compares `/xray` with the reference and pushes a preview ([VERIFY] 7, Lighthouse). Then C3, `/lab`.
+
+## 2026-12-25 · P3-04 · Adityaraj · C3: `/lab`
+- **Done:** `/lab` with its gallery and browser tests (D-157 built, D-162 to D-165). Report: `docs/evidence/p3-04-inside.md`, the C3 part.
+- **Checks:** unit 514, e2e 141, live 35; the built page's check equal to the contracts in 18 states on Unichain; the four old pages' files as `main`'s.
+- **Carry-over, C4:** Tailwind reads every file under `web/`, tests and comments too: compare the four old pages' built files again.
+- **Next:** Adityaraj compares `/lab` with the reference, approves its new sentences and pushes a preview ([VERIFY] 7, Lighthouse on both pages). Then C4, the links and the live path.
