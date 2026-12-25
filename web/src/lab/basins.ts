@@ -45,12 +45,13 @@ export function basinsOf(state: LabState, split: Split): Basin[] {
 // ------------------------------------------------------------------------------------------------- the drawing
 
 /** How levels and widths become pixels. Fixed by the state the lab started from, so nothing moves it but "Start
- *  again": levels are measured from that state's price, and the top is its pool's end with a margin (D-154). */
+ *  again": levels are measured from that state's price, the top is its pool's end with a margin (D-154), and widths
+ *  are measured by its widest basin (D-166). */
 export interface Scale {
   base: number
   top: number
   bottom: number
-  /** The basins' width in all at the start, which the drawing is measured by. */
+  /** The widest basin's width at the start. */
   width: number
 }
 
@@ -65,7 +66,7 @@ export function scaleOf(start: LabState): Scale {
     base,
     top: rel(basins[0]!.lid) * HEADROOM,
     bottom: Math.min(0, ...basins.map((b) => rel(b.floor) - 0.001)),
-    width: basins.reduce((sum, b) => sum + b.width * base, 0),
+    width: Math.max(...basins.map((b) => b.width * base)),
   }
 }
 
@@ -129,6 +130,16 @@ const touches = (a: Box, b: Box) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 &&
 const n1 = (v: number) => v.toFixed(1)
 const path = (points: [number, number][]) => points.map(([x, y], i) => `${i ? 'L' : 'M'}${n1(x)} ${n1(y)}`).join('')
 
+/** The drawing's columns, equal, from the axis to the right edge: one a basin, and on a wide screen one more for the
+ *  next maker, never over four. Fixed by the width and the number of basins and by nothing in them, so that a control
+ *  under a basin stays where it is while it is used (D-166). */
+export function columnsOf(basins: number, W: number, phone: boolean) {
+  const axis = phone ? 46 : 58
+  const count = phone ? basins : Math.min(basins + 1, MAX_MAKERS + 1)
+  const width = (W - 6 - axis) / count
+  return { count, width, centre: (i: number) => axis + width * (i + 0.5) }
+}
+
 export function draw(lab: Lab, split: Split, scale: Scale, { W, H, phone }: { W: number; H: number; phone: boolean }): Tank {
   const axis = phone ? 46 : 58
   const floorY = H - 18
@@ -138,17 +149,16 @@ export function draw(lab: Lab, split: Split, scale: Scale, { W, H, phone }: { W:
   const rel = (level: number) => level / scale.base - 1
   const Y = (level: number) => floorY - ((floorY - top) * (level - scale.bottom)) / (scale.top - scale.bottom)
 
-  // Widths, to one measure for all, and never so large that the start's basins leave no room beside them.
+  // Widths, to one measure for all, so that area is amount: the start's widest takes three quarters of a column's
+  // room, and if one would pass its column all are drawn smaller together.
+  const columns = columnsOf(basins.length, W, phone)
+  const room = columns.width - gap
   const widths = basins.map((b) => b.width * scale.base)
-  const room = W - axis - gap * basins.length - 6
-  const measure = Math.min(room / widths.reduce((a, b) => a + b, 0), (room * 0.62) / scale.width)
-  const lanes: { x: number; w: number }[] = []
-  let at = axis + gap / 2
-  for (const width of widths) {
+  const measure = Math.min((room * 0.75) / scale.width, room / Math.max(...widths))
+  const lanes = widths.map((width, i) => {
     const w = Math.max(3, width * measure)
-    lanes.push({ x: at, w })
-    at += w + gap
-  }
+    return { x: columns.centre(i) - w / 2, w }
+  })
 
   const dry = split.poolOnlyIn < lab.amount && split.legs.some((l) => l.amountIn > 0n)
   const labels: Text[] = []
@@ -196,12 +206,11 @@ export function draw(lab: Lab, split: Split, scale: Scale, { W, H, phone }: { W:
     return { key: pool ? 'pool' : String(seed), pool, x, w, floorY: yFloor, banks: `M${n1(x)} ${n1(top - 2)}V${n1(yFloor)}H${n1(x + w)}V${n1(top - 2)}`, water, lid }
   })
 
-  // The lids' names, where a basin is wide enough for its own.
+  // The lids' names, where a column has room: nothing else stands in it, however narrow the basin is drawn.
   drawn.forEach((basin) => {
     if (!basin.lid) return
     const text = basin.pool ? poolLabel(phone, dry) : limitLabel(lab.bandBps, false)
-    const least = basin.pool ? (phone ? 60 : 120) : phone ? 60 : 92
-    if (basin.w > Math.max(least, text.length * small * EM - gap + 4))
+    if (text.length * small * EM <= columns.width)
       say(basin.x + basin.w / 2, basin.lid.y - 9, text, small, basin.lid.full ? RED : INK)
   })
   // One name for the lids above the drawing, over the basins they belong to.
@@ -218,9 +227,18 @@ export function draw(lab: Lab, split: Split, scale: Scale, { W, H, phone }: { W:
     if (y >= top - 0.5) {
       alone = `M${n1(pool.x + 2)} ${n1(y)}H${n1(pool.x + pool.w - 2)}`
       taken.push({ x0: pool.x, y0: y - 1.5, x1: pool.x + pool.w, y1: y + 1.5 })
-      const name = aloneLabel(pool.w)
+      // The short form on a phone, whatever its width.
+      const name = aloneLabel(phone ? Math.min(columns.width, 149) : columns.width)
       if (name) say(pool.x + pool.w / 2, y < top + 30 ? y + 20 : y - 9, name, small, SILT_INK)
     }
+  }
+
+  // A name wider than its basin would be crossed by the basin's sides.
+  for (const label of labels) {
+    const basin = drawn.find((b) => Math.abs(b.x + b.w / 2 - label.x) < 1)
+    const { x0, y0, x1, y1 } = label.box
+    if (basin && x1 - x0 > basin.w - 4 && !(basin.water && y1 > basin.water.y))
+      label.ground = { x: x0, y: y0, w: x1 - x0, h: y1 - y0, fill: LAND }
   }
 
   // Each figure rides on its own water where it fits; where it does not, it stands above, or below the surface.
@@ -288,13 +306,11 @@ export function draw(lab: Lab, split: Split, scale: Scale, { W, H, phone }: { W:
   for (let q = axis; q <= right + 4; q += 9) ground.push([q, top + noise(q * 0.05) * 1.6])
   const land = `${path(ground)}L${right + 4} ${H}L${axis - 8} ${H}Z`
 
-  // Room for one more, as a dashed basin.
+  // Room for one more, as a dashed basin in the spare column.
   let ghost: Tank['ghost'] = null
-  const end = lanes.at(-1)!
-  const last = end.x + end.w + gap / 2
-  const width = Math.min(240, right - last - gap / 2 - 14)
-  if (lab.makers.length < MAX_MAKERS && !phone && width > 150) {
-    const gx = last + gap / 2 + (right - last - gap / 2 - 14 - width) / 2
+  if (lab.makers.length < MAX_MAKERS && !phone) {
+    const width = room * 0.75
+    const gx = columns.centre(basins.length) - width / 2
     const gy = Y(MAKER_PARAMS.feeE9 / 2e9)
     ghost = { d: `M${n1(gx)} ${top}V${n1(gy)}H${n1(gx + width)}V${top}`, x: gx + width / 2, y: (top + gy) / 2 }
   }
@@ -302,24 +318,11 @@ export function draw(lab: Lab, split: Split, scale: Scale, { W, H, phone }: { W:
   return { W, H, top, floorY, ticks, tickX: axis, land, basins: drawn, labels, figures, common, alone, ghost }
 }
 
-/** A control's place under its basin: each at least wide enough to use, side by side, inside the drawing. Null when
- *  they do not all fit, and they are then set out in a grid. */
-export function placeControls(basins: readonly { x: number; w: number }[], W: number): { x: number; w: number }[] | null {
-  const least = basins.length > 3 ? 166 : 190
-  if (basins.length * least + (basins.length - 1) * 18 > W) return null
-  const placed = basins.map((b) => {
-    const w = Math.max(least, b.w)
-    return { x: b.x + b.w / 2 - w / 2, w }
-  })
-  let from = 0
-  for (const c of placed) {
-    c.x = Math.max(from, c.x)
-    from = c.x + c.w + 18
-  }
-  let to = W
-  for (let i = placed.length - 1; i >= 0; i--) {
-    placed[i]!.x = Math.min(placed[i]!.x, to - placed[i]!.w)
-    to = placed[i]!.x - 18
-  }
-  return placed
+/** A control under each basin, on a wide screen: its column less 20 px. Null where that is too narrow to use, and they
+ *  are then set out two to a row. */
+export function placeControls(basins: number, W: number): { x: number; w: number }[] | null {
+  const columns = columnsOf(basins, W, false)
+  const w = columns.width - 20
+  if (w < (columns.count === 4 ? 135 : 145)) return null
+  return Array.from({ length: basins }, (_, i) => ({ x: columns.centre(i) - w / 2, w }))
 }

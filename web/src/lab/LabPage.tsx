@@ -53,16 +53,24 @@ function keys(values: Values, value: number, to: (value: number) => void) {
   }
 }
 
-/** A slider over `values`, its thumb at the logarithm of the value. It tells a value only when the visitor moves it. */
+/** A slider over `values`, its thumb at the logarithm of the value. It tells a value only when the visitor moves it.
+ *  While the pointer holds the thumb it stays with the pointer; let go, it goes to its value. */
 function Slider({ values, value, to, id, label, says, share }: {
   values: Values; value: number; to(value: number): void; id: string; label?: string; says: string; share: string
 }) {
-  const at = positionOf(values, value)
+  /** Where the pointer has the thumb, while it holds it. */
+  const [drag, setDrag] = useState<{ at: number | null } | null>(null)
+  const at = drag?.at ?? positionOf(values, value)
+  const drop = () => setDrag(null)
   return (
     <input type="range" id={id} min={0} max={1000} value={at} aria-label={label} aria-valuetext={says}
       style={{ ['--v' as string]: `${at / 10}%`, ['--s' as string]: share }}
+      onPointerDown={() => setDrag({ at: null })}
+      onPointerUp={drop} onPointerCancel={drop} onLostPointerCapture={drop} onBlur={drop}
       onChange={(e) => {
-        const next = valueAt(values, Number(e.target.value))
+        const place = Number(e.target.value)
+        setDrag((held) => held && { at: place })
+        const next = valueAt(values, place)
         if (next !== value) to(next)
       }}
       onKeyDown={keys(values, value, to)} />
@@ -178,9 +186,9 @@ export default function LabPage({ start, check, initial = start.lab }: { start: 
   const tank = useMemo(() => (W > 0 ? draw(lab, split, scale, { W, H, phone }) : null), [lab, split, scale, W, H, phone])
 
   const makers = lab.makers.length
-  const placed = tank && !phone ? placeControls(tank.basins, W) : null
-  /** Four side by side have no room for the token's name. */
-  const brief = placed !== null && makers + 1 > 3
+  const placed = tank && !phone ? placeControls(makers + 1, W) : null
+  /** A narrow control has no room for the token's name. */
+  const brief = placed !== null && placed[0]!.w < 220
   const place = (i: number) => (placed?.[i] ? { left: placed[i].x, width: placed[i].w } : undefined)
 
   // Where the focus goes once a basin has come or gone.
@@ -251,8 +259,8 @@ export default function LabPage({ start, check, initial = start.lab }: { start: 
             <div className="tankbox" ref={box}>
               {tank && <Basins tank={tank} phone={phone} label={sceneLabel(makers)} />}
               {tank && makers < MAX_MAKERS && (
-                <button type="button" id="addm" onClick={add} style={phone ? undefined
-                  : tank.ghost ? { left: tank.ghost.x, top: tank.ghost.y } : { left: W - 70, top: -14 }}>Add a maker</button>
+                <button type="button" id="addm" onClick={add}
+                  style={tank.ghost ? { left: tank.ghost.x, top: tank.ghost.y } : undefined}>Add a maker</button>
               )}
             </div>
             <div id="basins" className={placed ? 'ctls placed' : 'ctls'}>

@@ -18,6 +18,13 @@ const three = (start: Start, n = 2_000) => pay(addMaker(addMaker(start.lab, star
 /** The page's widths: the tank at 1520 and at 1024, and the two phones. */
 const WIDTHS = [{ W: 820, phone: false, H: 343 }, { W: 760, phone: false, H: 361 }, { W: 472, phone: false, H: 376 },
   { W: 350, phone: true, H: 300 }, { W: 280, phone: true, H: 300 }]
+/** D-166's columns: equal, from the axis to the right edge; one a basin, and on a wide screen one more, never over four. */
+const columnsFor = (basins: number, { W, phone }: { W: number; phone: boolean }) => {
+  const axis = phone ? 46 : 58
+  const count = phone ? basins : Math.min(basins + 1, 4)
+  const width = (W - 6 - axis) / count
+  return { count, width, gap: phone ? 14 : 26, centre: (i: number) => axis + width * (i + 0.5) }
+}
 const tankOf = (lab: Lab, start: Start, at = WIDTHS[0]!): Tank =>
   draw(lab, split(stateOf(lab)), scaleOf(stateOf(start.lab)), at)
 /** The pixel a level (measured from the start's price) stands at. */
@@ -173,18 +180,104 @@ describe('room for one more, and the controls', () => {
     assert.equal(tankOf(three(open), open).ghost, null)
     assert.equal(tankOf(open.lab, open, WIDTHS[3]).ghost, null)
   })
-  it('under their basins when they fit, side by side and inside; otherwise not placed', () => {
-    for (const lab of [open.lab, three(open)]) {
-      const tank = tankOf(lab, open, WIDTHS[1])
-      const placed = placeControls(tank.basins, 760)!
-      assert.equal(placed.length, lab.makers.length + 1)
-      placed.forEach((c, i) => {
-        assert.ok(c.x >= 0 && c.x + c.w <= 760)
-        assert.ok(c.w >= 166)
-        if (i) assert.ok(c.x >= placed[i - 1]!.x + placed[i - 1]!.w + 18 - 1e-9)
-      })
+  it('each control has its column less 20 px, centred under its basin; none placed where that is too narrow', () => {
+    for (const lab of [takeOut(open.lab, 1), open.lab, addMaker(open.lab, open.lab), three(open)]) {
+      const n = lab.makers.length + 1
+      for (const at of [WIDTHS[0]!, WIDTHS[1]!]) {
+        const tank = tankOf(lab, open, at)
+        const column = columnsFor(n, at)
+        const placed = placeControls(n, at.W)!
+        assert.equal(placed.length, n)
+        placed.forEach((c, i) => {
+          assert.ok(Math.abs(c.w - (column.width - 20)) < 1e-9, `${n} at ${at.W}: ${c.w}`)
+          assert.ok(Math.abs(c.x + c.w / 2 - (tank.basins[i]!.x + tank.basins[i]!.w / 2)) < 1e-9, `${n} at ${at.W}: not under basin ${i}`)
+        })
+      }
     }
-    assert.equal(placeControls(tankOf(three(open), open, WIDTHS[2]).basins, 472), null)
-    assert.equal(placeControls(tankOf(open.lab, open, WIDTHS[3]).basins, 350), null)
+    // Under 145 px, or 135 with four columns: not placed. A column is (W - 64) / count.
+    for (const [n, count, least] of [[1, 2, 145], [2, 3, 145], [3, 4, 135], [4, 4, 135]] as const) {
+      const W = 64 + count * (least + 20)
+      assert.ok(placeControls(n, W), `${n} at ${W}`)
+      assert.equal(placeControls(n, W - 1), null, `${n} at ${W - 1}`)
+    }
+  })
+})
+
+/** Two to four basins of every size the controls allow, in both directions. */
+function swept(start: Start, runs: number): Lab[] {
+  let seed = 11n
+  const rnd = (n: number) => {
+    seed = (seed * 6364136223846793005n + 1442695040888963407n) % (1n << 64n)
+    return Number((seed >> 33n) % BigInt(n))
+  }
+  return Array.from({ length: runs }, () => {
+    let lab = start.lab
+    for (let m = rnd(3); m > 0; m--) lab = addMaker(lab, start.lab)
+    if (rnd(6) === 0) lab = takeOut(lab, 1)
+    for (const maker of lab.makers) lab = withStock(lab, maker.id, 5_000 + rnd(296) * 1_000)
+    return withBand(withDepth(pay(lab, 50 + rnd(9_951)), start.lab, 500 + rnd(121) * 100), 50 * (1 + rnd(10)))
+  })
+}
+
+describe('the columns', () => {
+  const states = (start: Start) => [...crowded(start).map(([, lab]) => lab), ...swept(start, 150)]
+  /** Each basin's width in the drawing's own terms, before any measure. */
+  const raw = (lab: Lab, start: Start) =>
+    basinsOf(stateOf(lab), split(stateOf(lab))).map((b) => b.width * scaleOf(stateOf(start.lab)).base)
+
+  it('the measure is taken from the start’s widest basin', () => {
+    for (const start of [open, mumb]) {
+      assert.equal(scaleOf(stateOf(start.lab)).width, Math.max(...raw(start.lab, start)))
+    }
+  })
+  it('every basin stands centred in its column and inside it, and all of a drawing share one measure', () => {
+    for (const start of [open, mumb]) {
+      for (const lab of states(start)) {
+        const widths = raw(lab, start)
+        for (const at of WIDTHS) {
+          const tank = tankOf(lab, start, at)
+          const column = columnsFor(widths.length, at)
+          const room = column.width - column.gap
+          // The start's widest takes three quarters of a column's room, unless one here would pass it.
+          const measure = Math.min((room * 0.75) / scaleOf(stateOf(start.lab)).width, room / Math.max(...widths))
+          tank.basins.forEach((b, i) => {
+            assert.ok(Math.abs(b.x + b.w / 2 - column.centre(i)) < 1e-6, `${at.W}, basin ${i}: not centred`)
+            assert.ok(b.w <= room + 1e-6, `${at.W}, basin ${i}: ${b.w} in ${room}`)
+            // A sliver is held at 3 px, so that it is seen.
+            assert.ok(Math.abs(b.w - Math.max(3, widths[i]! * measure)) < 1e-6, `${at.W}, basin ${i}: ${b.w}`)
+          })
+        }
+      }
+    }
+  })
+  it('a lid keeps its name however narrow its basin is drawn, since the column is its own', () => {
+    for (const start of [open, mumb]) {
+      for (const [name, lab] of crowded(start)) {
+        // The tank at 1520 and 1024, and a 390 px phone.
+        for (const at of [WIDTHS[0]!, WIDTHS[1]!, WIDTHS[3]!]) {
+          const tank = tankOf(lab, start, at)
+          const named = tank.labels.filter((l) => /limit$|pool ends|runs dry/.test(l.text)).length
+          assert.equal(named, tank.basins.filter((b) => b.lid).length, `${name} at ${at.W}: ${tank.labels.map((l) => l.text).join(', ')}`)
+          const alone = tank.labels.filter((l) => l.text.includes('alone') && !l.text.includes('runs dry')).map((l) => l.text)
+          if (tank.alone) assert.deepEqual(alone, [at.phone ? 'alone' : 'the pool alone'], `${name} at ${at.W}`)
+          // A name wider than its basin would be crossed by the basin's sides: it stands on a patch of ground.
+          for (const l of tank.labels) {
+            const basin = tank.basins.find((b) => Math.abs(b.x + b.w / 2 - l.x) < 1)
+            if (basin && l.box.x1 - l.box.x0 > basin.w - 4) assert.ok(l.ground, `${name} at ${at.W}: “${l.text}” over the sides`)
+          }
+        }
+      }
+    }
+  })
+  it('the dashed basin stands centred in the spare column, at three quarters of the room', () => {
+    for (const lab of [takeOut(open.lab, 1), open.lab, addMaker(open.lab, open.lab)]) {
+      for (const at of WIDTHS.filter((w) => !w.phone)) {
+        const column = columnsFor(lab.makers.length + 1, at)
+        const { d, x } = tankOf(lab, open, at).ghost!
+        const [left, right] = [Number(/^M([\d.]+)/.exec(d)![1]), Number(/H([\d.]+)V/.exec(d)![1])]
+        assert.ok(Math.abs(x - column.centre(column.count - 1)) < 1e-6, `${at.W}: ${x}`)
+        assert.ok(Math.abs(right - left - 0.75 * (column.width - column.gap)) <= 0.11, `${at.W}: ${right - left}`)
+      }
+    }
   })
 })

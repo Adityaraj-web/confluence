@@ -8,7 +8,7 @@ import { createServer, type ViteDevServer } from 'vite'
 import { universalRouterAbi } from '../src/abi/universalRouter.ts'
 import { ENDPOINTS } from '../src/chain/constants.ts'
 import type { Hex } from '../src/chain/reader.ts'
-import { opening, stateOf, withAmount } from '../src/lab/model.ts'
+import { depthValues, holdsOf, opening, positionOf, stateOf, withAmount } from '../src/lab/model.ts'
 import { split } from '../src/lab/split.ts'
 import { VISITOR } from '../src/swap/calls.ts'
 import { frozenRecord as record } from '../test/fixtures/frozen.ts'
@@ -442,6 +442,114 @@ test('test_P304_labThreeMakers: every control stays usable, and the focus goes s
     await page.getByRole('button', { name: 'Take out the maker' }).click()
     await expect(page.locator('#addm')).toBeFocused()
     await expect(page.locator('#addm')).toBeInViewport()
+  }
+})
+
+test('test_P304_labDrag: a basin’s slider stays where it is under the pointer, and its value never goes back', async ({ page }) => {
+  test.setTimeout(600_000)
+  for (const size of [LAPTOP, { width: 1024, height: 768 }, PHONE]) {
+    for (const [name, id] of [['Opening day', 'depth'], ['Opening day', 'stock-1'], ['Three makers', 'depth'], ['Three makers', 'stock-1']] as const) {
+      const what = `${size.width}, ${name}, ${id}`
+      await state(page, name, size)
+      const input = slider(page, id)
+      await input.scrollIntoViewIfNeeded()
+      const read = () => input.evaluate((e: HTMLInputElement) => {
+        const box = e.getBoundingClientRect()
+        const shown = document.querySelector(`label[for="${e.id}"] span`)!.textContent!
+        return { x: box.left, w: box.width, y: box.top, at: e.valueAsNumber, value: Number(shown.replace(/[^0-9]/g, '')) }
+      })
+      const first = await read()
+      // The thumb is 16 px wide: its middle runs from 8 px in to 8 px short.
+      const thumb = (s: typeof first) => s.x + 8 + ((s.w - 16) * s.at) / 1000
+      const y = first.y + 22
+      let pointer = thumb(first)
+      await page.mouse.move(pointer, y)
+      await page.mouse.down()
+      const moved = { width: 0, left: 0, thumb: 0, back: 0 }
+      let last = first.value
+      // Right past the end, then back past the start.
+      for (const [toward, to] of [[1, first.x + first.w + 20], [-1, first.x - 20]] as const) {
+        while (toward * (to - pointer) > 0) {
+          pointer += toward * 3
+          await page.mouse.move(pointer, y)
+          const now = await read()
+          moved.width = Math.max(moved.width, Math.abs(now.w - first.w))
+          moved.left = Math.max(moved.left, Math.abs(now.x - first.x))
+          moved.thumb = Math.max(moved.thumb, Math.abs(thumb(now) - Math.min(now.x + now.w - 8, Math.max(now.x + 8, pointer))))
+          if (toward * (now.value - last) < 0) moved.back++
+          last = now.value
+        }
+      }
+      await page.mouse.up()
+      expect(moved.width, `${what}: the slider’s width changed`).toBeLessThan(0.5)
+      expect(moved.left, `${what}: the slider moved sideways`).toBeLessThan(0.5)
+      expect(moved.thumb, `${what}: the thumb left the pointer`).toBeLessThanOrEqual(2)
+      expect(moved.back, `${what}: the value went backwards`).toBe(0)
+    }
+  }
+})
+
+test('test_P304_labDragLetGo: let go anywhere, the thumb goes to its value', async ({ page }) => {
+  await state(page, 'Opening day')
+  const values = depthValues(holdsOf(opening().lab).pool)
+  const input = slider(page, 'depth')
+  const box = (await input.boundingBox())!
+  const now = () => input.evaluate((e: HTMLInputElement) => e.valueAsNumber)
+  const at = async () => positionOf(values, Number((await holds(page).first().textContent())!.replace(/[^0-9]/g, '')))
+  await page.mouse.move(box.x + 8 + ((box.width - 16) * (await now())) / 1000, box.y + 22)
+  await page.mouse.down()
+  // Between two of its values, on the slider and off it.
+  await page.mouse.move(box.x + 30, box.y + 22, { steps: 5 })
+  await page.mouse.move(box.x + 30, box.y + 260, { steps: 5 })
+  expect(await now(), 'held: with the pointer').not.toBe(await at())
+  await page.mouse.up()
+  await expect.poll(now, 'let go: at its value').toBe(await at())
+  // And a key still moves it by one value.
+  const before = await now()
+  await input.focus()
+  await page.keyboard.press('ArrowRight')
+  expect(await now()).toBeGreaterThan(before)
+  expect(await now()).toBe(await at())
+})
+
+test('test_P304_labColumns: with none to three makers, each control has its own room under its own basin', async ({ page }) => {
+  test.setTimeout(600_000)
+  for (const name of ['No maker', 'Opening day', 'Tight limit', 'Three makers'] as const) {
+    await state(page, name)
+    for (const width of [1920, 1520, 1440, 1366, 1280, 1200, 1100, 1061, 1024, 820, 768, 701]) {
+      await page.setViewportSize({ width, height: 800 })
+      await page.waitForTimeout(150)
+      const seen = await page.evaluate(() => {
+        const box = (e: Element) => {
+          const { left, right, top, bottom } = e.getBoundingClientRect()
+          return { left, right, top, bottom }
+        }
+        const controls = [...document.querySelectorAll('#basins .ctl, #addm, #lim')]
+        return {
+          placed: document.querySelector('#basins')!.classList.contains('placed'),
+          wide: [...document.querySelectorAll('#basins .ctl')].filter((c) => {
+            const [name, figure] = [box(c.querySelector('label b')!), box(c.querySelector('label span')!)]
+            return name.left < box(c).left - 0.5 || figure.right > box(c).right + 0.5 || name.right > figure.left + 0.5
+          }).map((c) => c.textContent!),
+          controls: controls.map((c) => ({ name: c.id || c.textContent!.slice(0, 20), ...box(c) })),
+          under: [...document.querySelectorAll('#basins .ctl')].map((c) => (box(c).left + box(c).right) / 2),
+          basins: [...document.querySelectorAll('#tank [data-lane] > rect:first-child')].map(box),
+          add: document.querySelector('#addm') && box(document.querySelector('#addm')!),
+          sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        }
+      })
+      const what = `${name} at ${width}`
+      const on = (a: { left: number; right: number; top: number; bottom: number }, b: typeof a) =>
+        a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5
+      expect(seen.wide, `${what}: a label wider than its control`).toEqual([])
+      seen.controls.forEach((a, i) => seen.controls.slice(i + 1).forEach((b) =>
+        expect(on(a, b), `${what}: ${a.name} over ${b.name}`).toBe(false)))
+      for (const basin of seen.basins) if (seen.add) expect(on(seen.add, basin), `${what}: “Add a maker” over a basin`).toBe(false)
+      expect(seen.sideways, `${what}: sideways scroll`).toBeLessThanOrEqual(0)
+      if (width >= 1440) expect(seen.placed, `${what}: not under its basins`).toBe(true)
+      if (seen.placed) seen.under.forEach((x, i) =>
+        expect(Math.abs(x - (seen.basins[i]!.left + seen.basins[i]!.right) / 2), `${what}: control ${i} off its basin`).toBeLessThanOrEqual(1))
+    }
   }
 })
 
