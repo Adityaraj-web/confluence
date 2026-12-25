@@ -1077,3 +1077,36 @@ Accepted by Adityaraj (Dec 24): "Just now" for 90 blocks at most; the day worked
 - **The committed record** has checks that hold at any length: it parses; its first 13 events and `demo` are unchanged; all that was in it at C4 is still there, in order; and its books add up. One browser test gives the built pages the record unaltered and takes what to expect from it.
 - **What "add up" means offline.** The record holds no reading of the chain, and anyone may push tokens to a maker (finding 7), so an equality at the newest block could fail through no fault. The books are compared with what Aqua held at the two blocks where it was read, and no maker may ever give what it does not have. The whole length is compared with the chain by `history`, which prints it, and by the live test, which explains a difference from the `Pushed` logs.
 
+
+## D-135 to D-142 P3-04: the spec's eight decisions (Dec 25, 2026; approved by Adityaraj)
+
+Reasons and measurements are in `docs/specs/P3-04-xray-lab.md`.
+
+- **D-135 One spec, two pages, X-ray first.** `/xray` and `/lab` are pages of their own, not a chunk of `/activity`.
+- **D-136 A second Vite build for the two pages.** In one build the shared chunks are cut differently, and `/activity` and `/maker` pass their limits with no change to either. The cost: going from `/activity` to `/xray` downloads the shared code once more, about 105 kB.
+- **D-137 Recorded swaps have committed traces; newer ones are replayed live, by drpc alone.** If it does not answer, the page says so and still shows the swap's figures from its receipt.
+- **D-138 A trace is believed only if its logs are the receipt's logs,** and the receipt comes from another endpoint.
+- **D-139 The drawing's width is order, not gas.** One call, one place. `callTracer` gives no start times, so a gas axis would need invented gaps.
+- **D-140 The lab works out the split in the browser and the contracts check it.** Neither is shown as the other.
+- **D-141 The lab changes five things:** the amount, the pool's depth, how many makers (0 to 3), each maker's stock, and one limit for all of them.
+- **D-142 No trader's address** (D-106), in a page or in a committed trace.
+
+## D-143 to D-153 P3-04: what the plan found wrong in the spec (Dec 25, 2026; all eleven accepted by Adityaraj, with the changes noted)
+
+Measured on Dec 25, read-only.
+
+- **D-143 The lab replaces the PoolManager's storage, it does not patch it.** Anyone can add a position to the live pool. With one, an override of the two end ticks alone ran 4,451.99 on the contracts against 2,499.99 in the browser. Adityaraj's change to the plan's fix (writing bitmap words): the PoolManager is overridden with `state`, not `stateDiff`, holding only this pool's slot0, liquidity, two end ticks and their bitmap bits. A swap too big to fill walks up to 75 words down and 39 up, so no window of words is enough (a position 30 words away let 10,000 mUSDC through in full instead of 2,586.989911). The other contracts stay on `stateDiff`. Tested with a stranger's tick near and one 30 words away.
+- **D-144 The sentence for a swap that goes through short.** The spec's "It is more than all of them can fill" is false in many states. With makers: "Only 1,034 of 4,250 goes through. The best split would ask the pool for more than it holds, so the hook leaves it all to the pool." Adityaraj's change: with no maker, "Only 2,586 of 4,000 goes through. The pool holds no more." The case is recorded in `THREATS.md` as a known limit of the hook.
+- **D-145 Steps' gas is `unlock`'s gas.** A call outside `unlock` (the recorded mMUMB swap has a Permit2 `permit` before it) keeps its place in the first step and adds no gas.
+- **D-146 The refused fill of the fixtures is the real guard's.** A refusal cannot come from storage alone, because planner and guard read the same anchor, and the reference's `extruction` had its code replaced. The fixture replaces only the splitter, with a stub that plans too much; the real hook, router and guard then revert. "The guard refuses" is said only for the guard's own error selectors.
+- **D-147 Precompiles are named by address** (the permit's call to `ecrecover` starts with a hash, not a selector).
+- **D-148 Trimming a trace blanks the permit's signature and the `ecrecover` input too,** which give the trader's address back. Receipt fixtures are scrubbed the same way; the live test compares after trimming. (The seed swap's sender is the deployer, who is also the maker.)
+- **D-149 The Lens statuses of the tests are 0, 2, 3, 4, 5 and 8** (6 and 9 are not ported; 7 needs reserves over 2^128), and `split.ts` takes an EMA apart from the snapshot, for 3. No common level exists in a status-8 state or after a second drop round. Adityaraj's change: the level test counts what it skips, by reason, and still checks at least 400 states.
+- **D-150 Without a replay the slip needs more than the receipt:** the block's hook and PoolManager logs (only the block's first swap emits `AnchorUpdated`) and its header. Adityaraj's change: receipts, block logs and headers for `/xray` never come from drpc, in the page and in `scripts/traces.ts`. If no other endpoint answers, the page says "Unichain didn't answer." with "Ask again", and shows no replay.
+- **D-151 The lab draws both directions.** For a swap that pays mMUMB, the token names swap in the labels, the axis, the controls and the slip. The reference is not edited.
+- **D-152 A `?tx=` the lab opens** is recorded, exact input, with a maker's leg filled, ticks clean, and its snapshot tick equal to the tick of the pool's price. Adityaraj's addition: the log's liquidity equals the recorded position's, and a unit test checks that every suitable recorded swap opens in the lab with its own result, to the wei. If one does not, `/lab` opens on the opening state.
+- **D-153 Files the spec did not list:** `web/playwright.config.ts`, `src/index.css`, `src/page/Scene.tsx`, `src/swap/SwapView.tsx`, `swap.css`, `src/activity/Frame.tsx`, `src/log/alone.ts`, `src/chain/guard.ts`.
+
+## D-154 P3-04: the lab's vertical scale (Dec 25, 2026; Adityaraj)
+
+The scale is fixed by the lab's starting state: the pool's end in that direction, plus a margin. The reference's 0.036 is too low for mMUMB starts (up to 0.0422). A maker's limit above the top is not drawn as a line; its label sits at the top and says so, "5% limit, higher up". A lid is never drawn at a height that is not its own.

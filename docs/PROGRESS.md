@@ -579,6 +579,6 @@ Entry format:
 - **Tests and the record:** running `history` breaks none; exact figures come from a frozen copy of the record at C4 (D-134).
 - **Lighthouse on `/activity` and `/maker`** (Adityaraj, on the preview before the five C4 commits `de6485b` to `870d87c`): accessibility 100 mobile and desktop; performance 95 mobile, 99 desktop. Not taken again since.
 - **Not seen:** an arrival on a real phone.
-- **Before the merge, Adityaraj's, on the preview:** that both pages open without a trailing slash ([VERIFY] 4).
+- **Before the merge, Adityaraj's, on the preview:** that both pages open without a trailing slash ([VERIFY] 4). Done (Dec 25): both pages open without one, with `frame-ancestors 'none'`; PR #18 merged, `ba8b640`.
 - **Next:** Adityaraj opens the PR. Then P3-04; `/activity?tx=` is where its X-ray will hang.
 

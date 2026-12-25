@@ -77,3 +77,9 @@ The pages only read. What is at risk is that they show something untrue. There i
 - **Nothing watches by itself** (D-103). A maker who registers after the record shows without a date, one who leaves and returns between two runs leaves no trace, and churn (D-48) is noticed only when `pnpm --dir web watch` is run.
 - **If all three endpoints stopped serving old state,** the pages would still be complete to the record, and `history --full` would still work by log scan.
 
+## A short swap can lose the maker's part (known limit of the hook, found in P3-04)
+
+- **What happens.** When the best split would give the pool more than its position holds, the splitter's never-worse check drops every maker leg (status `SKIP_NOT_BETTER`) and the pool fills what it can. A swap can then go through short although the maker alone could have filled all of it.
+- **Measured (Dec 25, read-only).** One maker, 5% limit, pool depth 1,000, maker stock 100,000, 4,250 mUSDC in: 1,034.795965 goes through and the maker's leg is 0, while the maker's cap is 5,279. The contracts and the browser port give the same. A sweep of 4,680 one-maker states found 99 such.
+- **What it costs.** No funds: only what went through is paid, and the swapper's minimum-out bound applies to the result. The hook is immutable, so this stays. `/lab` says it in a sentence (D-144).
+
