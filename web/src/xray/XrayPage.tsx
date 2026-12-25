@@ -165,7 +165,7 @@ function Replay({ loaded }: { loaded: Extract<Loaded, { kind: 'replayed' }> }) {
   return (
     <div id="xbody">
       {drawn && (
-        <div className="cut" ref={cutBox}>
+        <div className="cut" ref={cutBox} style={{ ['--bed' as string]: `${drawing?.H ?? 0}px` }}>
           {swap && drawing && (
             <Steps steps={steps} swap={swap} U={drawing.U} W={W} phone={phone} current={current} choose={choose} card={card} />
           )}
@@ -207,7 +207,7 @@ function StepCard({ step, swap, rows, hadMaker }: { step: Step; swap: Swap; rows
   const { head, under } = tell(step.id, swap, { rows, hadMaker })
   return (
     <>
-      <h2>{head}</h2>
+      <h2 className={head.length > 42 ? 'long' : undefined}>{head}</h2>
       <p>{under}</p>
       {step.gas > 0n && <p className="stamp num">{cut(step.gas, 0, 0)} gas</p>}
     </>

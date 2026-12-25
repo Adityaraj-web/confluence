@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { createServer, type ViteDevServer } from 'vite'
 import { RECEIPT_ENDPOINTS, TRACE_ENDPOINT } from '../src/chain/constants.ts'
 import { frozenRecord as record } from '../test/fixtures/frozen.ts'
-import { STATES, type StateName } from '../test/fixtures/p304/states.ts'
+import { MADE, RECORDED as RECORDED_STATES, STATES, type StateName } from '../test/fixtures/p304/states.ts'
 import { serveFrozen } from './chain.ts'
 
 // No WebGL on this page, so without the config's software GL, as log.spec.ts.
@@ -178,6 +178,22 @@ test('test_P304_stepsChoose: a step lights its calls and says its sentence; agai
   await expect(page.locator('.steps li:nth-child(4) .under h2')).toHaveText('0.13% under the opening price')
   await expect(page.locator('#xcard')).toBeEmpty()
 
+  // The drawing stays at the top while the list under it scrolls, and a step reached backwards is not left under it.
+  await state(page, 'Recorded', PHONE)
+  await button('settle').focus()
+  await page.keyboard.press('Enter')
+  await button('settle').evaluate((e) => e.scrollIntoView({ block: 'center' }))
+  expect(await bed(page).evaluate((e) => Math.round(e.getBoundingClientRect().top))).toBe(0)
+  for (const id of ['pool', 'pays', 'guard', 'borrow', 'plan', 'ask']) {
+    await page.keyboard.press('Shift+Tab')
+    await expect(button(id)).toBeFocused()
+    const covered = await button(id).evaluate((e) => {
+      const box = e.getBoundingClientRect()
+      return !e.contains(document.elementFromPoint(box.left + 20, box.top + box.height / 2))
+    })
+    expect(covered, `${id} is under the drawing`).toBe(false)
+  }
+
   // Two stretches of the same step, three makers.
   await state(page, 'Three makers')
   await expect(button('pays')).toContainText('Makers pay')
@@ -262,6 +278,19 @@ test('test_P304_followStill: with reduced motion the steps come one by one and n
   await expect(names).toHaveCount(0)
 })
 
+test('test_P304_fitsLaptop: at 1520 by 730 the section, the tide and a chosen step’s card are in view', async ({ page }) => {
+  test.setTimeout(120_000)
+  for (const name of [...Object.keys(RECORDED_STATES), ...Object.keys(MADE)] as StateName[]) {
+    await state(page, name, { width: 1520, height: 730 })
+    for (const button of await page.locator('.steps button').all()) {
+      await button.click()
+      const [bottom, scrolled] = await page.locator('#xcard').evaluate((e) => [e.lastElementChild!.getBoundingClientRect().bottom, scrollY])
+      expect(scrolled, name).toBe(0)
+      expect(bottom, `${name}, ${await button.textContent()}`).toBeLessThanOrEqual(730)
+    }
+  }
+})
+
 async function tabbed(page: Page, most: number) {
   const seen: string[] = []
   for (let i = 0; i < most; i++) {
@@ -283,7 +312,7 @@ async function tabbed(page: Page, most: number) {
   return seen
 }
 
-test('test_P304_xrayKeyboard: every control is reached in order, shows where the focus is and works', async ({ page }) => {
+test('test_P304_keyboard: on /xray, every control is reached in order, shows where the focus is and works', async ({ page }) => {
   await state(page, 'Recorded')
   expect(await tabbed(page, 30)).toEqual([
     'Confluence, home', 'Home', 'Swap', 'Activity', 'Maker', 'GitHub', 'See it on Uniscan',
@@ -298,7 +327,7 @@ test('test_P304_xrayKeyboard: every control is reached in order, shows where the
   await expect(page.locator('#xcalls li').first()).toBeVisible()
 })
 
-test('test_P304_xrayAxe: the built page and every state, at 1440 and 390', async ({ page }) => {
+test('test_P304_axe: /xray built and every state, at 1440 and 390', async ({ page }) => {
   test.setTimeout(600_000)
   const clean = async (what: string) => {
     const { violations } = await new AxeBuilder({ page }).analyze()
@@ -322,7 +351,7 @@ test('test_P304_xrayAxe: the built page and every state, at 1440 and 390', async
   }
 })
 
-test('test_P304_xrayNoSidewaysScroll: 320 to 1920 px, in every state, and the steps never overlap', async ({ page }) => {
+test('test_P304_noSidewaysScroll: /xray from 320 to 1920 px, in every state, and the steps never overlap', async ({ page }) => {
   test.setTimeout(900_000)
   for (const name of STATES) {
     await state(page, name, PHONE)
