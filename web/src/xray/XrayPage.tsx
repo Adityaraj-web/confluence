@@ -86,7 +86,7 @@ export default function XrayPage({ tx, recorded, ask }: { tx: Hex; recorded: Swa
 
   return (
     <Frame at="xray">
-      <main id="xray">
+      <main id="xray" className={loaded ? undefined : 'loading'}>
         <div className="top">
           <div>
             <h1>{headingOf(rows)}</h1>

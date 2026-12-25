@@ -14,6 +14,7 @@ import { VISITOR } from '../src/swap/calls.ts'
 import { frozenRecord as record } from '../test/fixtures/frozen.ts'
 import { STATES, type StateName } from '../test/fixtures/p304/lab-states.ts'
 import { swapLogs } from '../test/fixtures/swapLogs.ts'
+import { countShifts, footerBelow, hold, shifted } from './browser.ts'
 import { serveFrozen } from './chain.ts'
 
 // No WebGL on this page, so without the config's software GL, as log.spec.ts.
@@ -69,7 +70,7 @@ interface Node {
 }
 
 /** A stand-in for the check's endpoints, under the built page; `asked` is every method that left the page. */
-async function built(page: Page, path: string, script: Node = { says: 'equal' }, size = DESKTOP) {
+async function built(page: Page, path: string, script: Node = { says: 'equal' }, size = DESKTOP, first?: () => Promise<unknown>) {
   const asked: string[] = []
   let checks = 0
   const hosts = new Set(ENDPOINTS.map((u) => new URL(u).host))
@@ -87,6 +88,7 @@ async function built(page: Page, path: string, script: Node = { says: 'equal' },
     return answer([answered(blockStateCalls[0].calls[0].data, says)])
   })
   const served = await serveFrozen(page)
+  await first?.()
   await page.setViewportSize(size)
   await page.goto(path)
   await expect(page.locator('h1')).toBeVisible()
@@ -117,6 +119,23 @@ test('test_P304_labOpens: the 21 December swap, to the digit, and only the check
     await page.unrouteAll()
   }
 })
+
+for (const size of [{ width: 412, height: 823 }, { width: 1350, height: 940 }]) {
+  test(`test_P304_labNoJump: ${size.width}x${size.height}, the footer waits below the first screen while the record is read`, async ({ page }) => {
+    await countShifts(page)
+    let record!: () => Promise<void>
+    await built(page, `/lab?tx=${tx('0xbd479a51')}`, { says: 'silent' }, size, async () => {
+      record = await hold(page, '**/assets/history-*.json')
+    })
+    await expect(page.locator('.live')).toHaveText('Reading the record…')
+    expect.soft(await footerBelow(page), 'with no record').toBeGreaterThanOrEqual(0)
+    await record()
+    await expect(page.locator('#tank')).toBeVisible()
+    await expect(chk(page)).toContainText('didn’t answer')
+    await settled(page)
+    expect(await shifted(page)).toBeLessThan(0.05)
+  })
+}
 
 test('test_P304_labFromSwap: a recorded swap opens on its own state; any other on the opening one', async ({ page }) => {
   await built(page, `/lab?tx=${tx('0xbd479a51')}`, { says: 'silent' })

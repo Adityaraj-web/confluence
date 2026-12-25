@@ -19,7 +19,7 @@ if (!tx) show(opening())
 else {
   root.render(
     <Frame at="lab">
-      <main id="lab"><div className="top"><div><h1>Pour a swap in</h1><p className="live" role="status">Reading the record…</p></div></div></main>
+      <main id="lab" className="loading"><div className="top"><div><h1>Pour a swap in</h1><p className="live" role="status">Reading the record…</p></div></div></main>
     </Frame>,
   )
   // A swap the record does not hold, or that the lab cannot give to the wei, opens on the opening state (D-152).

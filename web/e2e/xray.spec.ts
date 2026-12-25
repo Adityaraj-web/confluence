@@ -8,6 +8,7 @@ import { createServer, type ViteDevServer } from 'vite'
 import { RECEIPT_ENDPOINTS, TRACE_ENDPOINT } from '../src/chain/constants.ts'
 import { frozenRecord as record } from '../test/fixtures/frozen.ts'
 import { MADE, RECORDED as RECORDED_STATES, STATES, type StateName } from '../test/fixtures/p304/states.ts'
+import { countShifts, footerBelow, hold, shifted } from './browser.ts'
 import { serveFrozen } from './chain.ts'
 
 // No WebGL on this page, so without the config's software GL, as log.spec.ts.
@@ -107,6 +108,52 @@ test('test_P304_xrayRecorded: a recorded swap is drawn from its committed trace,
     expect(asked, path).toEqual([])
     await page.unrouteAll()
   }
+})
+
+/** The two sizes Lighthouse measures at, phone and desktop. */
+const MEASURED = [{ width: 412, height: 823 }, { width: 1350, height: 940 }]
+
+for (const size of MEASURED) {
+  test(`test_P304_xrayNoJump: ${size.width}x${size.height}, the footer waits below the first screen while the page loads`, async ({ page }) => {
+    await countShifts(page)
+    await node(page, { receipt: 'down', trace: 'down' })
+    await serveFrozen(page)
+    const record = await hold(page, '**/assets/history-*.json')
+    const trace = await hold(page, '**/traces/*.json')
+    await page.setViewportSize(size)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto(`/xray?tx=${RECORDED.tx}`)
+    await expect(line(page)).toHaveText('Reading the record…')
+    expect.soft(await footerBelow(page), 'with no record').toBeGreaterThanOrEqual(0)
+    await record()
+    await expect(page.locator('.wait')).toBeVisible()
+    expect.soft(await footerBelow(page), 'with the empty bed').toBeGreaterThanOrEqual(0)
+    await trace()
+    await expect(bed(page)).toBeVisible()
+    await settled(page)
+    expect(await shifted(page)).toBeLessThan(0.05)
+  })
+}
+
+test('test_P304_xrayShortPage: a page that ends short keeps no empty space under it', async ({ page }) => {
+  /** The room between the last thing on the page and the end of it. */
+  const spare = () => page.locator('main').evaluate((m) => m.getBoundingClientRect().bottom - m.lastElementChild!.getBoundingClientRect().bottom)
+  const ends: [Node, string][] = [
+    [{ receipt: 'ok', trace: 'down' }, 'didn’t answer.'],
+    [{ receipt: 'down', trace: 'down' }, 'Unichain didn’t answer.'],
+    [{ receipt: 'none', trace: 'down' }, 'no receipt'],
+    [{ receipt: 'elsewhere', trace: 'down' }, 'no swap of this pool'],
+  ]
+  for (const [script, words] of ends) {
+    await built(page, `/xray?tx=${NEW}`, script)
+    await expect(line(page)).toContainText(words)
+    expect(await spare(), words).toBeLessThanOrEqual(80)
+    await page.unrouteAll()
+  }
+  await page.route('**/assets/history-*.json', (route) => route.fulfill({ status: 503 }))
+  await page.goto('/xray')
+  await expect(line(page)).toHaveText('The record didn’t load. Reload the page.')
+  expect(await spare(), 'no record').toBeLessThanOrEqual(80)
 })
 
 test('test_P304_xrayLive: a swap that is not recorded is asked for, and drawn only if the replay is believed', async ({ page }) => {

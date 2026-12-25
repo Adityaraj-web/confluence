@@ -1167,3 +1167,10 @@ Replaces D-154's and D-164's words on basin widths and slider places; the vertic
 Chosen while building:
 - A slider the pointer holds keeps its thumb at the pointer and takes its values as it passes them; let go, the thumb goes to its value. Without this it sat up to half a step off.
 - A lid's name is written where the column has room for it, not the basin: the narrower basins had dropped "the pool ends" and "2% limit". "the pool alone" is measured the same way; a phone keeps "alone". A name wider than its basin stands on a patch of ground, as a figure does.
+
+## D-167 P3-04: the footer waits while `/xray` and `/lab?tx=` load (Dec 25, 2026; Adityaraj, at C4)
+
+While there was nothing to draw, the page was short, so the footer was on the screen and then jumped down. Lighthouse on the preview: layout shift 0.103 at 412x823 and 0.027 at 1350x940 on `/xray`.
+
+- `main` is at least `100svh` tall while it loads: `/xray` under "Reading the record…" and over the empty bed, `/lab?tx=` under "Reading the record…". A page that ends short (no swap, no receipt, no answer, no record) is not held open.
+- Measured with the record and the trace each held back 400 ms, before and after, at 412x823 and 1350x940: `/xray` 0.135 and 0.032, after 0.001 and 0.002; `/lab?tx=` 0.036 and 0.001, after 0.001 and 0.001.

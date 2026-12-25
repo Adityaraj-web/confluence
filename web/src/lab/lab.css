@@ -4,6 +4,8 @@
 
 #lab .two{display:grid;grid-template-columns:minmax(0,820px) minmax(0,430px);grid-template-rows:auto 1fr;grid-template-areas:'tank ask' 'tank rest';justify-content:space-between;gap:0 clamp(40px,5vw,96px);margin-top:clamp(16px,2.8vh,28px)}
 .ask{grid-area:ask} .tankside{grid-area:tank} .rest{grid-area:rest}
+/* While the record is read, the footer waits below the first screen (D-167). */
+main.loading{min-height:100svh}
 .q{color:var(--ink-2);font-size:17px}
 .live{max-width:none}
 
