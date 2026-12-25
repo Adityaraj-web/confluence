@@ -1221,6 +1221,7 @@ The reference is not edited.
 - **"No label on the water"** means the stop buttons. Up to 1060 px the numbered discs stand on the water, as in the reference.
 - **"The widths' ratio is the swap's split within 3 points"** is held by the mean width along the island (worst 2.5, at 283 px). At one x the banks' wobble, which does not scale down on a phone, gives up to 7.5.
 - **The amounts on the water** show above 1060 px only, as in the reference; the chart's name carries 1,000 and 991.55.
+- **The map is as tall as its lowest stop.** "The pool" reaches past the drawing, and in the reference onto the contracts under it (found at 1061 px by `test_P305_layout`). The words below start 18 px under it.
 - **"Docs" is in all seven footers,** as the spec says. The reference's footer has none.
 - **The two splitters' addresses** are read in `web/src/docs/stops.ts` from `deployments/unichain.json`: `chain/constants.ts` has neither, and adding them there would grow every page (P3-04's carry-over).
 - **Files beyond the spec's list:** `activity/Frame.tsx`, `swap/SwapView.tsx`, `page/Sea.tsx` (links), `page/Scene.tsx` (the plate), the swap page's model (the waiting lines), `package.json` (the film script) and the tests.
@@ -1232,3 +1233,11 @@ The reference is not edited.
 ## D-178 P3-05: the README's contract commands are not re-run (Dec 25, 2026; Adityaraj, at the plan)
 
 The spec said each command in "Run it" is run. No forge runs for this spec. The two contract commands are copied as CLAUDE.md has them; the evidence names the last full run (393 passed, at `7d23281`, P2-03, in `docs/PROGRESS.md`) and shows `git diff 7d23281 HEAD -- contracts`: P3-02's faucet folder and its own profile, nothing in `src`, `test`, `script` or `lib`. Every web command in the README is run.
+
+## D-179 P3-05: a browser test that measures a redrawn drawing waits for the redraw (Dec 25, 2026; Adityaraj)
+
+`redrawn(page, drawing)` in `web/e2e/browser.ts` waits until the drawing's `viewBox` is as wide as the drawing on screen, and fails if that never happens. It replaces a fixed wait after a resize in `test_P304_labColumns` and both `test_P304_noSidewaysScroll`, and the docs layout test uses it. `test_P304_labColumns` had failed on unchanged code; the cause was reproduced to the digit (`docs/evidence/p3-05-docs-film.md`). No assertion, tolerance or width changed.
+
+## D-180 P3-05: where `/swap` says a long wait on a low window (Dec 25, 2026)
+
+At `(min-width: 1141px) and (max-height: 800px)` (two columns, and the line under the button below the fold) "Still waiting." and "Nothing showing? Open your wallet." are the alert, over the gain sentence, and leave the line under the button, so a screen reader hears them once. If an alert is already there it stays, and the wait keeps its place under the button. On the page as built no alert can stand during such a wait: the only one possible needs no wallet, and a swap cannot be waiting without one. That case is tested in the model alone.

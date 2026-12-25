@@ -45,3 +45,100 @@ Every resize followed by a fixed wait in `e2e/*.spec.ts`:
 | the header test on `/swap` (`logLive.spec.ts`) | 100 ms | the header only, no drawing | left |
 
 The two other fixed tests were then run alone and passed.
+
+## The seven sizes
+JavaScript, gzip, bytes, from `pnpm --dir web build`:
+
+| Page | Before (`b11fa5e`) | Empty `/docs` in the build | C1 | Limit |
+| --- | ---: | ---: | ---: | ---: |
+| `/` | 141,501 | 141,505 | 141,514 | 146,000 |
+| `/swap` | 154,602 | 154,735 | 154,741 | 185,000 |
+| `/activity` | 127,861 | 127,861 | 127,877 | 130,000 |
+| `/maker` | 129,668 | 129,668 | 129,682 | 130,000 |
+| `/xray` | 111,267 | 111,380 | 111,879 | 130,000 |
+| `/lab` | 123,981 | 124,084 | 124,519 | 130,000 |
+| `/docs` | none | 68,755 | 79,535 | 85,000 |
+
+`/maker` has 318 B left. The record, the traces and the fonts are unchanged and within their limits.
+
+The built CSS of the six older pages is byte for byte what it was: Tailwind picked up no new word.
+
+## [VERIFY], answered at the plan (read-only)
+1. **The command** answers with `cast` on publicnode, drpc and `mainnet.unichain.org`. At block 67,484,327 it gave what the Lens gave, 980313738153353163276. Its second number (422,328) is a gas estimate.
+2. **Size:** a prototype gave 77,992 for `/docs`; the page is 79,535, under the 85,000 of D-175.
+3. **`/maker`** keeps 318 B.
+4. **The header** with "Docs" is one row at 701 (182 px to spare), 768, 1024 and 1440.
+5. **Home** does not move at 320 to 1440 px. `/swap`'s footer takes one more row at 344, 360, 430 and 820 px (29 to 33 px, below the fold).
+6. **`ffmpeg`** 8.0.1 with `libx264` is installed.
+7. **A held clock** holds `Date.now` and `performance.now` on the live site; frames of `/swap` and `/xray` still differ, one step each.
+8. **The live site answers** with its clock held: a rehearsal in 609 ms; the lab's check once 600 ms of page time has passed.
+9. **Existing tests that change:** the eight listed below.
+
+## Tests
+**New**
+
+| Test | Where | What it holds |
+| --- | --- | --- |
+| `test_P305_stops` | unit | headings, sentences, every address and amount |
+| `test_P305_chart` | unit | 280 to 1448 px: banks in the box and never crossing, islands open, the split within 3 points |
+| `test_P305_quote` | unit | the command's text read back: pool key, 1,000 mUSDC, empty `hookData` |
+| `test_P305_quoteLive` | live | the command's call equals the Lens's `totalOut` at the same block |
+| `test_P305_docs` | browser | no request leaves the site; each stop by pointer and keyboard; copy and copy refused; every link, and that its file is in the repo |
+| `test_P305_layout` | browser | 12 widths: no stop on another, on the water or on the words below; no sideways scroll; the split as drawn |
+| `test_P305_axe`, `test_P305_keyboard` | browser | wide and narrow; every control of the page in order |
+| `test_P305_links` | browser | "Docs" in those headers and footers and no other |
+| `test_P305_plate` | browser | 320, 360, 390, 820: 6 px apart; the other captions have not moved |
+| `test_P305_waiting` | unit and browser | both lines over the gain sentence on a low window; nothing moves; an alert stays (unit) |
+
+The new browser tests load each page once, without software GL.
+
+**Changed, as the plan named**
+
+| Test | Change |
+| --- | --- |
+| `test_P301_keyboard`, `test_P301_footer`, `test_P302_keyboard`, `test_P303_keyboard`, `test_P304_keyboard` (`/xray`, `/lab`) | "Docs" where the spec puts it |
+| `test_P304_links` | split: Home and Activity, and the headers; every assertion kept |
+| `test_P301_pausePersists` | waits until the count stands still 1.5 s, at most 8 s |
+| `test_P304_noTrader` | every committed trace, not the frozen seven |
+
+**Changed beyond the plan** (approved): the redraw wait, above (D-179). `mockWallet.ts` gained a prompt that is never answered.
+
+The two repairs still catch their fault: a trace with the trader's address planted in it fails ("the demo trader"), and with "Pause the water" never pressed the test fails with "the river did not come to rest".
+
+`test_P303_swapHeader` did not change and passes.
+
+While writing the browser check of the drawn split, its first version read only the middle of the island and gave 3.1 points at 320 px; it now reads the whole open island, as `test_P305_chart` does, with the same 3 points.
+
+## Mutations
+Each restored from git, the unit tests green again after.
+
+| Mutation | Caught by |
+| --- | --- |
+| one address changed (`BandGuardV2`, last character) | `test_P305_stops` |
+| the split the wrong way round, in `chart.ts` | `test_P305_chart`: 0.437 for 0.551 at 280 px |
+| the same, at the page's call to it | `test_P305_layout`: 0.422 for 0.551 at 320 px; the unit tests do not see this one |
+
+The third (a README link broken) is C2's.
+
+## Red first
+`test_P305_plate`, both `test_P305_waiting`, the unit tests of the docs modules (module not there), the four browser tests of the page against the empty page, and the link tests (7 failing) each ran red before the change that turned them green.
+
+## Screenshots (not committed)
+In `web/screenshots/`: `p305-docs-<size>.png` at 1520x730, 1440x900, 1024x768, 768x1024 and 390x844, with `-full.png` for the whole page; `p305-docs-1440-refused.png` and `-390-refused.png`; `p305-ref-1440-full.png` and `p305-ref-390-full.png` (the reference); `p305-home-plate-390x844.png`; `p305-swap-waiting-1520x730.png` (its "Unichain didn't answer" line comes from the test's clock being stepped 61 s).
+
+## Checks at the end of C1
+- `test` 525 of 525; `typecheck`, `lint`, `build` clean.
+- `run test:live`, alone: 36 of 36. The command's call and the Lens both gave 980313738153353163276 at block 67,492,170.
+- `e2e`, the full run, alone, at `225663c`: **160 of 160, 24 min 41 s, nothing run again.**
+- `git diff main --stat -- contracts scripts deployments reference` is empty. No forge run.
+
+## CI time
+The web workflow's job stops at 45 minutes. Read with `gh`, read-only:
+
+| | Time |
+| --- | ---: |
+| last run on GitHub (`main`, 25 December, after P3-04) | 22 min 54 s |
+| full browser suite here, before (151 tests, 1 failed) | 25 min 34 s |
+| full browser suite here, after (160 tests) | 24 min 41 s |
+
+The new browser tests take about 30 s here; the difference between the two local runs is larger than that and is the machine. Expected on CI: about 23 to 24 minutes. Not measured: nothing is pushed.

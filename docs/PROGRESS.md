@@ -633,3 +633,11 @@ Entry format:
 - **Checks:** unit 518; live 35 of 35, after `test_P302_rehearsalLive` timed out on publicnode in the run before; e2e 149 of 151 in the full run, and `test_P301_pausePersists` and `test_P304_links` each passed alone.
 - **Watch:** on a loaded machine `test_P304_links` can pass its 30 s limit, and `test_P301_pausePersists` can see one more frame 1.5 s after the pause (19 for 18); in part 1 it also passed the limit.
 - **Next:** Adityaraj opens P3-04's PR. Then P3-05.
+
+## 2026-12-25 · P3-05 · Adityaraj · C1: `/docs`, the links and the leftovers
+- **Done:** `/docs` (79,535 B of 85,000), "Docs" in the five framed headers and all seven footers, and the five leftovers of P3-02 to P3-04. Nothing pushed. Report: `docs/evidence/p3-05-docs-film.md`.
+- **A test fault found and fixed:** `test_P304_labColumns` failed on unchanged code, having measured before a late redraw (D-179). A browser test that resizes and then measures a drawing uses `redrawn` from `e2e/browser.ts`, not a fixed wait.
+- **Checks:** unit 525; live 36 of 36; e2e 160 of 160 in one run, 24 min 41 s.
+- **Carry over:** `/maker` has 318 B left under its 130,000 limit, so any word or link added to the shared frame has to be measured.
+- **Carry over:** every file under `web/` is read by Tailwind; after a change, the older pages' built CSS was compared byte for byte.
+- **Next:** Adityaraj looks at C1. Then C2, the README; then C3, the film.
