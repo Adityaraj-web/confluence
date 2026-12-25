@@ -59,7 +59,7 @@ Each is believed against a receipt from an endpoint other than drpc; receipts ne
 - Every one of the four recorded swaps that qualifies opens in the lab with its own result, to the wei (D-152).
 
 ## Storage (`[VERIFY]` 4)
-- Offline and live: the pool's slot0, liquidity, two ticks and two bitmap words, the hook's anchor and registry, Aqua's two balances and each token's allowance and balance, read through the slots `state.ts` writes, equal the getters. The anchor was compared with `anchorOfX` at the block that recorded it.
+- Offline and live: every word of the live pool, registry and maker, read at the slots `state.ts` writes, equals what it writes. The registry, the strategy's balances and the wallet's balances come from `strategiesOf`, `rawBalances` and `balanceOf`. The pool's liquidity, ticks and bitmap have no getter on the PoolManager: they are compared with the recorded position. The anchor's word was compared with `anchorOfX` at the block that recorded it. Permit2's slot is written only for the visitor, so the router runs below are its check.
 - The PoolManager is overridden with `state`. On publicnode, drpc and mainnet.unichain.org a word the lab does not write (the owner, slot 0) reads as zero.
 - A stranger's position, 10,000 mUSDC into the opening state with no maker, through the real router:
 
