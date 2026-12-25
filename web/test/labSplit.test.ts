@@ -10,7 +10,7 @@ import { books } from '../src/log/sums.ts'
 import { basinsOf } from '../src/lab/basins.ts'
 import { fromSwap } from '../src/lab/model.ts'
 import { LAB_MAKERS, MAKER_PARAMS, overrides, strategyHash } from '../src/lab/state.ts'
-import { solve, split, tickAt, type LabState, type Venue } from '../src/lab/split.ts'
+import { piecewise, solve, split, tickAt, type LabState, type Venue } from '../src/lab/split.ts'
 import { FROZEN_FILE, frozenRecord } from './fixtures/frozen.ts'
 import { compareSlots } from './fixtures/p304/live.ts'
 
@@ -55,6 +55,8 @@ const venue = (v: { x: string; y: string; cap: string; feeE9: number }): Venue =
 describe('test_P304_splitVectors', () => {
   const vectors = <T>(name: string) => json<{ cases: T[] }>(`../../contracts/test/vectors/${name}.json`).cases
   it('every exact-input case of the reference model, equal', () => {
+    type Crossing = { name: string; mode: string; amount: string; allocPool: string; allocMaker: string
+      segments: { x: string; y: string; capIn: string; feeE9: number }[]; maker: { x: string; y: string; cap: string; feeE9: number } }
     // The committed v1 demo vectors are a real-number closed form, which the contracts match within amount / 1e9
     // (test_V201_matchesV1DemoClosedForm). The port is held to the reference model's integer solve of the same
     // inputs, which SplitMath mirrors to the wei (test/fixtures/p304/make.ts).
@@ -66,6 +68,12 @@ describe('test_P304_splitVectors', () => {
         assert.deepEqual(got, c.alloc.map(BigInt), c.name)
         cases++
       }
+    // A pool whose ranges are crossed, plus one maker: the pool's steps one at a time.
+    for (const c of vectors<Crossing>('pool_crossing').filter((c) => c.mode === 'in')) {
+      const pool = c.segments.map((s) => venue({ ...s, cap: s.capIn }))
+      assert.deepEqual(piecewise(pool, [venue(c.maker)], BigInt(c.amount)), [BigInt(c.allocPool), BigInt(c.allocMaker)], c.name)
+      cases++
+    }
     type Demo = { name: string; amount: string; closedForm: { allocPool: string; allocPriya: string }; poolVenue: { x: string; y: string; capIn: string; feeE9: number }; priya: { x: string; y: string; cap: string; feeE9: number } }
     for (const c of vectors<Demo>('v1_demo')) {
       const got = solve([venue({ ...c.poolVenue, cap: c.poolVenue.capIn }), venue({ ...c.priya, cap: c.priya.cap })], BigInt(c.amount))
@@ -75,7 +83,8 @@ describe('test_P304_splitVectors', () => {
       assert.ok((off < 0n ? -off : off) <= BigInt(c.amount) / 1_000_000_000n, c.name)
       cases++
     }
-    assert.equal(cases, 30)
+    // 30 in split_2v, split_3v, split_caps and pool_crossing, and 4 more in v1_demo.
+    assert.equal(cases, 34)
   })
 })
 

@@ -586,7 +586,7 @@ Entry format:
 ## 2026-12-25 · P3-04 · Adityaraj · C1: the data
 - **Done:** the second build with empty `/xray` and `/lab`; traces read, debts and steps; the seven recorded traces; the exact-input split in the browser, its overrides and its check on the router. Report: `docs/evidence/p3-04-inside.md`.
 - **Plan changes, as asked:** D-143 to D-154.
-- **The spec was wrong on one point:** two `v1_demo` vectors are real numbers and no integer port can equal them (D-155).
+- **Vectors:** the spec's 30 cases (26 split, 4 `pool_crossing`) are equal to the wei; `v1_demo`'s 4 are an extra, held to the integer solve (D-155, corrected at review: the spec did not name its files, and was not wrong).
 - **Carry-over, all pages:** a new property read of `deployments/unichain.json` in `chain/constants.ts` lands in every page's bundle; put a page's own addresses in its own module. `/maker` has 347 B left before its "Lab" link.
 - **Carry-over, C2 and C3:** the Lens stops walking the pool after 16 steps, a real swap does not; a claim about a swap past the liquidity needs the router's run. W2's two sentences, D-150's no-drpc receipts in the page, D-154's scale and `test_P304_words` are still to build.
 - **Next:** Adityaraj reviews the pushed code. Then C2, `/xray`.

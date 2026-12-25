@@ -52,8 +52,9 @@ Each is believed against a receipt from an endpoint other than drpc; receipts ne
 | Recorded exact-input swaps with a maker's part: legs, pool part, price after | 4 | 0 wei |
 | `ConfluenceLens.quote`, saved (statuses 0, 2, 3, 4, 5, 8, both directions) | 60 | 0 wei |
 | The real router by `eth_simulateV1`, live, on each of three endpoints | 30 each | 0 wei |
-| Exact-input vectors, `split_2v`, `split_3v`, `caps` | 26 | 0 wei |
-| Exact-input vectors, `v1_demo` | 4 | 0 wei from the integer solve; within `amount / 1e9` of the closed form (**D-155**) |
+| Exact-input vectors, `split_2v`, `split_3v`, `split_caps` | 26 | 0 wei |
+| Exact-input vectors, `pool_crossing`, through `piecewise` | 4 | 0 wei |
+| Extra: `v1_demo` | 4 | 0 wei from the integer solve; within `amount / 1e9` of the real-number closed form (D-155) |
 | Level test: seeded states | 458 checked, 42 skipped (status 8) | level within 1e-8 |
 
 - Every one of the four recorded swaps that qualifies opens in the lab with its own result, to the wei (D-152).

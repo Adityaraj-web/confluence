@@ -1111,9 +1111,9 @@ Measured on Dec 25, read-only.
 
 The scale is fixed by the lab's starting state: the pool's end in that direction, plus a margin. The reference's 0.036 is too low for mMUMB starts (up to 0.0422). A maker's limit above the top is not drawn as a line; its label sits at the top and says so, "5% limit, higher up". A lid is never drawn at a height that is not its own.
 
-## D-155 P3-04: what the port owes the v1 demo vectors (Dec 25, 2026; Claude, for Adityaraj's review)
+## D-155 P3-04: which vectors the port is held to (Dec 25, 2026; corrected at the C1 review)
 
-The spec says the port equals all 30 exact-input cases of `contracts/test/vectors/`. For two of them it cannot: `v1_demo.json`'s closed form is a real-number solve (`reference/gen_vectors.py`), and its two mMUMB cases differ from any integer solve by about 2e11 wei. The contracts' own test allows `amount / 1e9` (`test_V201_matchesV1DemoClosedForm`). So the port is held, to the wei, to the reference model's integer solve of the same inputs (saved in `web/test/fixtures/p304/v1-demo.json`), and, as the contracts are, to the closed form within `amount / 1e9`. The other 26 cases are equal to the vectors as written. Against the Lens and the router nothing is allowed: 0 wei.
+The spec's "all 30 exact-input cases in `contracts/test/vectors/`" are `split_2v`, `split_3v` and `split_caps` (26) and `pool_crossing` (4); the spec did not name its files. All 30 are equal to the wei, the crossing ones through `piecewise`. The test also takes the four cases of `v1_demo.json` as an extra, 34 in all. Those are not held as written: their closed form is a real-number solve (`reference/gen_vectors.py`), and the two mMUMB cases differ from any integer solve by about 2e11 wei. So they are held, to the wei, to the reference model's integer solve of the same inputs (`web/test/fixtures/p304/v1-demo.json`), and, as the contracts are (`test_V201_matchesV1DemoClosedForm`), to the closed form within `amount / 1e9`. Against the Lens and the router nothing is allowed: 0 wei. This entry first said the spec was wrong; it had taken `v1_demo` for part of the 30.
 
 ## D-156 P3-04: the steps of a partly refused swap (Dec 25, 2026; Adityaraj, at the C1 review)
 

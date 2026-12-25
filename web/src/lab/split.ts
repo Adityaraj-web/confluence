@@ -261,7 +261,7 @@ export function solve(venues: readonly Venue[], amount: bigint): bigint[] {
 
 /** The pool's segments one at a time with the makers, until the pool's share ends inside one (SplitMath
  *  _solvePiecewise). `[0]` is the pool's whole input. */
-function piecewise(pool: Venue[], makers: Venue[], amount: bigint): bigint[] {
+export function piecewise(pool: Venue[], makers: Venue[], amount: bigint): bigint[] {
   if (pool.length === 0) return solve([{ x: 0n, y: 0n, feeE9: 0n, cap: MAX_UINT }, ...makers], amount)
   let prefix = 0n
   let remaining = amount
