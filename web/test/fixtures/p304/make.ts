@@ -10,11 +10,12 @@ import { execFileSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { concatHex, decodeFunctionResult, encodeFunctionData, numberToHex } from 'viem'
+import deployments from '../../../../deployments/unichain.json' with { type: 'json' }
 import { aquaAbi } from '../../../src/abi/aqua.ts'
 import { hookReadAbi } from '../../../src/abi/hook.ts'
 import { lensAbi } from '../../../src/abi/lens.ts'
 import {
-  AQUA, ENDPOINTS, HOOK, LENS, MAKER, POOL_ID, POOL_KEY, POOL_MANAGER, POSITION, ROUTER, SPLITTER, STRATEGY, TOKENS, TRACE_ENDPOINT,
+  AQUA, ENDPOINTS, HOOK, LENS, MAKER, POOL_ID, POOL_KEY, POOL_MANAGER, POSITION, ROUTER, STRATEGY, TOKENS, TRACE_ENDPOINT,
 } from '../../../src/chain/constants.ts'
 import type { Hex } from '../../../src/chain/reader.ts'
 import { decodeAnchor } from '../../../src/log/anchor.ts'
@@ -84,7 +85,7 @@ if (wanted('traces')) {
   if (plan.length !== 36) throw new Error(`a plan of ${plan.length} words`)
   // Returns the 36 words that follow it: CODECOPY from byte 12, RETURN.
   const stub = concatHex(['0x610480600c5f396104805ff3', ...plan.map((w) => numberToHex(w, { size: 32 }))])
-  save('refused.json', await replayed(opening(amount, [one]), { address: SPLITTER, code: stub }))
+  save('refused.json', await replayed(opening(amount, [one]), { address: deployments.contracts.splitter.address as Hex, code: stub }))
 }
 
 if (wanted('lens')) {
@@ -112,8 +113,17 @@ if (wanted('lens')) {
     const emaTickX = kind === 2 ? (BigInt(tick) << 16n) + BigInt(rnd(900) - 450) * 65536n : null
     return { state, emaTickX }
   }
+  // Twin makers whose reserve divides by the fee's 997: their shares are whole numbers as real numbers, so these two
+  // states alone show which way the solve rounds its sums (S2 up: each share one unit short, the pool takes the rest).
+  const twins = (count: number, amount: bigint) => ({
+    state: {
+      ...opening(amount, Array.from({ length: count }, () => ({ x: 997n * 10n ** 8n, y: (997n * 10n ** 20n * 103n) / 100n }))),
+      bandBps: 500,
+    },
+    emaTickX: null,
+  })
   // Chosen so that every status the port can give is there, in both directions.
-  const chosen: ReturnType<typeof candidate>[] = []
+  const chosen: ReturnType<typeof candidate>[] = [twins(2, 2_000_000n), twins(3, 30_000_000n)]
   const seen = new Map<number, number>()
   for (let tried = 0; chosen.length < 60; tried++) {
     if (tried === 4_000) throw new Error(`after ${tried} states: ${[...seen].map(([s, n]) => `${s}: ${n}`).join(', ')}, ${chosen.length} chosen`)
