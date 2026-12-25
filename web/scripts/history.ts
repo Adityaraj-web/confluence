@@ -6,7 +6,7 @@
 // Run: pnpm --dir web history          (continues from the record's block)
 //      pnpm --dir web history --full   (from the hook's deploy block)
 // UNICHAIN_RPC_URL from the shell if set; it must serve old blocks and 1,000 of logs.
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { toEventSelector } from 'viem'
 import { getBlock, getTransaction, getTransactionReceipt, readContract } from 'viem/actions'
 import dep from '../../deployments/unichain.json' with { type: 'json' }
@@ -18,6 +18,7 @@ import type { Hex } from '../src/chain/reader.ts'
 import { filledLegs, ofThisPool, readRecord, type RecordFile } from '../src/log/row.ts'
 import { books, difference, type Pair } from '../src/log/sums.ts'
 import { disagreement, scan, scanClient, scanHead, walked, type Entry } from './scan.ts'
+import { saveTraces, traceFile } from './traces.ts'
 
 const FILE = new URL('../src/data/history.json', import.meta.url)
 const deployed = dep.contracts.hook.block
@@ -158,3 +159,8 @@ for (const slot of record.registry) {
 
 writeFileSync(FILE, JSON.stringify(history, null, 1) + '\n')
 console.log(`wrote src/data/history.json: ${events.length} events, ${record.rows.length} swaps, read at block ${head.number}`)
+
+// A trace for each new swap (D-137). The record is written whether drpc answers or not; the page asks the chain for
+// a swap left without one, and `pnpm --dir web run traces` fills the gap.
+const left = await saveTraces([...new Set(record.rows.map((r) => r.tx))].filter((tx) => !existsSync(traceFile(tx))))
+if (left.length > 0) console.log(`left without a trace: ${left.join(', ')}`)
