@@ -1,0 +1,63 @@
+/* /lab, from docs/design/p3-04-xray-lab.html. The frame, the heading and the slip are the activity page's; here the
+   amount, the basins, their controls and the contracts' line. */
+@import "../activity/activity.css";
+
+#lab .two{display:grid;grid-template-columns:minmax(0,820px) minmax(0,430px);grid-template-rows:auto 1fr;grid-template-areas:'tank ask' 'tank rest';justify-content:space-between;gap:0 clamp(40px,5vw,96px);margin-top:clamp(16px,2.8vh,28px)}
+.ask{grid-area:ask} .tankside{grid-area:tank} .rest{grid-area:rest}
+.q{color:var(--ink-2);font-size:17px}
+.live{max-width:none}
+
+input[type=range]{appearance:none;width:100%;height:44px;background:none;margin:0;display:block;cursor:grab}
+input[type=range]::-webkit-slider-runnable-track{height:10px;background:linear-gradient(90deg,var(--jade) 0 var(--s,55%),var(--silt) var(--s,55%) 100%) 0/var(--v,33%) 100% no-repeat,repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 10%) 0 100%/100% 5px no-repeat,var(--bed)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:16px;height:30px;margin-top:-10px;background:var(--ink);border-radius:2px;border:0}
+input[type=range]::-moz-range-track{height:10px;background:linear-gradient(90deg,var(--jade) 0 var(--s,55%),var(--silt) var(--s,55%) 100%) 0/var(--v,33%) 100% no-repeat,var(--bed)}
+input[type=range]::-moz-range-thumb{width:16px;height:30px;background:var(--ink);border-radius:2px;border:0}
+
+.pay{display:flex;align-items:baseline;justify-content:space-between;border-bottom:3px solid var(--ink);container-type:inline-size}
+.pay input{--big:clamp(40px,3.7vw,54px);font:700 var(--big)/1 var(--road);font-variant-numeric:tabular-nums;letter-spacing:-.025em;flex:1 1 0;min-width:0;border:0;background:none;color:inherit;padding:4px 0 0;outline:0}
+/* Every digit of a recorded swap's amount is shown: the longer it is, the smaller. */
+.pay input{font-size:min(var(--big),calc((100cqi - 90px) / var(--n) / .57))}
+.pay span{font-weight:600;font-size:20px}
+.pay:focus-within{outline:3px solid var(--ink);outline-offset:3px;border-radius:2px}
+.youget{margin-top:6px}
+.got{font:700 clamp(34px,3vw,44px)/1.05 var(--road);letter-spacing:-.022em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.got small{font-size:.46em;font-weight:600;letter-spacing:0;margin-left:.3em}
+.gain{margin-top:6px;font-size:17px;min-height:2.9em} .gain b.more{color:var(--jade)} .gain b.no{color:var(--stake)} .gain b.q{color:var(--ink)}
+#lslip{margin-top:12px} dl.slip .q{color:var(--ink-2);font-weight:400}
+
+.axis{font-size:16px;color:var(--ink-2);margin-bottom:4px}
+#tank{display:block;width:100%}
+.tankbox{position:relative}
+#addm{position:absolute;transform:translate(-50%,-50%);background:var(--land);white-space:nowrap}
+#addm:hover{background:var(--ink)}
+
+/* Under their basins where they fit; otherwise two to a row. */
+.ctls{margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 26px}
+.ctls.placed{position:relative;display:block;height:104px}
+.ctls.placed .ctl{position:absolute;top:0}
+.ctl label{display:flex;justify-content:space-between;gap:10px;font-size:16px;align-items:baseline} .ctl b{font-weight:650;white-space:nowrap} .ctl span{color:var(--ink-2);white-space:nowrap}
+.ctl.j b{color:var(--jade)} .ctl.s b{color:var(--silt-ink)}
+.ctl .off{border:0;padding:4px 0;min-height:32px;font-weight:400;font-size:15px;text-decoration:underline;text-underline-offset:.22em;color:var(--ink-2)}
+.ctl .off:hover{background:none;color:var(--ink)}
+.lim{margin-top:16px}
+
+.again-link{border:0;border-radius:2px;padding:0;min-height:24px;font:inherit;text-decoration:underline;text-underline-offset:.22em;color:inherit}
+.again-link:hover{background:none;color:var(--ink)}
+.chk{max-width:none;margin-top:14px;padding-top:12px;border-top:3px solid var(--ink);font-size:16px;min-height:4.6em;overflow-wrap:anywhere}
+.chk b,.chk span{display:block} .chk span{color:var(--ink-2)} .chk.ok b{color:var(--jade)} .chk.bad b{color:var(--stake)}
+
+/* On a short screen beside the drawing, the column is set closer, so that the limit stays in view. */
+@media (min-width:1061px) and (max-height:800px){
+  #lab .two{margin-top:12px}
+  .pay input{--big:40px} .got{font-size:34px} .youget{margin-top:0} .gain{margin-top:2px;min-height:0;line-height:1.4}
+  #lslip{margin-top:8px;line-height:1.3} #lslip dt,#lslip dd{padding:5px 0 3px} .lim{margin-top:8px} .chk{margin-top:8px;padding-top:8px}
+}
+@media (max-width:1060px){
+  #lab .two{grid-template-columns:minmax(0,760px);grid-template-rows:none;grid-template-areas:'ask' 'tank' 'rest'}
+  .tankside{margin-top:26px} .rest{margin-top:18px}
+}
+@media (max-width:700px){
+  .tankside{margin-top:22px} .rest{margin-top:10px}
+  .ctls{grid-template-columns:minmax(0,1fr)}
+  #addm{position:static;transform:none;margin-top:12px}
+}

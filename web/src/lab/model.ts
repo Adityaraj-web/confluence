@@ -210,3 +210,6 @@ export function typed(text: string, lab: Lab): { amount: bigint; inRange: boolea
   const held = amount < low ? low : amount > high ? high : amount
   return { amount: held, inRange: held === amount }
 }
+
+/** The one limit of the makers: 0.5% to 5%, in basis points. */
+export const limitValues: Values = { min: 50, max: 500, step: () => 50 }
