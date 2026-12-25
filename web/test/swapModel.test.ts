@@ -148,4 +148,21 @@ describe('test_P302_staleQuote: the answer on screen is for another amount than 
     // A rehearsal reads its own quote, so it need not wait.
     assert.equal(model(input({ recordedAt: 1_797_935_593 })).step.waiting, false)
   })
+
+  it('test_P305_waiting: on a low window a long wait is said in the alert’s place; an alert already there stays', () => {
+    const since = 1_797_900_000n
+    const late = (over: Partial<ModelInput>) => {
+      const m = model(input({ wallet: { chainId: 130, account: dep.demo.trader }, now: since + 60n, ...over }))
+      return [plain(m.alert), plain(m.step.line)]
+    }
+    const sent = { kind: 'swap', phase: 'sent', since } as const
+    const asked = { kind: 'swap', phase: 'wallet', since } as const
+    assert.deepEqual(late({ pending: sent, low: true }), ['Still waiting.', ''])
+    assert.deepEqual(late({ pending: asked, low: true }), ['Nothing showing? Open your wallet.', ''])
+    assert.deepEqual(late({ pending: sent }), ['', 'Still waiting.'])
+    // Before the minute is up there is nothing to raise.
+    assert.deepEqual(late({ pending: sent, low: true, now: since + 59n }), ['', 'Sent. Waiting for the next block.'])
+    assert.deepEqual(late({ pending: sent, low: true, wallet: null, noWallet: 'No wallet in this browser.' }),
+      ['No wallet in this browser.', 'Still waiting.'])
+  })
 })
