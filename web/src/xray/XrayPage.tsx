@@ -160,7 +160,6 @@ function Replay({ loaded }: { loaded: Extract<Loaded, { kind: 'replayed' }> }) {
     ? trace.calls.filter((c) => step.stretches.some(([a, b]) => c.place >= a && c.place <= b))
     : trace.calls
   const label = `${trace.calls.length} calls, ${1 + trace.calls.reduce((d, c) => Math.max(d, c.depth), 0)} deep.`
-    + (debts.open.length ? '' : ' Every debt to the pool ends at zero.')
 
   return (
     <div id="xbody">

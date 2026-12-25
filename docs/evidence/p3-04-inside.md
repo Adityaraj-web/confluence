@@ -115,7 +115,7 @@ Eight, each applied, caught and restored.
 | `/swap` | 154,588 | 185,000 |
 | `/activity` | 127,826 | 130,000 |
 | `/maker` | 129,653 | 130,000 |
-| `/xray` | 109,186 | 130,000 |
+| `/xray` | 109,163 | 130,000 |
 | `/lab` (empty) | 67,973 | 130,000 |
 
 Record 2,006 (limit 60,000); largest trace 3,119 (limit 8,000); fonts 81,140 (limit 90,000). Every file the four old pages serve is byte-identical to a build of `main`.
