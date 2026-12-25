@@ -166,7 +166,11 @@ test('test_P304_labChange: each control, a maker added and taken out, and back t
   await expect(got(page)).not.toHaveText('991.5498mMUMB')
   await expect(page.locator('.live')).toContainText('the day it opened')
 
-  // The limit, the pool and the maker.
+  // The limit, the pool and the maker. The scale is the starting state's (D-154): none of them moves it.
+  const scale = () => page.locator('#tank g[font-size] > g').evaluateAll((all) =>
+    all.map((g) => `${g.textContent} ${g.querySelector('text')!.getAttribute('y')}`))
+  const before = await scale()
+  expect(before.length).toBeGreaterThan(5)
   await press('rlim', 'ArrowLeft')
   await expect(page.locator('#lim span')).toHaveText('1.5%')
   await expect(page.locator('.live')).toContainText('Start again')
@@ -174,6 +178,7 @@ test('test_P304_labChange: each control, a maker added and taken out, and back t
   await expect(holds(page)).toHaveText(['2,600 mMUMB', '100,000 mMUMB'])
   await press('stock-1', 'ArrowLeft')
   await expect(holds(page)).toHaveText(['2,600 mMUMB', '95,000 mMUMB'])
+  expect(await scale()).toEqual(before)
   await page.getByRole('button', { name: 'Start again' }).click()
   await expect(holds(page)).toHaveText(['2,500 mMUMB', '100,000 mMUMB'])
   await expect(paid(page)).toHaveValue('1,000')
