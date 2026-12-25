@@ -622,3 +622,14 @@ Entry format:
 - **Lighthouse on the preview** (Adityaraj, before this checkpoint): accessibility 100 on both pages; performance 85 on `/xray` mobile (the footer, D-167) and 87 on `/lab` desktop (cause not found; to be measured again on the live site).
 - **Leftover for P3-05:** at phone widths Home's waiting "1,000" plate can cover the foot of "The trader pays in". It is on `main` already, and was not fixed here.
 - **Next:** Adityaraj looks. Then part 2: one live swap from their phone, its X-ray before `history`, then `history` with its trace, `watch` at 0, and the PR.
+
+## 2026-12-25 · P3-04 · Adityaraj · C4, part 2: the live swap, and the wrap-up
+- **C4 part 1 accepted.**
+- **Done:** Adityaraj swapped 200 mMUMB for 201.915382 mUSDC on the preview, block 67,472,118, and opened it in `/xray` before it was recorded. Port, Lens and chain equal to the wei; `history` added it with its trace (8 swaps, 8 traces, 17 events), `watch` exits 0, `pool` has nothing to do, the maker's books add up (D-169).
+- **Fixed in the record:** D-167's first figures were from a local build at the review, not from Lighthouse on the preview.
+- **Closed:** [VERIFY] 7, on the preview. P3-03's "an arriving swap has not been seen on a real phone".
+- **Open:** Lighthouse on `/lab` desktop, on the live site. `/xray` mobile scored 85 before D-167, and no later figure is recorded.
+- **Leftover for P3-05:** the phone plate on Home.
+- **Checks:** unit 518; live 35 of 35, after `test_P302_rehearsalLive` timed out on publicnode in the run before; e2e 149 of 151 in the full run, and `test_P301_pausePersists` and `test_P304_links` each passed alone.
+- **Watch:** on a loaded machine `test_P304_links` can pass its 30 s limit, and `test_P301_pausePersists` can see one more frame 1.5 s after the pause (19 for 18); in part 1 it also passed the limit.
+- **Next:** Adityaraj opens P3-04's PR. Then P3-05.

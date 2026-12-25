@@ -258,3 +258,103 @@ No other assertion changed. The lab's test helper `built` took a fifth argument.
 ## Not done here
 - [VERIFY] 7, that `/xray` and `/lab` open on a preview without a trailing slash, is open: Adityaraj checks it on the new preview.
 - Part 2: the live swap, its X-ray before `history`, `history`, `watch`, the PR.
+
+# P3-04 C4, part 2: the live swap
+
+25 December 2026. Adityaraj swapped from `/swap` on the preview, on a laptop, with `/activity` open on a phone, and reports that everything was as expected. He then opened the swap in `/xray` before `history` had run, and it drew completely. Claude Code read the chain only.
+
+| | |
+| --- | --- |
+| Transaction | [`0x964f8196…37596a0da`](https://uniscan.xyz/tx/0x964f8196acbb3403172c47a53601b67d6b2abd763b9c7560362b34037596a0da), block 67,472,118, 17:41:17 UTC |
+| Paid | 200.000000000000000000 mMUMB, exact input |
+| Got | 201.915382 mUSDC |
+| The maker's leg, FILLED | 110.355724571960255109 mMUMB in, 111.412694 mUSDC out (55% of what was paid) |
+| The pool | 89.644275428039744891 mMUMB in, 90.502688 mUSDC out |
+| The pool alone, from the swap's log | 201.640994 mUSDC |
+| `ConfluenceLens.quote` at block 67,472,117 | `totalOut` is what the trader got; the leg and the pool's part are the swap's; `poolOnlyOut` 201.640994 mUSDC |
+| The port, from the pool and the maker at block 67,472,117 | what was got, the maker's leg, the pool's part and the price after: the same to the wei |
+| Beyond the pool alone | 0.274388 mUSDC; the page says "0.2743 more than the pool alone" |
+| The maker's price, net of its fee | 11.65 bps from the block's opening price (limit 200) |
+| Gas | 387,136 used of a limit of 2,539,907; 0.000000583 ETH, of which 0.000000002 is the L1 fee |
+| The trace | 53 calls, 8 deep as the page counts (C1's table, counting from 0, says 7 for the others); every debt back to zero; both `exttload` answers equal |
+
+A separate run of the port from the record's last state (block 67,400,788) had given the same 201.915382 mUSDC out and 110.3557 mMUMB in for the maker: no swap came between.
+
+**Before it was recorded,** the page's own loader, run here against the real endpoints, replayed it and believed the replay, with the record not holding the swap.
+
+### The maker's books
+
+| | mUSDC | mMUMB |
+| --- | ---: | ---: |
+| Brought, 21 December | 100,000.000000 | 100,000.000000000000000000 |
+| On chain at block 67,472,117 | 100,687.398974 | 99,322.958256601375204856 |
+| This swap's leg | −111.412694 | +110.355724571960255109 |
+| So it should hold, after seven fills | 100,575.986280 | 99,433.313981173335459965 |
+| On chain at block 67,472,118 | 100,575.986280 | 99,433.313981173335459965 |
+
+### The record and the check
+
+`pnpm --dir web history`:
+
+```
+walk and scan agree: 1 swaps from 67400789 to 67472493
+books of 0xe4B6175C1549A20c57919c0EC776f50907FC61DD: they add up to the last digit
+wrote src/data/history.json: 17 events, 8 swaps, read at block 67472493
+wrote public/traces/0x964f8196acbb3403172c47a53601b67d6b2abd763b9c7560362b34037596a0da.json
+```
+
+Then `pnpm --dir web watch`, exit 0:
+
+```
+Blocks 67472494 to 67472514: 0 swaps since the record.
+The walk and the log scan agree.
+No maker churned.
+The demo pool needs no repair.
+All clear.
+```
+
+And `pnpm --dir web pool`, exit 0:
+
+```
+block 67,472,523
+pool tick 276209 (centre 276324); the maker’s own price is at tick 276210
+maker: in
+Nothing to do.
+```
+
+- The first 15 events, `demo`, `makers`, `registry`, `times` and `opened` are as they were; two events are added. The seven older traces are byte for byte unchanged.
+- The new trace is 2,855 B gzipped (limit 8,000). It equals drpc's after trimming, read again after it was saved. The sender's address is in none of the eight traces nor in the record, and the permit's signature is zeroed.
+- Its steps, names, places and gas pass the unit tests' assertions, run on it once by hand. `/lab` opens on it with its own result, to the wei: the fifth recorded swap it can do that for.
+
+### Sizes after `history` (JavaScript, gzip, bytes)
+
+| Page | Now | Limit |
+| --- | ---: | ---: |
+| `/` | 141,501 | 146,000 |
+| `/swap` | 154,602 | 185,000 |
+| `/activity` | 127,861 | 130,000 |
+| `/maker` | 129,668 | 130,000 |
+| `/xray` | 111,267 | 130,000 |
+| `/lab` | 123,981 | 130,000 |
+
+Record 2,159 (limit 60,000); 8 traces, largest 3,119 (limit 8,000); fonts 81,140 (limit 90,000).
+
+### Checks
+- `test` 518 of 518; `typecheck`, `lint`, `build` clean.
+- `run test:live`, alone, whole output kept: 34 of 35, then 35 of 35.
+  - The first run's failure: `test_P302_rehearsalLive`, `unichain-rpc.publicnode.com: get 1,000 mUSDC`, "The request took too long to respond": the endpoint did not answer an `eth_call`, so nothing was compared. It was run again, as Adityaraj allows for no answer.
+  - The earlier run of part 1 also failed 1 of 35, and that test's name was lost. Nothing says whether it was this one.
+- `e2e`, alone: 149 of 151, in 36.5 minutes against 25.6 the time before. Each of the two was then run once, alone, and passed. No test was changed.
+
+| Test | In the full run | Alone |
+| --- | --- | --- |
+| `test_P301_pausePersists` | the river had been drawn 19 times where 18 were expected, 1.5 s after the pause | passed, 16.2 s |
+| `test_P304_links` (into `/xray` and `/lab`) | passed its 30 s limit while resizing the window | passed, 17.7 s |
+
+- `git diff main --stat -- contracts scripts deployments reference` is empty.
+
+## Closed and open
+- **Closed, [VERIFY] 7:** Adityaraj opened `/xray` and `/lab` on the preview without a trailing slash, and reports that "See inside it", Home's two links, "Lab" and the footer on a phone all passed.
+- **Closed, from P3-03:** an arriving swap had not been seen on a real phone. It has now.
+- **Open:** Lighthouse on `/lab` desktop, to be measured on the live site (87 on the preview). `/xray` mobile scored 85 on the preview before D-167, and no later figure is recorded; the targets are 90 mobile and 95 desktop.
+- **Open, P3-05:** Home's waiting "1,000" plate can cover the foot of "The trader pays in" at phone widths.

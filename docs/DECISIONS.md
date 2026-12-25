@@ -1170,7 +1170,7 @@ Chosen while building:
 
 ## D-167 P3-04: the footer waits while `/xray` and `/lab?tx=` load (Dec 25, 2026; Adityaraj, at C4)
 
-While there was nothing to draw, the page was short, so the footer was on the screen and then jumped down. Lighthouse on the preview: layout shift 0.103 at 412x823 and 0.027 at 1350x940 on `/xray`.
+While there was nothing to draw, the page was short, so the footer was on the screen and then jumped down. Measured on a local build at the review: layout shift 0.103 at 412x823 and 0.027 at 1350x940 on `/xray`.
 
 - `main` is at least `100svh` tall while it loads: `/xray` under "Reading the record…" and over the empty bed, `/lab?tx=` under "Reading the record…". A page that ends short (no swap, no receipt, no answer, no record) is not held open.
 - Measured with the record and the trace each held back 400 ms, before and after, at 412x823 and 1350x940: `/xray` 0.135 and 0.032, after 0.001 and 0.002; `/lab?tx=` 0.036 and 0.001, after 0.001 and 0.001.
@@ -1180,3 +1180,10 @@ While there was nothing to draw, the page was short, so the footer was on the sc
 - **`/activity`'s slip:** "See inside it" first on the slip's last line, before "Try the same swap", and alone there for a swap too small to try again.
 - **Home:** "See the real one, call by call" and "Change the numbers" between "Follow the 1,000" and its scene, in the heading's column; one above the other on a phone. The hero and both headings stand where they did.
 - **Headers:** "Lab" after "Maker". On `/swap` it has no `keep` class and is hidden under 1024 px (D-128). `/xray` has no header link of its own, so none is marked there.
+
+## D-169 P3-04: C4, the live swap (Dec 25, 2026; Adityaraj)
+
+- **The swap:** 200 mMUMB for 201.915382 mUSDC, `0x964f8196…`, sent by Adityaraj from a laptop on the preview with `/activity` open on a phone, and opened in `/xray` before `history` ran. Figures: `docs/evidence/p3-04-inside.md`.
+- **Checked before it was recorded:** the port, given the pool and the maker as the chain held them one block before, equals the chain to the wei, and so does `ConfluenceLens.quote` at that block.
+- **[VERIFY] 7:** `/xray` and `/lab` open on the preview without a trailing slash.
+- **No test changes with the record** (D-134): those with exact figures read the frozen copy. The new swap's trace and lab state were held to the same assertions once, by hand.

@@ -66,6 +66,8 @@ The first swap seen arriving on the page was [`0xbd479a51…719ebb1c`](https://u
 
 [`/lab`](https://confluence-app.vercel.app/lab) works out the best split in the browser as the pool, the makers and the amount change, then has the real contracts run that swap on an overridden copy of their state and says whether they give the same, to the last digit. Nothing is sent. The port equals `ConfluenceLens.quote` on 60 saved states and the recorded exact-input swaps, to the wei: [`docs/evidence/p3-04-inside.md`](docs/evidence/p3-04-inside.md).
 
+The first swap opened in `/xray` before it was recorded was [`0x964f8196…37596a0da`](https://uniscan.xyz/tx/0x964f8196acbb3403172c47a53601b67d6b2abd763b9c7560362b34037596a0da): 200 mMUMB for 201.915382 mUSDC, 0.274388 more than the pool alone, with the port, the Lens one block before and the chain equal to the wei.
+
 Transactions, constructor arguments and compiler settings are in [`deployments/unichain.json`](deployments/unichain.json); the runbook is [`docs/DEPLOY.md`](docs/DEPLOY.md). Blockscout shows a partial match: the code is identical, the metadata hash is not reproducible there (D-54).
 
 ## v2 (Phase 1: the protocol)
@@ -270,7 +272,7 @@ pnpm --dir scripts run typecheck
 # web
 pnpm --dir web test                                      # 518 unit tests, no chain
 pnpm --dir web e2e                                       # 151 browser tests, every RPC answer and wallet mocked
-pnpm --dir web run test:live                             # 14 read-only checks against Unichain
+pnpm --dir web run test:live                             # 35 read-only checks against Unichain
 pnpm --dir web run test:fork                             # the wallet's path on a local anvil fork (needs UNICHAIN_RPC_URL)
 (cd contracts && FOUNDRY_PROFILE=faucet forge test)      # 11 faucet tests on a fork of Unichain
 python3 -m unittest reference/test_live_quote.py         # the recorded state against the reference model

@@ -166,5 +166,5 @@ Lighthouse, taken by Adityaraj before the five C4 commits `de6485b` to `870d87c`
 | Accessibility | 100 | 100 |
 | Performance | 95 (target 90) | 99 (target 95) |
 
-An arrival has been seen on a real laptop. It has **not** been seen on a real phone.
+An arrival has been seen on a real laptop. It has **not** been seen on a real phone. (Seen on one on 25 December, at P3-04's C4: `p3-04-inside.md`.)
 
