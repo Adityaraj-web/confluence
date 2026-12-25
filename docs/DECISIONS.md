@@ -1114,3 +1114,7 @@ The scale is fixed by the lab's starting state: the pool's end in that direction
 ## D-155 P3-04: what the port owes the v1 demo vectors (Dec 25, 2026; Claude, for Adityaraj's review)
 
 The spec says the port equals all 30 exact-input cases of `contracts/test/vectors/`. For two of them it cannot: `v1_demo.json`'s closed form is a real-number solve (`reference/gen_vectors.py`), and its two mMUMB cases differ from any integer solve by about 2e11 wei. The contracts' own test allows `amount / 1e9` (`test_V201_matchesV1DemoClosedForm`). So the port is held, to the wei, to the reference model's integer solve of the same inputs (saved in `web/test/fixtures/p304/v1-demo.json`), and, as the contracts are, to the closed form within `amount / 1e9`. The other 26 cases are equal to the vectors as written. Against the Lens and the router nothing is allowed: 0 wei.
+
+## D-156 P3-04: the steps of a partly refused swap (Dec 25, 2026; Adityaraj, at the C1 review)
+
+When some fills are refused and not all, a refused fill's Guard stretch ends with its own approval's reset. What the hook does after the last fill's reset (sync, transfer and settle, for what did not fill and for what was bought) is part of Maker pays, whichever maker was refused. A refused fill's input is what the hook approved for it: the gross input in both modes, where the router's `amount` is the output for exact output. Fixtures made as in D-146: a refused exact-output fill, and three makers with only the last refused.

@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
 import { toFunctionSelector, toEventSelector } from 'viem'
 import dep from '../../deployments/unichain.json' with { type: 'json' }
-import { POOL_ID, POOL_MANAGER, ROUTER, UNIVERSAL_ROUTER } from '../src/chain/constants.ts'
+import { HOOK, POOL_ID, POOL_MANAGER, ROUTER, UNIVERSAL_ROUTER } from '../src/chain/constants.ts'
 import type { Hex } from '../src/chain/reader.ts'
 import { netOfFee, bandAt, execPrice, awayBps } from '../src/chain/guard.ts'
 import { filledLegs } from '../src/log/row.ts'
@@ -22,7 +22,9 @@ const receipts = json<Record<string, RawLog[]>>('./fixtures/p304/receipts.json')
 const three = json<RawCall>('./fixtures/p304/three.json')
 const refused = json<RawCall>('./fixtures/p304/refused.json')
 const refusedOut = json<RawCall>('./fixtures/p304/refused-out.json')
-const ALL = [...ROWS.map((r) => [r.tx, raw(r.tx)] as const), ['three', three], ['refused', refused], ['refused-out', refusedOut]] as const
+const lastRefused = json<RawCall>('./fixtures/p304/last-refused.json')
+const ALL = [...ROWS.map((r) => [r.tx, raw(r.tx)] as const), ['three', three], ['refused', refused], ['refused-out', refusedOut],
+  ['last-refused', lastRefused]] as const
 
 const exactIn = ROWS.filter((r) => r.exactIn && filledLegs(r.legs).length > 0).at(-1)!
 const exactOut = ROWS.find((r) => !r.exactIn)!
@@ -158,6 +160,24 @@ describe('test_P304_steps', () => {
     // The plan's words: the pool's part, six statuses, then the six legs' inputs.
     const plan = readTrace(refusedOut).calls.find((c) => FUNCTIONS[c.selector]?.startsWith('planExactOut('))!
     assert.equal(swap.fills[0]!.amountIn, BigInt(`0x${plan.output.slice(2 + 64 * 7, 2 + 64 * 8)}`))
+  })
+  it('some refused: its guard stretch ends with its own reset, and what the hook pays afterwards is Maker pays', () => {
+    for (const traced of [failing(three, 2), lastRefused]) {
+      const { calls } = readTrace(traced)
+      const swap = stepsOf(readTrace(traced))!
+      assert.deepEqual(swap.fills.map((f) => f.ok), [true, true, false])
+      assert.deepEqual(swap.steps.map((s) => s.id), ['ask', 'plan', 'borrow', 'guard', 'pays', 'pool', 'settle'])
+      const stretches = (id: StepId) => swap.steps.find((s) => s.id === id)!.stretches
+      const named = (c: Call, name: string) => FUNCTIONS[c.selector]?.startsWith(`${name}(`) === true
+      const byHook = (name: string, after: number) => calls.filter((c) => c.from === HOOK.toLowerCase() && named(c, name) && c.place > after)
+      const third = calls.filter((c) => c.to === ROUTER.toLowerCase() && named(c, 'swap'))[2]!
+      const [reset] = byHook('approve', third.end)
+      assert.equal(stretches('guard').at(-1)![1], reset!.place)
+      for (const call of [...byHook('sync', reset!.place), ...byHook('settle', reset!.place)])
+        assert.ok(stretches('pays').some(([a, b]) => call.place >= a && call.place <= b), `place ${call.place} is not in Maker pays`)
+    }
+    const pays = stepsOf(readTrace(failing(three, 2)))!.steps.find((s) => s.id === 'pays')!
+    assert.ok(pays.stretches.some(([a, b]) => a <= 87 && 87 <= b), 'the hook’s settle at place 87')
   })
   it('a refusal that is not the guard’s is not called one', () => {
     const other = copy(refused)

@@ -134,6 +134,12 @@ export function stepsOf(trace: Trace): Swap | null {
     } else if (allRefused && i === fills.length - 1) {
       add('guard', start, fill.call.end)
       add('back', fill.call.end + 1, pool - 1)
+    } else if (!fill.ok && !allRefused) {
+      // Refused among fills that went on: the stretch ends with its own approval's reset. What the hook does after the
+      // last one (it pays back what did not fill and pays in what did) is Maker pays (D-156).
+      const reset = inHook.find((c) => named(c, 'approve') && c.place > fill.call.place)!
+      add('guard', start, reset.end)
+      add('pays', reset.end + 1, next - 1)
     } else add('guard', start, next - 1)
   })
   add('pool', pool, swap.end)

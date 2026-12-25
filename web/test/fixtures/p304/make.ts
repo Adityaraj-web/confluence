@@ -1,9 +1,10 @@
 // Writes this folder's fixtures from the live chain. Read-only: eth_call, getStorageAt, receipts and drpc's replays;
-// nothing is signed or sent. Run from web/: node --import tsx test/fixtures/p304/make.ts [receipts traces out lens chain demo]
+// nothing is signed or sent. Run from web/: node --import tsx test/fixtures/p304/make.ts [receipts traces out last lens chain demo]
 //   receipts.json  the recorded swaps' receipt logs, traders' addresses replaced
 //   three.json, refused.json  debug_traceCall of two swaps that never happened: three makers, and a fill the guard
 //                  refuses (only the splitter is replaced, by a stub that plans too much: D-146)
 //   refused-out.json  the same for exact output (part `out`)
+//   last-refused.json  three makers, of which only the last is refused (part `last`)
 //   lens.json      60 lab states and the Lens's answers
 //   chain.json     the live state, the words its storage slots held, and what `balanceOf` said
 //   v1-demo.json   the reference model's integer solve of the v1 demo vectors (the committed ones are real numbers)
@@ -109,6 +110,14 @@ if (wanted('out')) {
   save('refused-out.json', await replayed(
     opening(0n, [one]), planning(false, asked, [{ specified: leg, other: input }]), { amount: asked, bound: 10_000n * 10n ** 6n },
   ))
+}
+
+if (wanted('last')) {
+  // Three makers: two planned as the contracts fill them in three.json, the third 2,400 mUSDC, past its limit.
+  const [one, fair, leg] = [stock(100_000n), 1_048_808_076n, 2_400_000_000n]
+  const amount = 2n * fair + leg + 100_000_000n
+  const legs = [fair, fair, leg].map((specified) => ({ specified, other: given(one, specified) }))
+  save('last-refused.json', await replayed(opening(amount, [one, one, one]), planning(true, amount, legs)))
 }
 
 if (wanted('lens')) {
