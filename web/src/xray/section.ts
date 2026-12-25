@@ -27,7 +27,8 @@ export interface Block {
   place: number
   rect: Rect
   fill: string
-  outline: { width: number; opacity: number } | null
+  /** The line round a token's block; a read's is faint. */
+  edge: { width: number; opacity: number } | null
   lines: Line[]
   label: Label | null
 }
@@ -186,7 +187,7 @@ export function section(trace: Trace, debts: Debts, { W, phone, low }: { W: numb
     return {
       i, place: call.place, fill, lines,
       rect: { x: X(call.place) + gap / 2, y, w: Math.max(1, w - gap), h: RH - 1.2 },
-      outline: tone === 'token' && call.error === undefined ? { width: read ? 0.8 : 1.4, opacity: read ? 0.45 : 1 } : null,
+      edge: tone === 'token' && call.error === undefined ? { width: read ? 0.8 : 1.4, opacity: read ? 0.45 : 1 } : null,
       label: labelOf(writtenOn(call), X(call.place), y, RH - 1, size, w, call.error !== undefined ? FOAM : PEN[tone]),
     }
   })
@@ -252,13 +253,18 @@ export function litBy(step: Step | null, trace: Trace): (i: number) => boolean {
   }
 }
 
+/** Which debts a chosen step keeps lit: those standing during one of its stretches. */
+export const debtsLit = (step: Step | null) => (debt: Debt) =>
+  !step || step.stretches.some(([a, b]) => debt.from <= b && debt.to > a)
+
 /** The step a place belongs to; past the end, the last. */
 export function stepHolding(steps: readonly Step[], place: number): StepId {
   const held = steps.find((s) => s.stretches.some(([a, b]) => place >= a && place <= b))
   return (held ?? steps.at(-1)!).id
 }
 
-/** Where each step's button starts: centred over `wants`, pushed apart left to right, then back inside the width. */
+/** Where each step's button starts: centred over `wants`, pushed apart left to right, then back from the right edge.
+ *  Where they do not all fit, the first stands in the page's margin, as in the reference. */
 export function spread(wants: readonly number[], widths: readonly number[], W: number, gap = 4): number[] {
   const lefts: number[] = []
   let edge = 0
@@ -268,7 +274,7 @@ export function spread(wants: readonly number[], widths: readonly number[], W: n
   })
   let right = W
   for (let i = lefts.length - 1; i >= 0; i--) {
-    lefts[i] = Math.max(0, Math.min(lefts[i]!, right - widths[i]!))
+    lefts[i] = Math.min(lefts[i]!, right - widths[i]!)
     right = lefts[i]! - gap
   }
   return lefts

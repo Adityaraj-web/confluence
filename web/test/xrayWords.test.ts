@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
 import { stepsOf, type StepId } from '../src/xray/steps.ts'
 import { readTrace, type RawCall } from '../src/xray/trace.ts'
-import { callsSummary, headingOf, NO_STEPS, slipOf, stepName, sublineOf, tell, TOO_MANY, waitingLine, whoOf, WHY_NOT } from '../src/xray/words.ts'
+import { callsSummary, failedLine, headingOf, NO_STEPS, slipOf, stepName, sublineOf, tell, TOO_MANY, waitingLine, whoOf, WHY_NOT } from '../src/xray/words.ts'
 import { frozenRecord } from './fixtures/frozen.ts'
 import { simulated } from './fixtures/p304/loaded.ts'
 
@@ -100,6 +100,10 @@ describe('test_P304_words', () => {
       absent: 'Unichain has no receipt for that transaction.',
       other: 'There’s no swap of this pool in that transaction.',
     })
+    assert.equal(failedLine([row], 'silent'), '250 mUSDC for 246.2 mMUMB. Only one free node replays swaps, and it didn’t answer.')
+    assert.equal(failedLine([row], 'doubted'), '250 mUSDC for 246.2 mMUMB. The replay doesn’t match the receipt, so it isn’t shown.')
+    for (const kind of ['unreached', 'absent', 'other'] as const) assert.equal(failedLine([row], kind), WHY_NOT[kind])
+    assert.equal(failedLine([], 'silent'), WHY_NOT.silent)
     assert.equal(NO_STEPS, 'This isn’t one swap through Uniswap’s router, so it isn’t cut into steps.')
     assert.equal(TOO_MANY, 'Too many calls to draw.')
   })

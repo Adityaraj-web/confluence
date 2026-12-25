@@ -69,6 +69,14 @@ describe('section', () => {
     assert.equal(stepHolding(swap.steps, 0), 'ask')
     assert.equal(stepHolding(swap.steps, 10_000), 'settle')
   })
+  it('buttons that do not fit spill to the left, into the margin, and never onto each other', () => {
+    // Seven of them at 701 px, as measured: 653 px of buttons over 631 px of section.
+    const widths = [63, 73, 94, 85, 126, 105, 83]
+    const lefts = spread([22, 140, 205, 290, 400, 525, 600], widths, 631)
+    lefts.forEach((left, i) => i && assert.ok(left >= lefts[i - 1]! + widths[i - 1]!, `buttons ${i - 1} and ${i} overlap`))
+    assert.equal(lefts.at(-1)! + widths.at(-1)!, 631)
+    assert.ok(lefts[0]! < 0 && lefts[0]! >= -22)
+  })
   it('step buttons stand over their place and give way to each other, inside the width', () => {
     for (const [wants, widths, W] of [
       [[20, 200, 500, 520, 540, 900, 990], [60, 60, 80, 70, 110, 100, 80], 1000],

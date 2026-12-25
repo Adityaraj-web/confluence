@@ -127,6 +127,12 @@ export const WHY_NOT = {
   absent: 'Unichain has no receipt for that transaction.',
   other: 'There’s no swap of this pool in that transaction.',
 } as const
+/** Under the heading when there is no replay; the swap's amounts first, where its receipt is in. */
+export function failedLine(rows: readonly SwapRow[], kind: keyof typeof WHY_NOT): string {
+  const amounts = (kind === 'silent' || kind === 'doubted') && rows.length === 1
+  return amounts ? `${headline(rows[0]!)}. ${WHY_NOT[kind]}` : WHY_NOT[kind]
+}
+
 export const NO_STEPS = 'This isn’t one swap through Uniswap’s router, so it isn’t cut into steps.'
 export const TOO_MANY = 'Too many calls to draw.'
 
