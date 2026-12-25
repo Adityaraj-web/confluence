@@ -1,8 +1,9 @@
 // Writes this folder's fixtures from the live chain. Read-only: eth_call, getStorageAt, receipts and drpc's replays;
-// nothing is signed or sent. Run from web/: node --import tsx test/fixtures/p304/make.ts [receipts traces lens chain demo]
+// nothing is signed or sent. Run from web/: node --import tsx test/fixtures/p304/make.ts [receipts traces out lens chain demo]
 //   receipts.json  the recorded swaps' receipt logs, traders' addresses replaced
 //   three.json, refused.json  debug_traceCall of two swaps that never happened: three makers, and a fill the guard
 //                  refuses (only the splitter is replaced, by a stub that plans too much: D-146)
+//   refused-out.json  the same for exact output (part `out`)
 //   lens.json      60 lab states and the Lens's answers
 //   chain.json     the live state, the words its storage slots held, and what `balanceOf` said
 //   v1-demo.json   the reference model's integer solve of the v1 demo vectors (the committed ones are real numbers)
@@ -55,35 +56,59 @@ const stock = (n: bigint) => ({ x: n * 10n ** 6n, y: n * 10n ** 18n })
 const opening = (amount: bigint, makers: LabState['makers']): LabState =>
   ({ zeroForOne: true, amount, sqrtPriceX96: OPEN, liquidity: POSITION.liquidity, bandBps: 200, makers })
 
-if (wanted('traces')) {
-  const at = await head()
-  const replayed = async (state: LabState, code?: { address: Hex; code: Hex }) => {
-    const stateOverrides = overrides(state) as Record<string, object>
-    if (code) stateOverrides[code.address] = { code: code.code }
-    const raw = await ask(TRACE_ENDPOINT, 'debug_traceCall', [
-      {
-        from: VISITOR, gas: numberToHex(8_000_000),
-        ...routerCall({ mode: 'in', zeroForOne: state.zeroForOne, amount: state.amount, bound: 0n, deadline: 4_000_000_000n }),
-      },
-      at, { tracer: 'callTracer', tracerConfig: { withLog: true }, stateOverrides },
-    ]) as RawCall
-    return trim(raw)
-  }
-  save('three.json', await replayed(opening(4_000_000_000n, [stock(100_000n), stock(100_000n), stock(100_000n)])))
+/** drpc's replay of the router's swap on a lab state; `code` replaces one contract. Exact input takes the state's
+ *  amount; exact output asks for `out` with no more than `bound` in. */
+async function replayed(state: LabState, code?: { address: Hex; code: Hex }, out?: { amount: bigint; bound: bigint }) {
+  const stateOverrides = overrides(state) as Record<string, object>
+  if (code) stateOverrides[code.address] = { code: code.code }
+  const call = out ? { mode: 'out' as const, ...out } : { mode: 'in' as const, amount: state.amount, bound: 0n }
+  const raw = await ask(TRACE_ENDPOINT, 'debug_traceCall', [
+    { from: VISITOR, gas: numberToHex(8_000_000), ...routerCall({ ...call, zeroForOne: state.zeroForOne, deadline: 4_000_000_000n }) },
+    await head(), { tracer: 'callTracer', tracerConfig: { withLog: true }, stateOverrides },
+  ]) as RawCall
+  return trim(raw)
+}
 
-  // A plan the guard must refuse: 2,400 mUSDC to a maker whose limit allows about 2,000.
-  const amount = 2_500_000_000n
-  const leg = 2_400_000_000n
-  const net = (leg * 997n) / 1000n
-  const one = stock(100_000n)
-  const out = (net * one.y) / (one.x + net)
-  const none = [0n, 0n, 0n, 0n, 0n]
+/** A splitter that answers with these legs, whatever it is asked (D-146): `specified` is the maker's part of the
+ *  swap's own amount, `other` the other side of it. The hook's checks on a plan pass; the router and the guard are the
+ *  real ones. */
+function planning(exactIn: boolean, amount: bigint, legs: { specified: bigint; other: bigint }[]) {
+  const six = (f: (leg: { specified: bigint; other: bigint }) => bigint) => Array.from({ length: 6 }, (_, i) => (legs[i] ? f(legs[i]!) : 0n))
+  const sum = (f: (leg: { specified: bigint; other: bigint }) => bigint) => legs.reduce((total, leg) => total + f(leg), 0n)
+  const poolIn = amount - sum((l) => l.specified)
   // Plan: poolIn, status[6], amountIn[6], amountOut[6], capMin[6], capIn[6], poolOut, poolOnlyOut, tail, walked, truncated.
-  const plan = [amount - leg, 0n, ...none, leg, ...none, out, ...none, 1n, ...none, leg, ...none, 0n, 0n, 0n, amount, 1n << 8n]
-  if (plan.length !== 36) throw new Error(`a plan of ${plan.length} words`)
+  const words = [poolIn, ...six(() => 0n), ...six((l) => (exactIn ? l.specified : l.other)), ...six((l) => (exactIn ? l.other : l.specified)),
+    ...six(() => 1n), ...six((l) => l.specified), 0n, exactIn ? 0n : sum((l) => l.other), 0n, amount, 1n << 8n]
+  if (words.length !== 36) throw new Error(`a plan of ${words.length} words`)
+  const { splitter, splitterOut } = deployments.contracts
   // Returns the 36 words that follow it: CODECOPY from byte 12, RETURN.
-  const stub = concatHex(['0x610480600c5f396104805ff3', ...plan.map((w) => numberToHex(w, { size: 32 }))])
-  save('refused.json', await replayed(opening(amount, [one]), { address: deployments.contracts.splitter.address as Hex, code: stub }))
+  return {
+    address: (exactIn ? splitter : splitterOut).address as Hex,
+    code: concatHex(['0x610480600c5f396104805ff3', ...words.map((w) => numberToHex(w, { size: 32 }))]),
+  }
+}
+
+/** What a maker with `holding` gives for `amount` mUSDC, the fee taken off first. */
+const given = (holding: { x: bigint; y: bigint }, amount: bigint) => {
+  const net = (amount * 997n) / 1000n
+  return (net * holding.y) / (holding.x + net)
+}
+
+if (wanted('traces')) {
+  save('three.json', await replayed(opening(4_000_000_000n, [stock(100_000n), stock(100_000n), stock(100_000n)])))
+  // A plan the guard must refuse: 2,400 mUSDC to a maker whose limit allows about 2,000.
+  const [amount, leg, one] = [2_500_000_000n, 2_400_000_000n, stock(100_000n)]
+  save('refused.json', await replayed(opening(amount, [one]), planning(true, amount, [{ specified: leg, other: given(one, leg) }])))
+}
+
+if (wanted('out')) {
+  // Exact output: 1,300 mMUMB asked, 1,200 of it from a maker whose limit allows about 1,000.
+  const [asked, leg, one] = [1_300n * 10n ** 18n, 1_200n * 10n ** 18n, stock(50_000n)]
+  const net = (one.x * leg) / (one.y - leg) + 1n
+  const input = (net * 1000n) / 997n + 1n
+  save('refused-out.json', await replayed(
+    opening(0n, [one]), planning(false, asked, [{ specified: leg, other: input }]), { amount: asked, bound: 10_000n * 10n ** 6n },
+  ))
 }
 
 if (wanted('lens')) {

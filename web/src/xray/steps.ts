@@ -74,7 +74,7 @@ function guardOf(router: Call, zeroForOne: boolean) {
   return { bandBps, awayBps: awayBps(band, execPrice(band, zeroForOne, registers.amountIn, registers.amountOut)) }
 }
 
-function fillOf(call: Call, zeroForOne: boolean): Fill {
+function fillOf(call: Call, approval: Call, zeroForOne: boolean): Fill {
   const inner = within(call)
   const pull = inner.find((c) => c.to === AQUA.toLowerCase() && named(c, 'pull') && !c.undone)
   const push = inner.find((c) => c.to === AQUA.toLowerCase() && named(c, 'push') && !c.undone)
@@ -85,7 +85,9 @@ function fillOf(call: Call, zeroForOne: boolean): Fill {
   const guard = guardOf(call, zeroForOne)
   return {
     call, ok: !call.undone, maker,
-    amountIn: call.undone ? uintAt(call.input, 3) : push ? uintAt(push.input, 4) : 0n,
+    // A refused fill moved nothing. What was asked of it is what the hook approved: the gross input in both modes,
+    // where the router's own `amount` is the output for exact output.
+    amountIn: call.undone ? uintAt(approval.input, 1) : push ? uintAt(push.input, 4) : 0n,
     amountOut: !call.undone && pull ? uintAt(pull.input, 3) : 0n,
     awayBps: guard?.awayBps ?? null, bandBps: guard?.bandBps ?? 0,
     refusal: call.undone ? GUARD_ERRORS[failed] ?? null : null,
@@ -108,7 +110,9 @@ export function stepsOf(trace: Trace): Swap | null {
   const routers = inHook.filter((c) => c.to === ROUTER.toLowerCase() && named(c, 'swap'))
   const zeroForOne = uintAt(swap.input, 5) === 1n
   const exactIn = BigInt.asIntN(256, uintAt(swap.input, 6)) < 0n
-  const fills = routers.map((r) => fillOf(r, zeroForOne))
+  // The approval before each fill: the hook's last `approve` ahead of the router's call.
+  const approvals = routers.map((r) => inHook.findLast((c) => named(c, 'approve') && c.place < r.place)!)
+  const fills = routers.map((r, i) => fillOf(r, approvals[i]!, zeroForOne))
 
   const stretches = new Map<StepId, [number, number][]>()
   const add = (id: StepId, from: number, to: number) => {
@@ -118,13 +122,11 @@ export function stepsOf(trace: Trace): Swap | null {
   const pool = swap.pool
   add('ask', 0, (plan?.place ?? pool) - 1)
   if (plan) add('plan', plan.place, (take?.place ?? pool) - 1)
-  // The approval before each fill: the hook's last `approve` ahead of the router's call.
-  const approvals = routers.map((r) => inHook.findLast((c) => named(c, 'approve') && c.place < r.place)!.place)
-  if (take) add('borrow', take.place, (approvals[0] ?? pool) - 1)
+  if (take) add('borrow', take.place, (approvals[0]?.place ?? pool) - 1)
   const allRefused = fills.length > 0 && fills.every((f) => !f.ok)
   fills.forEach((fill, i) => {
-    const start = approvals[i]!
-    const next = approvals[i + 1] ?? pool
+    const start = approvals[i]!.place
+    const next = approvals[i + 1]?.place ?? pool
     const pull = within(fill.call).find((c) => c.to === AQUA.toLowerCase() && named(c, 'pull') && !c.undone)
     if (fill.ok && pull) {
       add('guard', start, pull.place - 1)

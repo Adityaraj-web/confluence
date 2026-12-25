@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
 import { toFunctionSelector, toEventSelector } from 'viem'
 import dep from '../../deployments/unichain.json' with { type: 'json' }
-import { POOL_ID, POOL_MANAGER, UNIVERSAL_ROUTER } from '../src/chain/constants.ts'
+import { POOL_ID, POOL_MANAGER, ROUTER, UNIVERSAL_ROUTER } from '../src/chain/constants.ts'
 import type { Hex } from '../src/chain/reader.ts'
 import { netOfFee, bandAt, execPrice, awayBps } from '../src/chain/guard.ts'
 import { filledLegs } from '../src/log/row.ts'
@@ -21,7 +21,8 @@ const raw = (tx: string) => json<RawCall>(`../public/traces/${tx}.json`)
 const receipts = json<Record<string, RawLog[]>>('./fixtures/p304/receipts.json')
 const three = json<RawCall>('./fixtures/p304/three.json')
 const refused = json<RawCall>('./fixtures/p304/refused.json')
-const ALL = [...ROWS.map((r) => [r.tx, raw(r.tx)] as const), ['three', three], ['refused', refused]] as const
+const refusedOut = json<RawCall>('./fixtures/p304/refused-out.json')
+const ALL = [...ROWS.map((r) => [r.tx, raw(r.tx)] as const), ['three', three], ['refused', refused], ['refused-out', refusedOut]] as const
 
 const exactIn = ROWS.filter((r) => r.exactIn && filledLegs(r.legs).length > 0).at(-1)!
 const exactOut = ROWS.find((r) => !r.exactIn)!
@@ -29,6 +30,19 @@ const noMaker = ROWS.find((r) => r.legs.length === 0)!
 
 const unlockOf = (calls: Call[]) => calls.find((c) => c.to === POOL_MANAGER.toLowerCase() && c.selector === '0x48c89491')!
 const copy = <T>(v: T): T => structuredClone(v)
+/** A copy with its `nth` call to the router failed, as a refused fill stands in a trace. */
+const failing = (traced: RawCall, nth: number) => {
+  const out = copy(traced)
+  let seen = 0
+  const walk = (c: RawCall) => {
+    if (c.to?.toLowerCase() === ROUTER.toLowerCase() && FUNCTIONS[c.input.slice(0, 10) as Hex]?.startsWith('swap(') && seen++ === nth)
+      c.error = 'execution reverted'
+    c.calls?.forEach(walk)
+  }
+  walk(out)
+  assert.ok(seen > nth, 'no such router call')
+  return out
+}
 
 describe('test_P304_places', () => {
   it('each call has one place, spans hold the calls inside, and every place is in exactly one step', () => {
@@ -131,6 +145,19 @@ describe('test_P304_steps', () => {
     assert.deepEqual(swap.fills.map((f) => [f.ok, f.amountOut]), [[false, 0n]])
     assert.match(swap.fills[0]!.refusal!, /^BandExceeded\(/)
     assert.ok(Math.abs(swap.fills[0]!.awayBps!) > swap.fills[0]!.bandBps)
+  })
+  it('a refused fill’s input is what the hook approved for it, in both modes', () => {
+    // For exact output the router's `amount` is the output, so it is not the input.
+    assert.ok(exactOut.tx.startsWith('0xf2f1518a'))
+    assert.equal(stepsOf(readTrace(failing(raw(exactOut.tx), 0)))!.fills[0]!.amountIn, 557041657n)
+
+    const swap = stepsOf(readTrace(refusedOut))!
+    assert.equal(swap.exactIn, false)
+    assert.deepEqual(swap.steps.map((s) => s.id), ['ask', 'plan', 'borrow', 'guard', 'back', 'pool', 'settle'])
+    assert.match(swap.fills[0]!.refusal!, /^BandExceeded\(/)
+    // The plan's words: the pool's part, six statuses, then the six legs' inputs.
+    const plan = readTrace(refusedOut).calls.find((c) => FUNCTIONS[c.selector]?.startsWith('planExactOut('))!
+    assert.equal(swap.fills[0]!.amountIn, BigInt(`0x${plan.output.slice(2 + 64 * 7, 2 + 64 * 8)}`))
   })
   it('a refusal that is not the guard’s is not called one', () => {
     const other = copy(refused)
