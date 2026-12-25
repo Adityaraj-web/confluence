@@ -1,9 +1,16 @@
-import { chromium, type Page } from '@playwright/test'
+import { chromium, expect, type Page } from '@playwright/test'
 
 /** Headless Chromium draws WebGL in software with these. */
 export const SOFTWARE_GL = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
 export const launch = () => chromium.launch({ args: SOFTWARE_GL })
 export const REFERENCE = new URL('../../docs/design/p3-01-home.html', import.meta.url).href
+
+/** Waits until the drawing's viewBox is as wide as the drawing is on screen. After a resize it is redrawn only when its
+ *  observer says so: until then it is scaled to fit, and what is placed over it stands where it was. */
+export const redrawn = (page: Page, drawing: string) => expect
+  .poll(() => page.locator(drawing).evaluate((e) => (e as unknown as SVGSVGElement).viewBox.baseVal.width - Math.round(e.getBoundingClientRect().width)),
+    { message: `${drawing} is not redrawn at its width` })
+  .toBe(0)
 
 /** Adds up, from the page's first frame, how far things moved under the visitor, as Chrome counts layout shift. */
 export const countShifts = (page: Page) => page.addInitScript(`

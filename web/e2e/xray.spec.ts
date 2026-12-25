@@ -8,7 +8,7 @@ import { createServer, type ViteDevServer } from 'vite'
 import { RECEIPT_ENDPOINTS, TRACE_ENDPOINT } from '../src/chain/constants.ts'
 import { frozenRecord as record } from '../test/fixtures/frozen.ts'
 import { MADE, RECORDED as RECORDED_STATES, STATES, type StateName } from '../test/fixtures/p304/states.ts'
-import { countShifts, footerBelow, hold, shifted } from './browser.ts'
+import { countShifts, footerBelow, hold, redrawn, shifted } from './browser.ts'
 import { serveFrozen } from './chain.ts'
 
 // No WebGL on this page, so without the config's software GL, as log.spec.ts.
@@ -403,9 +403,11 @@ test('test_P304_noSidewaysScroll: /xray from 320 to 1920 px, in every state, and
   for (const name of STATES) {
     await state(page, name, PHONE)
     if (await page.locator('#xcalls summary').count()) await page.locator('#xcalls summary').click()
+    // Some states have no drawing to wait for.
+    const drawn = await page.locator('#bed').count()
     for (const width of [320, 360, 390, 430, 700, 701, 768, 1024, 1060, 1061, 1280, 1440, 1520, 1920]) {
       await page.setViewportSize({ width, height: 800 })
-      await page.waitForTimeout(100)
+      if (drawn) await redrawn(page, '#bed')
       const out = await page.evaluate(() => [...document.body.querySelectorAll<HTMLElement>('*')]
         .filter((e) => e instanceof HTMLElement && e.getClientRects().length > 0)
         .filter((e) => e.getBoundingClientRect().right > innerWidth + 0.5 || e.getBoundingClientRect().left < -0.5 ||
