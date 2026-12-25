@@ -589,4 +589,5 @@ Entry format:
 - **Vectors:** the spec's 30 cases (26 split, 4 `pool_crossing`) are equal to the wei; `v1_demo`'s 4 are an extra, held to the integer solve (D-155, corrected at review: the spec did not name its files, and was not wrong).
 - **Carry-over, all pages:** a new property read of `deployments/unichain.json` in `chain/constants.ts` lands in every page's bundle; put a page's own addresses in its own module. `/maker` has 347 B left before its "Lab" link.
 - **Carry-over, C2 and C3:** the Lens stops walking the pool after 16 steps, a real swap does not; a claim about a swap past the liquidity needs the router's run. W2's two sentences, D-150's no-drpc receipts in the page, D-154's scale and `test_P304_words` are still to build.
+- **Carry-over, C3:** `check` can answer `differs` with no figures, when the swap did not go through: "The contracts didn't let this swap through." (D-157).
 - **Next:** Adityaraj reviews the pushed code. Then C2, `/xray`.

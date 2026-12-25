@@ -1118,3 +1118,8 @@ The spec's "all 30 exact-input cases in `contracts/test/vectors/`" are `split_2v
 ## D-156 P3-04: the steps of a partly refused swap (Dec 25, 2026; Adityaraj, at the C1 review)
 
 When some fills are refused and not all, a refused fill's Guard stretch ends with its own approval's reset. What the hook does after the last fill's reset (sync, transfer and settle, for what did not fill and for what was bought) is part of Maker pays, whichever maker was refused. A refused fill's input is what the hook approved for it: the gross input in both modes, where the router's `amount` is the output for exact output. Fixtures made as in D-146: a refused exact-output fill, and three makers with only the last refused.
+
+## D-157 P3-04: a lab check with no figures (Dec 25, 2026; Adityaraj; to build in C3)
+
+`check` (`web/src/lab/run.ts`) can answer `differs` with `contracts: null`: the simulated swap did not go through, so there is no figure to put in red. The page says "The contracts didn't let this swap through."
+
