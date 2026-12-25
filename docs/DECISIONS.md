@@ -1110,3 +1110,7 @@ Measured on Dec 25, read-only.
 ## D-154 P3-04: the lab's vertical scale (Dec 25, 2026; Adityaraj)
 
 The scale is fixed by the lab's starting state: the pool's end in that direction, plus a margin. The reference's 0.036 is too low for mMUMB starts (up to 0.0422). A maker's limit above the top is not drawn as a line; its label sits at the top and says so, "5% limit, higher up". A lid is never drawn at a height that is not its own.
+
+## D-155 P3-04: what the port owes the v1 demo vectors (Dec 25, 2026; Claude, for Adityaraj's review)
+
+The spec says the port equals all 30 exact-input cases of `contracts/test/vectors/`. For two of them it cannot: `v1_demo.json`'s closed form is a real-number solve (`reference/gen_vectors.py`), and its two mMUMB cases differ from any integer solve by about 2e11 wei. The contracts' own test allows `amount / 1e9` (`test_V201_matchesV1DemoClosedForm`). So the port is held, to the wei, to the reference model's integer solve of the same inputs (saved in `web/test/fixtures/p304/v1-demo.json`), and, as the contracts are, to the closed form within `amount / 1e9`. The other 26 cases are equal to the vectors as written. Against the Lens and the router nothing is allowed: 0 wei.
