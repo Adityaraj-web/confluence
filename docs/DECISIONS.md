@@ -1155,3 +1155,15 @@ The water never stands above the pool's end: past what the pool holds the hook l
 ## D-165 P3-04: names and files of `/lab` (Dec 25, 2026)
 
 A "Take out" button's accessible name begins with its own words, "Take out maker 2", "Take out the maker" (the reference's "Take maker 2 out" fails axe's label-content-name-mismatch). Beside the spec's files: `web/src/lab/words.ts`, the gallery `web/e2e/states-lab.{html,tsx}` with `web/test/fixtures/p304/lab-states.ts`, and `LabPage`'s `initial`, which only the gallery sets.
+
+## D-166 P3-04: the lab's columns (Dec 25, 2026; Adityaraj, at the C3 review)
+
+Replaces D-154's and D-164's words on basin widths and slider places; the vertical scale, the lids, the figures and the port are as they were. The fault: a slider took its width and place from its basin, so moving it moved it (at 1440 px `#depth` grew from 190 to 544 px under a drag and its value went back 58 times). This came from the design reference, which is not edited.
+
+- The drawing is cut into equal columns from the axis to the right edge: one a basin, and on a wide screen one more for "Add a maker", never over four. They depend on the width and the number of makers only.
+- Each basin is centred in its column, to one measure for all: the start's widest takes 75% of a column less the gap, and if one would pass its column all are drawn smaller together. A sliver is held at 3 px. The dashed basin is centred in the spare column at 75%.
+- A slider is its column less 20 px, centred under its basin. Under 145 px (135 with four columns) they are set two to a row. Under 220 px the label drops the token's name.
+
+Chosen while building:
+- A slider the pointer holds keeps its thumb at the pointer and takes its values as it passes them; let go, the thumb goes to its value. Without this it sat up to half a step off.
+- A lid's name is written where the column has room for it, not the basin: the narrower basins had dropped "the pool ends" and "2% limit". "the pool alone" is measured the same way; a phone keeps "alone". A name wider than its basin stands on a patch of ground, as a figure does.

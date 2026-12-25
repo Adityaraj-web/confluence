@@ -183,3 +183,22 @@ Six of this checkpoint's code, each applied, caught and restored. The spec's eig
 ## Not done here
 - The "Lab" link and every other link to `/lab`: C4.
 - `[VERIFY]` 7 and Lighthouse need the preview.
+
+## C3 review: the sliders that moved (D-166)
+
+A drag from the thumb in 3 px steps, past both ends of the slider. `#depth` and `#stock-1`; the larger of the two is given.
+
+| Width, makers | Slider width before | after | Thumb off the pointer before | after | Steps backwards before | after |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| 1520, 1 | 190 to 565 | 232 | 396 | 0 | 63 | 0 |
+| 1520, 3 | 166 to 436 | 169 | 15 | 0 | 5 | 0 |
+| 1440, 1 | 190 to 544 | 223 | 367 | 0 | 58 | 0 |
+| 1440, 3 | 166 to 427 | 163 | 15 | 0 | 1 | 0 |
+| 1024, 1 | 190 to 517 | 212 | 338 | 0 | 60 | 0 |
+| 1024, 3 | 166 to 404 | 154 | 12 | 0 | 1 | 0 |
+| 390, 1 and 3 | 350 | 350 | 8 | 0 | 0 | 0 |
+
+The slider's left edge moved up to 205 px before and 0 after. At 390 px `#depth` still moves 3 px down or up as the sentence above it changes.
+
+- `test` 518 of 518, `e2e` 144 of 144; `typecheck`, `lint`, `build` clean. `/lab` 123,958 B (limit 130,000); the other pages as above. The four old pages' files as `main`'s.
+- The drag, column and column-unit tests failed on the old code, and so did the two for the lids' names. `labDragLetGo` was written after; breaking the hold either way fails it or `labDrag`.

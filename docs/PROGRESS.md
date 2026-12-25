@@ -605,3 +605,9 @@ Entry format:
 - **Checks:** unit 514, e2e 141, live 35; the built page's check equal to the contracts in 18 states on Unichain; the four old pages' files as `main`'s.
 - **Carry-over, C4:** Tailwind reads every file under `web/`, tests and comments too: compare the four old pages' built files again.
 - **Next:** Adityaraj compares `/lab` with the reference, approves its new sentences and pushes a preview ([VERIFY] 7, Lighthouse on both pages). Then C4, the links and the live path.
+
+## 2026-12-25 · P3-04 · Adityaraj · C3 review: the lab's columns
+- **The fault, from the review:** a basin's slider moved under the drag. **Done:** equal columns (D-166); a held thumb stays at the pointer. D-163's sentences approved.
+- **Tests:** the drag and the layout tests failed on the old code; `labDraw`'s placement test rewritten; no other test changed.
+- **Checks:** unit 518; the four old pages' files as `main`'s. A word for a two-column layout in a comment had put its rule on the home page again; reworded.
+- **Next:** Adityaraj looks. Then C4.
