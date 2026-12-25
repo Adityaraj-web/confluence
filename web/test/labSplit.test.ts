@@ -12,6 +12,7 @@ import { fromSwap } from '../src/lab/model.ts'
 import { LAB_MAKERS, MAKER_PARAMS, overrides, strategyHash } from '../src/lab/state.ts'
 import { solve, split, tickAt, type LabState, type Venue } from '../src/lab/split.ts'
 import { FROZEN_FILE, frozenRecord } from './fixtures/frozen.ts'
+import { compareSlots } from './fixtures/p304/live.ts'
 
 const json = <T>(path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8')) as T
 const exactInWithMaker = frozenRecord.rows.filter((r) => r.exactIn && filledLegs(r.legs).length > 0)
@@ -167,31 +168,7 @@ describe('test_P304_overrides', () => {
     assert.deepEqual({ ...slot!.params, bandBps: undefined }, { ...MAKER_PARAMS, bandBps: undefined }, 'the lab makers’ rules')
   })
   it('the live state through state.ts gives the slots and words read from the chain', () => {
-    const { anchor } = chain
-    const got = overrides(toState(chain.state), {
-      makers: [MAKER], anchor: { block: BigInt(anchor.block), timestamp: anchor.timestamp, snapTick: anchor.snapTick, emaTickX: BigInt(anchor.emaTickX) },
-    })
-    let [compared, balances] = [0, 0]
-    for (const [address, words] of Object.entries(chain.words)) {
-      const set = got[address as Hex]!
-      const slots: Record<string, Hex> = (set.state ?? set.stateDiff)!
-      const held = chain.balances[address]
-      Object.entries(words).forEach(([slot, value], i) => {
-        assert.ok(slot in slots, `${address}: the lab writes no slot ${slot}`)
-        // A maker's wallet may hold more than its strategy's balance, which is what the lab's maker is given: the
-        // token's balance slot is checked against `balanceOf`.
-        if (held !== undefined && i === 0) {
-          assert.equal(BigInt(value), BigInt(held), `${address}: not the balance slot`)
-          balances++
-        } else {
-          assert.equal(slots[slot], value, `${address} ${slot}`)
-          compared++
-        }
-      })
-    }
-    // Pool: slot0, liquidity, two ticks, two bitmap words; hook: anchor, length, three of the maker; Aqua two;
-    // each token: the maker's allowance, and its balance.
-    assert.deepEqual([compared, balances], [6 + 5 + 2 + 2, 2])
+    compareSlots({ ...chain, state: toState(chain.state) })
   })
   it('the lab’s makers are addresses with no key, and the pool’s storage is replaced, not patched', () => {
     assert.equal(new Set(LAB_MAKERS).size, LAB_MAKERS.length)

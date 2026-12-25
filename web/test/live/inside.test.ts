@@ -5,15 +5,17 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { before, describe, it } from 'node:test'
-import { concatHex, encodeAbiParameters, keccak256, numberToHex, type Hex } from 'viem'
+import { concatHex, decodeFunctionResult, encodeAbiParameters, encodeFunctionData, keccak256, numberToHex, type Hex } from 'viem'
+import { hookReadAbi } from '../../src/abi/hook.ts'
 import { atOneBlock } from '../../src/chain/client.ts'
-import { ENDPOINTS, POOL_ID, POOL_KEY, POOL_MANAGER, POSITION, TOKENS } from '../../src/chain/constants.ts'
+import { ENDPOINTS, HOOK, POOL_ID, POOL_KEY, POOL_MANAGER, POSITION, TOKENS } from '../../src/chain/constants.ts'
 import { check, requestOf } from '../../src/lab/run.ts'
 import { split, tickAt, type LabState } from '../../src/lab/split.ts'
 import { overrides, type Overrides } from '../../src/lab/state.ts'
 import { VISITOR } from '../../src/swap/calls.ts'
 import { decodeSwap, type Log } from '../../src/swap/receipt.ts'
 import { recordedSwaps, traced, traceFile } from '../../scripts/traces.ts'
+import { compareSlots, liveState } from '../fixtures/p304/live.ts'
 
 const OPEN = 79228162514264337593543950336000000n
 let offline = false
@@ -146,4 +148,21 @@ describe('test_P304_liveStranger', () => {
       assert.equal(clean.got, port.got)
       assert.ok(strange.paid > port.paid)
     })
+})
+
+describe('test_P304_liveSlots', () => {
+  it('the live pool, registry and maker, read through the slots the lab writes, equal their getters', async (t) => {
+    if (offline) return t.skip('no network')
+    const live = await liveState(ENDPOINTS[1]!)
+    compareSlots(live)
+    // The anchor's word, against the getter at the block that recorded it, when it returns the stored values.
+    const { value } = await atOneBlock({ urls: [ENDPOINTS[1]!], timeout: 30_000 })(async (client) =>
+      (await client.request({
+        method: 'eth_call',
+        params: [{ to: HOOK, data: encodeFunctionData({ abi: hookReadAbi, functionName: 'anchorOfX', args: [POOL_ID] }) }, numberToHex(live.anchor.block)],
+      } as never)) as Hex)
+    const [snapTick, emaTickX, fresh] = decodeFunctionResult({ abi: hookReadAbi, functionName: 'anchorOfX', data: value })
+    assert.deepEqual([snapTick, emaTickX, fresh], [live.anchor.snapTick, live.anchor.emaTickX, true])
+    console.log(`slots and getters agree at block ${live.block}; the anchor was recorded at ${live.anchor.block}`)
+  })
 })

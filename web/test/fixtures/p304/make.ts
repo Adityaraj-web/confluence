@@ -11,19 +11,17 @@ import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { concatHex, decodeFunctionResult, encodeFunctionData, numberToHex } from 'viem'
 import deployments from '../../../../deployments/unichain.json' with { type: 'json' }
-import { aquaAbi } from '../../../src/abi/aqua.ts'
-import { hookReadAbi } from '../../../src/abi/hook.ts'
 import { lensAbi } from '../../../src/abi/lens.ts'
 import {
-  AQUA, ENDPOINTS, HOOK, LENS, MAKER, POOL_ID, POOL_KEY, POOL_MANAGER, POSITION, ROUTER, STRATEGY, TOKENS, TRACE_ENDPOINT,
+  ENDPOINTS, LENS, POOL_KEY, POSITION, TOKENS, TRACE_ENDPOINT,
 } from '../../../src/chain/constants.ts'
 import type { Hex } from '../../../src/chain/reader.ts'
-import { decodeAnchor } from '../../../src/log/anchor.ts'
 import { split, tickAt, type LabState } from '../../../src/lab/split.ts'
 import { overrides, type Anchor } from '../../../src/lab/state.ts'
 import { routerCall, VISITOR } from '../../../src/swap/calls.ts'
 import { trim, type RawCall } from '../../../src/xray/trace.ts'
 import { recordedSwaps, traced } from '../../../scripts/traces.ts'
+import { liveState } from './live.ts'
 
 const OPEN = 79228162514264337593543950336000000n
 const parts = process.argv.slice(2)
@@ -159,44 +157,9 @@ if (wanted('lens')) {
 }
 
 if (wanted('chain')) {
-  const at = await head()
-  const read = async (address: Hex, slot: Hex) => await ask(ENDPOINTS[1]!, 'eth_getStorageAt', [address, slot, at]) as Hex
-  const call = async (to: Hex, data: Hex) => await ask(ENDPOINTS[1]!, 'eth_call', [{ to, data }, at]) as Hex
-  const slot0 = await call(POOL_MANAGER, concatHex(['0x1e2eaeaf', overridesSlot0()]))
-  const readContract = async (block: Hex, to: Hex, abi: typeof aquaAbi, name: 'rawBalances', args: readonly [Hex, Hex, Hex, Hex]) =>
-    decodeFunctionResult({ abi, functionName: name, data: await ask(ENDPOINTS[1]!, 'eth_call', [{ to, data: encodeFunctionData({ abi, functionName: name, args }) }, block]) as Hex })
-  const registry = decodeFunctionResult({
-    abi: hookReadAbi, functionName: 'strategiesOf',
-    data: await call(HOOK, encodeFunctionData({ abi: hookReadAbi, functionName: 'strategiesOf', args: [POOL_ID] })),
-  })
-  if (registry.length !== 1 || registry[0]!.maker !== MAKER) throw new Error('the registry is not the one demo maker')
-  // The maker's balances in its strategy (Aqua), which the lab's maker holds exactly; its wallet may hold more.
-  const virtual = await Promise.all(TOKENS.map(async (t) => (await readContract(at, AQUA, aquaAbi, 'rawBalances',
-    [MAKER, ROUTER, STRATEGY, t.address]) as [bigint, number])[0]))
-  const balances = Object.fromEntries(await Promise.all(TOKENS.map(async (t) =>
-    [t.address, BigInt(await call(t.address, concatHex(['0x70a08231', numberToHex(BigInt(MAKER), { size: 32 })])))] as const)))
-  const state: LabState = {
-    zeroForOne: true, amount: 1n, sqrtPriceX96: BigInt(slot0) & ((1n << 160n) - 1n), liquidity: POSITION.liquidity,
-    bandBps: registry[0]!.params.bandBps, makers: [{ x: virtual[0]!, y: virtual[1]! }],
-  }
-  // The anchor's word, at ConfluenceHook's slot 0 for this pool.
-  const set = overrides(state, { makers: [MAKER] })
-  const slotsOf = (address: Hex) => Object.keys((set[address]!.state ?? set[address]!.stateDiff)!) as Hex[]
-  const anchorSlot = slotsOf(HOOK)[0]!
-  const anchor = decodeAnchor(await read(HOOK, anchorSlot))
-  // Only what is the live pool's and the live maker's: not the PoolManager's balances or the visitor's, which the lab
-  // makes up.
-  const own = new Map<Hex, Hex[]>([[POOL_MANAGER, slotsOf(POOL_MANAGER)], [HOOK, slotsOf(HOOK)], [AQUA, slotsOf(AQUA)],
-    ...TOKENS.map((t) => [t.address, slotsOf(t.address).slice(0, 2)] as [Hex, Hex[]])])
-  const words: Record<string, Record<string, Hex>> = {}
-  for (const [address, slots] of own) words[address] = Object.fromEntries(await Promise.all(slots.map(async (s) => [s, await read(address, s)])))
-  console.log(`live state at block ${Number(at)}: ${STRATEGY === registry[0]!.strategyHash ? 'the recorded strategy' : 'ANOTHER strategy'}`)
-  save('chain.json', { block: Number(at), state, anchor, words, balances })
-}
-
-function overridesSlot0(): Hex {
-  const set = overrides({ zeroForOne: true, amount: 1n, sqrtPriceX96: OPEN, liquidity: 1n, bandBps: 200, makers: [] })
-  return Object.keys(set[POOL_MANAGER]!.state!)[0] as Hex
+  const live = await liveState(ENDPOINTS[1]!)
+  console.log(`live state at block ${live.block}`)
+  save('chain.json', live)
 }
 
 if (wanted('demo')) {
