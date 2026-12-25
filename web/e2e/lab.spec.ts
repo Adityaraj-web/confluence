@@ -221,7 +221,7 @@ test('test_P304_labExact: what was recorded stays to the last unit until its own
   // Into the field and out again, typing nothing.
   await paid(page).focus()
   await page.keyboard.press('Tab')
-  await untouched('after focus and blur')
+  await untouched('after the field is left')
   for (const [id, key] of [['depth', 'ArrowRight'], ['stock-1', 'ArrowRight'], ['rlim', 'ArrowRight']] as const) {
     await slider(page, id).focus()
     await page.keyboard.press(key)

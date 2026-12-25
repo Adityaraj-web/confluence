@@ -45,7 +45,7 @@ export function basinsOf(state: LabState, split: Split): Basin[] {
 // ------------------------------------------------------------------------------------------------- the drawing
 
 /** How levels and widths become pixels. Fixed by the state the lab started from, so nothing moves it but "Start
- *  again": levels are relative to that state's price, and the top is its pool's end with a margin (D-154). */
+ *  again": levels are measured from that state's price, and the top is its pool's end with a margin (D-154). */
 export interface Scale {
   base: number
   top: number

@@ -20,7 +20,7 @@ const WIDTHS = [{ W: 820, phone: false, H: 343 }, { W: 760, phone: false, H: 361
   { W: 350, phone: true, H: 300 }, { W: 280, phone: true, H: 300 }]
 const tankOf = (lab: Lab, start: Start, at = WIDTHS[0]!): Tank =>
   draw(lab, split(stateOf(lab)), scaleOf(stateOf(start.lab)), at)
-/** The pixel a level (relative to the start's price) stands at. */
+/** The pixel a level (measured from the start's price) stands at. */
 const yOf = (tank: Tank, start: Start, rel: number) => {
   const { top, bottom } = scaleOf(stateOf(start.lab))
   return tank.floorY - (tank.floorY - tank.top) * ((rel - bottom) / (top - bottom))
