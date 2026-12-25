@@ -241,18 +241,20 @@ Accessibility 100 on `/xray` and `/lab`. Performance 85 on `/xray` mobile (the f
 - `test_P302_keyboard`: "Lab" in the order.
 - `test_P303_keyboard`: "Lab" in its `NAV` list, and "See inside it" in the order.
 - `test_P304_keyboard`, both pages: "Lab" in the order.
+- `test_P303_swapHeader`: 6 header links on `/swap` at 1024 px instead of 5, "Lab" being the sixth (D-128). Approved by Adityaraj; its other checks are as they were.
 
 No other assertion changed. The lab's test helper `built` took a fifth argument.
 
 ## Checks
 - `test` 518 of 518; `typecheck`, `lint`, `build` clean.
-- `e2e` 149 of 151. The two:
-  - `test_P303_swapHeader`, **open**: at 1024 px it counts 5 links on `/swap` and there are 6, "Lab" among them (D-128). The plan expected this test not to change, so it is as it was, for Adityaraj. Run with that count allowed, it passes: one row, one line of wallet label, 51 px to spare.
-  - `test_P301_pausePersists`: a click passed its 30 s limit while the live tests ran beside it. Alone, 4 of 4 passed, in 10 to 14 s.
-- `run test:live`: the first run failed 1 of 35, and which one was not kept. Three runs after it passed 35 of 35, with the same seeded lab states.
+- `e2e`, the full run: 149 of 151. The two that failed, run again with nothing beside them after `test_P303_swapHeader`'s count was changed, both passed.
+  - `test_P303_swapHeader` counted 5 links on `/swap` at 1024 px and there were 6. The plan had expected it not to change.
+  - `test_P301_pausePersists` passed its 30 s limit on a click while the live tests ran beside the suite. Alone it had also passed 4 of 4, in 10 to 14 s.
+- `run test:live`: **one early run failed 1 of 35, and the failing test's name was lost**, because only the end of the output was kept. The three runs straight after passed 35 of 35, and so did a later run made alone with its whole output saved. The lab's states there come from a fixed seed, so each run asks the same ones.
 - spec-reviewer: no code defect and no loosened test. It found this section missing, [VERIFY] 7 and 8 unrecorded, and two sentences of THREATS wrong; all but [VERIFY] 7 are fixed.
+- After the count's change the full browser suite was not run again.
 - `git diff main --stat -- contracts scripts deployments reference` is empty.
 
 ## Not done here
-- [VERIFY] 7, that `/xray` and `/lab` open on a preview without a trailing slash, is not recorded.
+- [VERIFY] 7, that `/xray` and `/lab` open on a preview without a trailing slash, is open: Adityaraj checks it on the new preview.
 - Part 2: the live swap, its X-ray before `history`, `history`, `watch`, the PR.

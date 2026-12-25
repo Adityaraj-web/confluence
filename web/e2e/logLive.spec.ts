@@ -361,7 +361,7 @@ test('test_P303_swapHeader: with the wallet button, one row and no wrapped label
       expect(found.lines, `${what}: the wallet label wraps`).toBe(1)
       expect(found.out, `${what}: past the edge`).toBeLessThanOrEqual(0)
       expect(found.linkRows, what).toBe(1)
-      expect(found.links, what).toBe(width <= 620 ? 3 : 5)
+      expect(found.links, what).toBe(width <= 620 ? 3 : width < 1024 ? 5 : 6)
       if (width < 344) expect(found.under, `${what}: the links are not on their own row`).toBe(true)
       else expect(found.beside, `${what}: the header is two rows`).toBe(true)
     }
