@@ -22,7 +22,7 @@ export const DryBed = () => (
 )
 
 export default function Frame({ at, children }: { at: 'activity' | 'maker' | 'xray' | 'lab' | 'docs'; children: ReactNode }) {
-  const here = (page: 'activity' | 'maker' | 'lab') => (at === page ? 'page' : undefined)
+  const here = (page: 'activity' | 'maker' | 'lab' | 'docs') => (at === page ? 'page' : undefined)
   return (
     <>
       <header>
@@ -42,6 +42,7 @@ export default function Frame({ at, children }: { at: 'activity' | 'maker' | 'xr
           <a href="/activity" className="keep" aria-current={here('activity')}>Activity</a>
           <a href="/maker" className="keep" aria-current={here('maker')}>Maker</a>
           <a href="/lab" className="keep" aria-current={here('lab')}>Lab</a>
+          <a href="/docs" aria-current={here('docs')}>Docs</a>
           <a href={REPO}>GitHub</a>
         </nav>
       </header>
@@ -50,6 +51,7 @@ export default function Frame({ at, children }: { at: 'activity' | 'maker' | 'xr
       <footer>
         <b>No outside audit</b>
         <b>Test tokens with no value</b>
+        <a href="/docs">Docs</a>
         <a href={`${REPO}/blob/main/docs/THREATS.md`}>Known risks</a>
         <a href="/#checks">Contracts</a>
       </footer>

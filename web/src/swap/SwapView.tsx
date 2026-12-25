@@ -159,6 +159,7 @@ export default function SwapView({ m, still, paused, on, onStats }: {
       <footer>
         <b>No outside audit</b>
         <b>Test tokens with no value</b>
+        <a href="/docs">Docs</a>
         <a href={`${REPO}/blob/main/docs/THREATS.md`}>Known risks</a>
         <a href="/#checks">Contracts</a>
         <button type="button" id="pause" onClick={on.onPause}>{paused ? 'Let the water run' : 'Pause the water'}</button>
