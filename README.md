@@ -88,6 +88,7 @@ git clone --recurse-submodules https://github.com/Adityaraj-web/confluence.git
 cd confluence
 pnpm --dir web install --frozen-lockfile
 pnpm --dir web dev
+pnpm --dir web test    # the site's unit tests
 ```
 
 The contract tests run on forks, so `.env` needs archive RPC URLs for Ethereum mainnet and Unichain.
@@ -137,5 +138,6 @@ solidity-utils, forge-std, React, Vite, Tailwind and viem.
 v1 was a v4 hook that filled part of a swap from one maker's Aqua strategy, at a split worked out off-chain and passed in as a hint.
 It was entered for the Uniswap “Build with Uniswap” and 1inch “Build an Aqua App” prizes.
 The code, its README and its links are at the tag [`v1-hackathon`](https://github.com/Adityaraj-web/confluence/tree/v1-hackathon).
+Thanks to the 1inch and Uniswap mentors at ETHGlobal Mumbai.
 
 v2 is a solo continuation by Adityaraj.
