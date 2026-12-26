@@ -649,3 +649,8 @@ Entry format:
 - **Carry over:** Lighthouse for `/docs` is open (Adityaraj).
 - **Carry over:** a new file under `web/` can add a rule to Home's CSS through a word in it, and the size check does not count CSS. Compare `web/dist` with the build before the file.
 - **Next:** Adityaraj opens the PR.
+
+## 2026-12-26 · P3-05 · Adityaraj · the review's two findings, and Lighthouse
+- **Done:** the `/docs` chart's label takes its amounts from `WATER`; two film captions (D-186); no footer in the film (D-187); the README's test command in its own block. Lighthouse on the preview, `/docs`: accessibility 100, performance 99 mobile and 100 desktop, which closes that item.
+- **Checks at `6230fc6`:** unit 534; typecheck, lint, build clean; the 5 docs browser tests. The full suite was last run at `455be08` and runs on GitHub with the PR.
+- **Next:** Adityaraj pushes the branch and opens the PR; after the merge, the film (D-181).

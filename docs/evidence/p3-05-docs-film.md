@@ -282,7 +282,7 @@ These two shots are trials, not the film: it is made after the merge (D-181).
 
 Nothing was run again. `git diff main --stat -- contracts scripts deployments reference` is empty. No forge run.
 
-**Open:** Lighthouse for `/docs` (Adityaraj). The whole film, its evidence and the README's link (second PR).
+**Open:** the whole film, its evidence and the README's link (second PR).
 
 ## The review of the whole branch
 
@@ -290,7 +290,29 @@ The `spec-reviewer` subagent, at `c7d1df9`, read-only; it ran the unit tests (53
 
 | Finding | Kind | Done |
 | --- | --- | --- |
-| The spec films a failed shot again "at most three times"; `film.ts` makes three attempts in all, so again at most twice | code or words | **left for Adityaraj** |
+| The spec films a failed shot again "at most three times"; `film.ts` makes three attempts in all, so again at most twice | code or words | three is right: the spec's sentence and the script's comment corrected |
 | D-175 gave 78,006 for the prototype and this report 77,992: without and with the links | docs | fixed |
 | D-183's two timings were nowhere in this report | docs | fixed |
-| `DocsPage.tsx`: the chart's `aria-label` has "1,000" and "991.55" typed, not read from `WATER`; the spec says nothing is typed by hand. Both are right today | code | **left for Adityaraj** |
+| `DocsPage.tsx`: the chart's `aria-label` has "1,000" and "991.55" typed, not read from `WATER`; the spec says nothing is typed by hand. Both are right today | code | fixed: `chartLabel` in `stops.ts`, red first |
+
+## After the review
+
+**Lighthouse,** by Adityaraj, on the preview, `/docs`: accessibility 100, performance 99 mobile and 100 desktop. It meets the spec's 100, 90 and 95. Closed. GitHub's branch was at `af0acca` then, before the label's change below.
+
+**The chart's label** takes its two amounts from `WATER` through `chartLabel` (`stops.ts`); its words are the same. A test that only compared the words would pass with the amounts typed, so `test_P305_stops` also holds where the page takes them from. Red twice: with no `chartLabel`, then with the page not yet using it.
+
+**Also changed:** shots 1 and 3 have new captions (D-186, `test_P305_shots` red first); the film leaves the site's footer out (D-187); the README's test command has its own block. The trial of shot 1 above was encoded with the old caption.
+
+At `6230fc6`:
+
+| Check | Result |
+| --- | --- |
+| `test` | 534 pass, 0 fail |
+| `typecheck`, `lint` | clean |
+| `build` | exit 0: home 141,514, swap 154,741, activity 127,877, maker 129,682, xray 111,879, lab 124,519, docs 79,540; record, traces and fonts as before; 46 files |
+| built files, against the build before these changes | the six other pages load byte-identical files; `/docs`'s own script alone changed |
+| `e2e e2e/docs.spec.ts` | 5 of 5 |
+
+**The full browser suite was not run on this commit.** It last ran here at `455be08`, 160 of 160, and runs on GitHub with the PR (`web.yml`). The live tests were not run again: last at `455be08`, 36 of 36.
+
+New stills of shots 1, 3 and 7, from the live site: each caption is on one line, and shot 7 shows no footer.
