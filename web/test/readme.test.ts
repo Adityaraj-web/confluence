@@ -44,10 +44,10 @@ describe('test_P305_readme', () => {
     assert.ok(lines <= 180, `${lines} lines`)
   })
 
-  it('every relative link and anchor in it exists', () => {
-    const relative = targets(prose(readme)).filter((t) => !/^[a-z]+:/i.test(t))
-    assert.ok(relative.length > 0, 'no relative link found')
-    for (const target of relative) {
+  it('every link into the repository, and every anchor, exists', () => {
+    const inside = targets(prose(readme)).filter((t) => !/^[a-z]+:/i.test(t))
+    assert.ok(inside.length > 0, 'no link into the repository found')
+    for (const target of inside) {
       const [path = '', anchor] = decodeURI(target).split('#')
       const file = path || 'README.md'
       assert.ok(existsSync(fileURLToPath(new URL(file, root))), `no file ${target}`)
