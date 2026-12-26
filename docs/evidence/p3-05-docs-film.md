@@ -316,3 +316,42 @@ At `6230fc6`:
 **The full browser suite was not run on this commit.** It last ran here at `455be08`, 160 of 160, and runs on GitHub with the PR (`web.yml`). The live tests were not run again: last at `455be08`, 36 of 36.
 
 New stills of shots 1, 3 and 7, from the live site: each caption is on one line, and shot 7 shows no footer.
+
+# The film
+
+26 December 2026, 20:39 to 21:33 UTC, `pnpm --dir web film`, all eight shots, from `https://confluence-app.vercel.app`. Read-only: no wallet, nothing sent. `film.ts` and `shots.ts` as merged. No forge run.
+
+**The live site's commit:** `64be33813d1d465955b6d5ef627b29e3ed7d7328`, the merge of PR #20 (Vercel's production deployment `dpl_FmyVgwCDGG5gxCz5Urfg7oQ2oqBL`, read before filming). Also checked then: `/docs` answered 200 and "Docs" was in `/activity`'s header.
+
+## The file
+
+`web/film/confluence.mp4` (not committed): 1920x1080, 30 frames a second, H.264, `yuv420p`, no audio track, **85.000 s, 2,550 frames, 11,350,030 B**.
+
+| shot | about | length | frames | size | tries | filmed in |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Home's hero | 11.000 s | 330 | 3,098,384 B | 1 | 729 s |
+| 2 | "Follow the 1,000" | 15.000 s | 450 | 3,181,196 B | 1 | 917 s |
+| 3 | Home's staff | 8.000 s | 240 | 1,696,817 B | 1 | 596 s |
+| 4 | `/swap`, a rehearsal | 12.000 s | 360 | 1,638,966 B | 1 | 123 s |
+| 5 | `/activity` | 8.000 s | 240 | 230,803 B | 1 | 417 s |
+| 6 | `/xray` | 13.000 s | 390 | 721,153 B | 1 | 311 s |
+| 7 | `/lab` | 13.000 s | 390 | 736,418 B | 1 | 144 s |
+| 8 | the end card | 5.000 s | 150 | 51,798 B | 1 | 3 s |
+
+## The waits for the chain (D-182)
+
+| shot | press | shown | really took | answers |
+| --- | --- | --- | --- | --- |
+| 4 | Rehearse this swap | 0.80 s | 2,304 ms | 15 |
+| 7 | Add a maker | 0.80 s | 1,150 ms | 2 |
+| 7 | the pool made deeper | 0.80 s | 1,169 ms | 2 |
+
+## What was looked at
+
+- A frame every 2 s (43), the first and last frame, and both sides of all seven joins: no blank frame, no debug panel, no "Reading", no "didn’t answer". Each caption is its shot's in `shots.ts`.
+- Every frame: the picture above the strip has a luma range of at least 194 of 255, so none is blank.
+- The script reads the page's text at every frame and throws the shot away on "Reading", "didn’t answer" or "didn’t load". None was thrown away.
+- `web/film/contact-sheet.png` (not committed): one frame every 4 s, 22 frames.
+- As known and accepted, the film shows the figures of its day: Home's hero and `/swap` quote 980.3137 mMUMB for 1,000 mUSDC, while "Follow the 1,000", `/xray` and `/lab`'s first state show the swap of 21 December (991.5x).
+
+This closes "Open" above. The film is for the X post only (D-188).
