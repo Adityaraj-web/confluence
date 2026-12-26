@@ -1241,3 +1241,23 @@ The spec said each command in "Run it" is run. No forge runs for this spec. The 
 ## D-180 P3-05: where `/swap` says a long wait on a low window (Dec 25, 2026)
 
 At `(min-width: 1141px) and (max-height: 800px)` (two columns, and the line under the button below the fold) "Still waiting." and "Nothing showing? Open your wallet." are the alert, over the gain sentence, and leave the line under the button, so a screen reader hears them once. If an alert is already there it stays, and the wait keeps its place under the button. On the page as built no alert can stand during such a wait: the only one possible needs no wallet, and a swap cannot be waiting without one. That case is tested in the model alone.
+
+## D-181 P3-05: the film is made after the merge (Dec 26, 2026; Adityaraj)
+
+From the live site, so that it shows the finished pages: before the merge no header or footer there has "Docs", and `/docs` is not there. Its evidence and the README's link to it come in a small second PR. This branch has the script, the shot list, the stills and two trial shots. The trial shots are not the film.
+
+## D-182 P3-05: what a shot does with an answer from the chain (Dec 26, 2026; Adityaraj, at the plan and at C3)
+
+The spec had every answer arrive before its shot starts. A press inside a shot (the rehearsal, the lab's check) asks during it. The answer is fetched at once and handed to the page unchanged, 0.8 s of film after the page asked, or not at all; what the page asks next is served in the same frame. So the wait in the film does not depend on the network, and the evidence gives what each really took. A shot whose page says that Unichain did not answer is thrown away.
+
+## D-183 P3-05: the film's frames are JPEG (Dec 26, 2026; Adityaraj, at the plan)
+
+Quality 95. On Home's hero a frame took 1.2 s as JPEG and 2.7 s as PNG, and the film is H.264 4:2:0 either way.
+
+## D-184 P3-05: stills before the film (Dec 26, 2026; Adityaraj)
+
+`pnpm --dir web film --stills`, not in the spec: the first, middle and last frame of each shot with its caption strip, one sheet of all 24, and the frames where something is pressed, in `web/screenshots/film/` (not committed).
+
+## D-185 P3-05: where the film's shots start (Dec 26, 2026; accepted with C3's first half)
+
+At 1280x640 not everything a caption speaks of is in the first window. Shots 2, 3, 4, 6 and 7 start scrolled; 4, 6 and 7 start below the site's header. Nothing on the page is resized or hidden for this; only the river's debug panels and the line they come with are hidden (the spec's "What was measured", 3).
