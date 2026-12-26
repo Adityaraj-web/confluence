@@ -78,10 +78,10 @@ At most 180 lines. Order:
 **The film is made after this branch is merged, from the live site,** so that it shows the finished pages (D-181). Its evidence and the README's link to it come in a small second PR. This branch carries the script, the shot list, the stills and two trial shots; the trial shots are not the film.
 
 `pnpm --dir web film` films https://confluence-app.vercel.app, read-only, and writes `web/film/confluence.mp4`: 1920x1080, 30 frames a second, H.264, no sound track. `--shot 3` films one shot; `--from http://localhost:4173` films a local build.
-- The picture is the site at 1280x640, scale 1.5 (1920x960). The caption stands in a strip of 120 px under it, in the site's faces, so it never covers the page. A drawn pointer moves where the script presses.
+- The picture is the site at 1280x640, scale 1.5 (1920x960). The caption stands in a strip of 120 px under it, in the site's faces, so it never covers the page. A drawn pointer moves where the script presses. The site's footer is not shown (D-187).
 - Each frame: step the page's clock 16 then 17 ms, every third frame 1 ms more, so that 30 frames are one second; then one screenshot, as JPEG (D-183). Loading happens before a shot starts, in real time. An answer from the chain that a press in a shot asks for is handed to the page unchanged, 0.8 s of film after it was asked for, or not at all (D-182).
 - `--stills` takes the first, middle and last frame of each shot, and one sheet of them all (D-184).
-- A shot whose page says that Unichain did not answer is thrown away and filmed again, at most three times; then the script stops and names it.
+- A shot whose page says that Unichain did not answer is thrown away and filmed again: three tries in all, then the script stops and names it.
 
 | # | About | Shown | Caption |
 | --- | --- | --- | --- |

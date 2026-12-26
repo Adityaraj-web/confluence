@@ -51,11 +51,15 @@ const PAGE_SETUP = `
     addEventListener('mouseup', () => { ring.style.display = 'none' }, true)
   })
 `
-/** Transitions and smooth scrolling are not on the page's clock; the debug panels are only there to lock the ratio. */
+/**
+ * Transitions and smooth scrolling are not on the page's clock; the debug panels are only there to lock the ratio. The
+ * site's footer is left out of the picture and keeps its place, so that no page scrolls differently (D-187).
+ */
 const FILM_CSS = `
   *, *::before, *::after { transition-property: none !important }
   html { scroll-behavior: auto !important }
   .debug, .limit { display: none !important }
+  footer { opacity: 0 !important }
 `
 
 /** Two of the browser's own frames: scrolls, observers and renders that are due have happened. */
@@ -382,7 +386,7 @@ async function play(browser: Browser, shot: Shot, keep: (i: number) => string | 
   }
 }
 
-/** A shot whose page does not answer, or does not do what it is about, is thrown away and filmed again, three times. */
+/** A shot whose page does not answer, or does not do what it is about, is thrown away: three tries in all. */
 async function filmed<T>(shot: Shot, work: () => Promise<T>): Promise<T> {
   for (let attempt = 1; ; attempt++) {
     try {

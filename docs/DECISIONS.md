@@ -1265,3 +1265,7 @@ At 1280x640 not everything a caption speaks of is in the first window. Shots 2, 
 ## D-186 P3-05: two of the film's captions (Dec 26, 2026; Adityaraj)
 
 Shot 1: "A pool and a market maker fill one swap together." (was "One swap, fed by two waters."). Shot 3: "Too far from the opening price, the maker refuses." (was "The maker sets the limits."). The spec's table, `shots.ts` and `test_P305_shots` changed together. The pages' own headings are unchanged.
+
+## D-187 P3-05: the film does not show the site's footer (Dec 26, 2026; Adityaraj)
+
+In shot 7's first frames the caption's strip cut it in half. The footer is made see-through, not removed, so no page is any shorter and no shot's scroll changes. This amends the last sentence of D-185.
