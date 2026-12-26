@@ -1261,3 +1261,7 @@ Quality 95. On Home's hero a frame took 1.2 s as JPEG and 2.7 s as PNG, and the 
 ## D-185 P3-05: where the film's shots start (Dec 26, 2026; accepted with C3's first half)
 
 At 1280x640 not everything a caption speaks of is in the first window. Shots 2, 3, 4, 6 and 7 start scrolled; 4, 6 and 7 start below the site's header. Nothing on the page is resized or hidden for this; only the river's debug panels and the line they come with are hidden (the spec's "What was measured", 3).
+
+## D-186 P3-05: two of the film's captions (Dec 26, 2026; Adityaraj)
+
+Shot 1: "A pool and a market maker fill one swap together." (was "One swap, fed by two waters."). Shot 3: "Too far from the opening price, the maker refuses." (was "The maker sets the limits."). The spec's table, `shots.ts` and `test_P305_shots` changed together. The pages' own headings are unchanged.

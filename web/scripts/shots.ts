@@ -25,9 +25,9 @@ export interface Shot {
 const HOME = '/?debug&dpr=1.5'
 
 export const SHOTS: readonly Shot[] = [
-  { n: 1, seconds: 11, path: HOME, caption: 'One swap, fed by two waters.' },
+  { n: 1, seconds: 11, path: HOME, caption: 'A pool and a market maker fill one swap together.' },
   { n: 2, seconds: 15, path: HOME, caption: 'Part of it comes from a maker’s own wallet.' },
-  { n: 3, seconds: 8, path: HOME, caption: 'The maker sets the limits.' },
+  { n: 3, seconds: 8, path: HOME, caption: 'Too far from the opening price, the maker refuses.' },
   { n: 4, seconds: 12, path: '/swap?debug&dpr=1.5', caption: 'Rehearse the real transaction. No wallet needed.' },
   { n: 5, seconds: 8, path: '/activity', caption: 'Every swap, and who filled it.' },
   { n: 6, seconds: 13, path: `/xray?tx=${exactIn.tx}`, caption: 'One swap, call by call, until nothing is owed.' },

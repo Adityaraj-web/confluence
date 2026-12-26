@@ -85,9 +85,9 @@ At most 180 lines. Order:
 
 | # | About | Shown | Caption |
 | --- | --- | --- | --- |
-| 1 | 11 s | Home's hero; the amount goes from 1,000 up to about 2,000 and back | One swap, fed by two waters. |
+| 1 | 11 s | Home's hero; the amount goes from 1,000 up to about 2,000 and back | A pool and a market maker fill one swap together. |
 | 2 | 15 s | "Follow the 1,000", scrolled at an even speed | Part of it comes from a maker’s own wallet. |
-| 3 | 8 s | Home's staff: the marker is dragged past the limit | The maker sets the limits. |
+| 3 | 8 s | Home's staff: the marker is dragged past the limit | Too far from the opening price, the maker refuses. |
 | 4 | 12 s | `/swap`, no wallet: "Rehearse this swap", then the breakdown | Rehearse the real transaction. No wallet needed. |
 | 5 | 8 s | `/activity`: the list, one swap chosen | Every swap, and who filled it. |
 | 6 | 13 s | `/xray`: "Follow it" to the end | One swap, call by call, until nothing is owed. |

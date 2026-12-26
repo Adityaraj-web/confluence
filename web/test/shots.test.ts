@@ -7,9 +7,9 @@ import { exactIn } from '../src/data/demo.ts'
 describe('test_P305_shots', () => {
   it('the eight shots, their lengths and captions are the spec’s, under 100 s in all', () => {
     assert.deepEqual(SHOTS.map((s) => [s.n, s.seconds, s.caption]), [
-      [1, 11, 'One swap, fed by two waters.'],
+      [1, 11, 'A pool and a market maker fill one swap together.'],
       [2, 15, 'Part of it comes from a maker’s own wallet.'],
-      [3, 8, 'The maker sets the limits.'],
+      [3, 8, 'Too far from the opening price, the maker refuses.'],
       [4, 12, 'Rehearse the real transaction. No wallet needed.'],
       [5, 8, 'Every swap, and who filled it.'],
       [6, 13, 'One swap, call by call, until nothing is owed.'],
