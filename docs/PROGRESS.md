@@ -654,3 +654,16 @@ Entry format:
 - **Done:** the `/docs` chart's label takes its amounts from `WATER`; two film captions (D-186); no footer in the film (D-187); the README's test command in its own block. Lighthouse on the preview, `/docs`: accessibility 100, performance 99 mobile and 100 desktop, which closes that item.
 - **Checks at `6230fc6`:** unit 534; typecheck, lint, build clean; the 5 docs browser tests. The full suite was last run at `455be08` and runs on GitHub with the PR.
 - **Next:** Adityaraj pushes the branch and opens the PR; after the merge, the film (D-181).
+
+## 2026-12-26 · P3-05 · Adityaraj · the film
+- **Done:** P3-05's PR is merged (PR #20, `64be338`) and live. The film is made from the live site: `web/film/confluence.mp4`, 85.000 s, 1920x1080, all eight shots on the first try. Figures in `docs/evidence/p3-05-docs-film.md`, "The film". It is for the X post only: no YouTube, no README link (D-188).
+- **The build is complete:** v2's three phases, V2-00 to P3-05.
+- **Checks:** docs only; no test or forge run.
+- **Next:** Adityaraj opens the second PR (docs only) and posts the film.
+
+## 2026-12-26 · P3-05 · Adityaraj · the web check's failure on PR #21
+- **GitHub:** run 52013421137 at `7fc1a59`: 159 passed, 1 failed; `test_P305_links` measured `/xray` before its redraw, 558 px too wide. A test fault; the site is right.
+- **Done:** `redrawn()` added there and at three more places of the same pattern. Proof with the redraw held back 700 ms, and 10 of 10. Details in `docs/evidence/p3-05-docs-film.md`.
+- **Checks:** unit 534; typecheck, lint clean; `docs`, `lab`, `xray` browser files 37 of 37. `web/src` unchanged.
+- **Carry over:** after a resize on `/xray`, `/lab` or `/docs`, a browser test waits with `redrawn` before it measures (D-179).
+- **Next:** Adityaraj pushes; the full suite runs on GitHub.

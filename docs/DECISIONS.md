@@ -1269,3 +1269,7 @@ Shot 1: "A pool and a market maker fill one swap together." (was "One swap, fed 
 ## D-187 P3-05: the film does not show the site's footer (Dec 26, 2026; Adityaraj)
 
 In shot 7's first frames the caption's strip cut it in half. The footer is made see-through, not removed, so no page is any shorter and no shot's scroll changes. This amends the last sentence of D-185.
+
+## D-188 P3-05: the film is for the X post only (Dec 26, 2026; Adityaraj)
+
+No YouTube upload, and no link to the film in the README. This changes D-173 (the film is still made by a script and not committed; it is used in one post on X) and D-181 (the second PR has the film's evidence and these docs, and no README link). `docs/demo-video-link.md` belongs to v1 and stays as it is.

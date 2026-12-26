@@ -71,11 +71,11 @@ At most 180 lines. Order:
 
 - Every figure is copied from a file in the repo, and the evidence names the file.
 - No count that grows by itself (swaps, tests), unless a test keeps it.
-- `docs/demo-video-link.md` still says the video has not been recorded. The README does not link to it. Adityaraj adds the film's link after he uploads it, in the second PR (D-181).
+- `docs/demo-video-link.md` still says the video has not been recorded. The README does not link to it. The README gets no link to the film either: the film is for Adityaraj's X post only (D-188).
 - Other v1 documents (`DEMO`, `VIDEO`, `PRIZES`) are left as they are.
 
 ## The film
-**The film is made after this branch is merged, from the live site,** so that it shows the finished pages (D-181). Its evidence and the README's link to it come in a small second PR. This branch carries the script, the shot list, the stills and two trial shots; the trial shots are not the film.
+**The film is made after this branch is merged, from the live site,** so that it shows the finished pages (D-181). Its evidence comes in a small second PR, of docs only (D-188). This branch carries the script, the shot list, the stills and two trial shots; the trial shots are not the film.
 
 `pnpm --dir web film` films https://confluence-app.vercel.app, read-only, and writes `web/film/confluence.mp4`: 1920x1080, 30 frames a second, H.264, no sound track. `--shot 3` films one shot; `--from http://localhost:4173` films a local build.
 - The picture is the site at 1280x640, scale 1.5 (1920x960). The caption stands in a strip of 120 px under it, in the site's faces, so it never covers the page. A drawn pointer moves where the script presses. The site's footer is not shown (D-187).
@@ -96,7 +96,7 @@ At most 180 lines. Order:
 
 - Captions name no live figure. Under 100 s in all.
 - The end card is drawn by the script from `favicon.svg` and the two faces.
-- Uploading it is Adityaraj's.
+- It is for Adityaraj's X post only: no YouTube upload and no link in the README (D-188). Posting it is Adityaraj's.
 
 ## Leftovers
 1. **Home's plate on a phone:** the first caption stands higher, so that at rest it and the plate are at least 6 px apart at 320, 360, 390 and 820. The other captions do not move. The water test (D-67) passes.
@@ -121,7 +121,7 @@ Screenshots go to `web/screenshots/` at 1520x730, 1440x900, 1024x768, 768x1024 a
 - **C1, `/docs` and the links,** with the leftovers.
 - **C2, the README.** Adityaraj reads it on GitHub, on the branch.
 - **C3, the film's script.** Stills of every shot, for his look, and two trial shots. Then docs, spec-reviewer and the PR's text.
-- **After the merge:** the whole film from the live site, its evidence and the README's link to it, in a small second PR (D-181).
+- **After the merge:** the whole film from the live site and its evidence, in a small second PR (D-181, D-188).
 
 ## Acceptance
 Unit:
@@ -155,7 +155,7 @@ Also:
 - Claude Code does not merge. No tags. No push.
 
 ## Out of scope
-- Posts on X, the upload, grants and the hook list: after this, separately.
+- Posts on X (the film goes in one), grants and the hook list: after this, separately.
 - A page for makers, new charts, visitor counts, several docs pages, a voice.
 - Verifying the faucet's source on Blockscout: by hand, by Adityaraj (`docs/evidence/p3-02-faucet-verify.md`).
 

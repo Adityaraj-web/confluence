@@ -166,6 +166,7 @@ test('test_P305_axe: no violations, wide and narrow', async ({ page }) => {
   for (const size of [DESKTOP, PHONE]) {
     await page.setViewportSize(size)
     await expect(page.locator('.stops li #stop')).toHaveCount(size === PHONE ? 1 : 0)
+    await redrawn(page, '#map')
     const { violations } = await new AxeBuilder({ page }).analyze()
     expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`), `${size.width}`).toEqual([])
   }
@@ -221,6 +222,9 @@ test('test_P305_links: “Docs” in the headers and footers that have it, and i
     // From 701 px up, on one row with the rest; at 700 it goes, and the footer's stays.
     await page.setViewportSize({ width: 701, height: 844 })
     await expect(page.locator('header a[href="/docs"]'), path).toBeVisible()
+    // These pages redraw only when their observer says so: until then the old drawing may reach past the window.
+    const drawing = { '/xray': '#bed', '/lab': '#tank', '/docs': '#map' }[path]
+    if (drawing) await redrawn(page, drawing)
     const rows = await page.locator('header nav a:visible').evaluateAll((all) => new Set(all.map((a) => Math.round(a.getBoundingClientRect().top))).size)
     expect(rows, path).toBe(1)
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), path).toBeLessThanOrEqual(0)

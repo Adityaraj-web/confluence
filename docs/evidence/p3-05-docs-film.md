@@ -316,3 +316,71 @@ At `6230fc6`:
 **The full browser suite was not run on this commit.** It last ran here at `455be08`, 160 of 160, and runs on GitHub with the PR (`web.yml`). The live tests were not run again: last at `455be08`, 36 of 36.
 
 New stills of shots 1, 3 and 7, from the live site: each caption is on one line, and shot 7 shows no footer.
+
+# The film
+
+26 December 2026, 20:39 to 21:33 UTC, `pnpm --dir web film`, all eight shots, from `https://confluence-app.vercel.app`. Read-only: no wallet, nothing sent. `film.ts` and `shots.ts` as merged. No forge run.
+
+**The live site's commit:** `64be33813d1d465955b6d5ef627b29e3ed7d7328`, the merge of PR #20 (Vercel's production deployment `dpl_FmyVgwCDGG5gxCz5Urfg7oQ2oqBL`, read before filming). Also checked then: `/docs` answered 200 and "Docs" was in `/activity`'s header.
+
+## The file
+
+`web/film/confluence.mp4` (not committed): 1920x1080, 30 frames a second, H.264, `yuv420p`, no audio track, **85.000 s, 2,550 frames, 11,350,030 B**.
+
+| shot | about | length | frames | size | tries | filmed in |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Home's hero | 11.000 s | 330 | 3,098,384 B | 1 | 729 s |
+| 2 | "Follow the 1,000" | 15.000 s | 450 | 3,181,196 B | 1 | 917 s |
+| 3 | Home's staff | 8.000 s | 240 | 1,696,817 B | 1 | 596 s |
+| 4 | `/swap`, a rehearsal | 12.000 s | 360 | 1,638,966 B | 1 | 123 s |
+| 5 | `/activity` | 8.000 s | 240 | 230,803 B | 1 | 417 s |
+| 6 | `/xray` | 13.000 s | 390 | 721,153 B | 1 | 311 s |
+| 7 | `/lab` | 13.000 s | 390 | 736,418 B | 1 | 144 s |
+| 8 | the end card | 5.000 s | 150 | 51,798 B | 1 | 3 s |
+
+## The waits for the chain (D-182)
+
+| shot | press | shown | really took | answers |
+| --- | --- | --- | --- | --- |
+| 4 | Rehearse this swap | 0.80 s | 2,304 ms | 15 |
+| 7 | Add a maker | 0.80 s | 1,150 ms | 2 |
+| 7 | the pool made deeper | 0.80 s | 1,169 ms | 2 |
+
+## What was looked at
+
+- A frame every 2 s (43), the first and last frame, and both sides of all seven joins: no blank frame, no debug panel, no "Reading", no "didn’t answer". Each caption is its shot's in `shots.ts`.
+- Every frame: the picture above the strip has a luma range of at least 194 of 255, so none is blank.
+- The script reads the page's text at every frame and throws the shot away on "Reading", "didn’t answer" or "didn’t load". None was thrown away.
+- `web/film/contact-sheet.png` (not committed): one frame every 4 s, 22 frames.
+- As known and accepted, the film shows the figures of its day: Home's hero and `/swap` quote 980.3137 mMUMB for 1,000 mUSDC, while "Follow the 1,000", `/xray` and `/lab`'s first state show the swap of 21 December (991.5x).
+
+This closes "Open" above. The film is for the X post only (D-188).
+
+# The web check's failure on PR #21
+
+26 December 2026. GitHub's `web` run [52013421137](https://github.com/Adityaraj-web/confluence/actions/runs/52013421137), at `7fc1a59` (a commit of docs only): **159 passed, 1 failed**, 16.9 min. `test_P305_links` (`e2e/docs.spec.ts:204`), at `/xray`: `scrollWidth - clientWidth` was 558, expected at most 0.
+
+**Cause, found at the review and reproduced here:** the test resizes from 1440 to 701 and measured at once. `/xray`, `/lab` and `/docs` set their drawing's width when their `ResizeObserver` says so; until then the old drawing reaches past the window. The site is right. The same pattern as D-179, in a test that had not been changed with the others.
+
+**Proof,** with every `ResizeObserver` callback held back 700 ms (a temporary line in the test, removed afterwards):
+
+| Test | Result |
+| --- | --- |
+| as it was, held | fails at `/xray`, **558** (the review saw about 557, and 62 px at `/lab`) |
+| with the wait, held | passes |
+| with the wait, not held, `--repeat-each=10`, alone | 10 of 10 |
+
+**The fix:** `redrawn()` after the resize, before the measurement. No assertion, tolerance or width changed.
+
+| Test | Waits for | Seen to fail? |
+| --- | --- | --- |
+| `test_P305_links` (`docs.spec.ts`), at 701 | `#bed`, `#tank`, `#map` | yes, as above |
+| `test_P305_axe` (`docs.spec.ts`), the check after each resize | `#map` | no |
+| `test_P304_labExact` (`lab.spec.ts`), the amount's overflow at three sizes | `#tank` | no |
+| "a new size ends it" (`xray.spec.ts`, the Follow test), the drawing's widths at 1100 | `#bed` | no |
+
+**Looked at and left:** the other resizes on these pages already use `redrawn` (`test_P305_layout`, `test_P304_labColumns`, both `test_P304_noSidewaysScroll`) or happen before the page loads. The two `test_P304_links` in `logLive.spec.ts` resize these pages too: one checks only that header links show, which no drawing changes; the other polls its measurement, so it waits.
+
+**A check of the search:** `docs`, `lab`, `xray`, `log` and `logLive` browser files with every callback held back: 56 passed, 1 failed. No failure on the three pages. The failure is `test_P303_reducedMotion` on `/activity`, and no resize is in it: its first snapshot is taken 300 ms after loading, before the held first draw. It passes on GitHub and is not changed. `/activity`'s fixed 100 ms waits after a resize (`log.spec.ts`, `logLive.spec.ts`) passed under the hold.
+
+**Checks,** after the change: `typecheck` and `lint` clean; `test` 534 pass, 0 fail; `e2e` on `docs`, `lab` and `xray`, 37 of 37, 6.0 min. The full browser suite was not run here. `git diff main --stat -- web/src` is empty: no site code changed. No forge run.
