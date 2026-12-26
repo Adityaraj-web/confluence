@@ -88,6 +88,9 @@ git clone --recurse-submodules https://github.com/Adityaraj-web/confluence.git
 cd confluence
 pnpm --dir web install --frozen-lockfile
 pnpm --dir web dev
+```
+
+```bash
 pnpm --dir web test    # the site's unit tests
 ```
 
