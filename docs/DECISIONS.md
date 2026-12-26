@@ -1210,7 +1210,7 @@ In the footer everywhere. Not in the header of `/swap` (51 px were left before i
 
 ## D-175 P3-05: `/docs` may be 85,000 B of JavaScript (Dec 25, 2026; Adityaraj, at the plan)
 
-The spec said 80,000. Its figure came from a prototype without the page's own code: React, the shared frame and the addresses alone are about 72,700 B, and a prototype with the reference's own drawing code came to 78,006. No other limit changes.
+The spec said 80,000. Its figure came from a prototype without the page's own code: React, the shared frame and the addresses alone are about 72,700 B, and a prototype with the reference's own drawing code came to 77,992, and 78,006 with the links. No other limit changes.
 
 ## D-176 P3-05: where the build differs from the reference, and the spec's readings (Dec 25, 2026; Adityaraj, at the plan)
 

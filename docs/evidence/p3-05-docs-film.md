@@ -65,7 +65,7 @@ The built CSS of the six older pages is byte for byte what it was: Tailwind pick
 
 ## [VERIFY], answered at the plan (read-only)
 1. **The command** answers with `cast` on publicnode, drpc and `mainnet.unichain.org`. At block 67,484,327 it gave what the Lens gave, 980313738153353163276. Its second number (422,328) is a gas estimate.
-2. **Size:** a prototype gave 77,992 for `/docs`; the page is 79,535, under the 85,000 of D-175.
+2. **Size:** a prototype gave 77,992 for `/docs`, 78,006 with the links; the page is 79,535, under the 85,000 of D-175.
 3. **`/maker`** keeps 318 B.
 4. **The header** with "Docs" is one row at 701 (182 px to spare), 768, 1024 and 1440.
 5. **Home** does not move at 320 to 1440 px. `/swap`'s footer takes one more row at 344, 360, 430 and 820 px (29 to 33 px, below the fold).
@@ -227,6 +227,10 @@ In `web/screenshots/film/`: `shot<n>-1.png`, `-2`, `-3` (first, middle and last 
 something is pressed) and `contact-sheet.png` (all 24). Looked at: nothing a caption talks about is cut off, the pointer is
 on what it presses, no debug panel, no "Reading", no "didn’t answer". No shot had to be thrown away.
 
+## The frames are JPEG (D-183)
+
+Measured at the plan, on this machine, on Home's hero: 1.2 s a frame as JPEG at quality 95, 2.7 s as PNG. The whole of shot 1, below, took 1.9 s a frame.
+
 ## Two trial shots, whole
 
 H.264 High, 1920x1080, `yuv420p`, BT.709, 30 frames a second, no audio.
@@ -279,3 +283,14 @@ These two shots are trials, not the film: it is made after the merge (D-181).
 Nothing was run again. `git diff main --stat -- contracts scripts deployments reference` is empty. No forge run.
 
 **Open:** Lighthouse for `/docs` (Adityaraj). The whole film, its evidence and the README's link (second PR).
+
+## The review of the whole branch
+
+The `spec-reviewer` subagent, at `c7d1df9`, read-only; it ran the unit tests (533 pass) and `budget.ts` (the seven sizes above). No rule broken: no test loosened, no limit raised beyond D-175, `contracts/`, `scripts/`, `deployments/` and `reference/` unchanged. Four findings.
+
+| Finding | Kind | Done |
+| --- | --- | --- |
+| The spec films a failed shot again "at most three times"; `film.ts` makes three attempts in all, so again at most twice | code or words | **left for Adityaraj** |
+| D-175 gave 78,006 for the prototype and this report 77,992: without and with the links | docs | fixed |
+| D-183's two timings were nowhere in this report | docs | fixed |
+| `DocsPage.tsx`: the chart's `aria-label` has "1,000" and "991.55" typed, not read from `WATER`; the spec says nothing is typed by hand. Both are right today | code | **left for Adityaraj** |
