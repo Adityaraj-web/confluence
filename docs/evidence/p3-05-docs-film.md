@@ -355,3 +355,32 @@ New stills of shots 1, 3 and 7, from the live site: each caption is on one line,
 - As known and accepted, the film shows the figures of its day: Home's hero and `/swap` quote 980.3137 mMUMB for 1,000 mUSDC, while "Follow the 1,000", `/xray` and `/lab`'s first state show the swap of 21 December (991.5x).
 
 This closes "Open" above. The film is for the X post only (D-188).
+
+# The web check's failure on PR #21
+
+26 December 2026. GitHub's `web` run [52013421137](https://github.com/Adityaraj-web/confluence/actions/runs/52013421137), at `7fc1a59` (a commit of docs only): **159 passed, 1 failed**, 16.9 min. `test_P305_links` (`e2e/docs.spec.ts:204`), at `/xray`: `scrollWidth - clientWidth` was 558, expected at most 0.
+
+**Cause, found at the review and reproduced here:** the test resizes from 1440 to 701 and measured at once. `/xray`, `/lab` and `/docs` set their drawing's width when their `ResizeObserver` says so; until then the old drawing reaches past the window. The site is right. The same pattern as D-179, in a test that had not been changed with the others.
+
+**Proof,** with every `ResizeObserver` callback held back 700 ms (a temporary line in the test, removed afterwards):
+
+| Test | Result |
+| --- | --- |
+| as it was, held | fails at `/xray`, **558** (the review saw about 557, and 62 px at `/lab`) |
+| with the wait, held | passes |
+| with the wait, not held, `--repeat-each=10`, alone | 10 of 10 |
+
+**The fix:** `redrawn()` after the resize, before the measurement. No assertion, tolerance or width changed.
+
+| Test | Waits for | Seen to fail? |
+| --- | --- | --- |
+| `test_P305_links` (`docs.spec.ts`), at 701 | `#bed`, `#tank`, `#map` | yes, as above |
+| `test_P305_axe` (`docs.spec.ts`), the check after each resize | `#map` | no |
+| `test_P304_labExact` (`lab.spec.ts`), the amount's overflow at three sizes | `#tank` | no |
+| "a new size ends it" (`xray.spec.ts`, the Follow test), the drawing's widths at 1100 | `#bed` | no |
+
+**Looked at and left:** the other resizes on these pages already use `redrawn` (`test_P305_layout`, `test_P304_labColumns`, both `test_P304_noSidewaysScroll`) or happen before the page loads. The two `test_P304_links` in `logLive.spec.ts` resize these pages too: one checks only that header links show, which no drawing changes; the other polls its measurement, so it waits.
+
+**A check of the search:** `docs`, `lab`, `xray`, `log` and `logLive` browser files with every callback held back: 56 passed, 1 failed. No failure on the three pages. The failure is `test_P303_reducedMotion` on `/activity`, and no resize is in it: its first snapshot is taken 300 ms after loading, before the held first draw. It passes on GitHub and is not changed. `/activity`'s fixed 100 ms waits after a resize (`log.spec.ts`, `logLive.spec.ts`) passed under the hold.
+
+**Checks,** after the change: `typecheck` and `lint` clean; `test` 534 pass, 0 fail; `e2e` on `docs`, `lab` and `xray`, 37 of 37, 6.0 min. The full browser suite was not run here. `git diff main --stat -- web/src` is empty: no site code changed. No forge run.

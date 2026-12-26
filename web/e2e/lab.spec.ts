@@ -233,6 +233,7 @@ test('test_P304_labExact: what was recorded stays to the last unit until its own
   // Every digit is in sight, not scrolled out of the box.
   for (const size of [DESKTOP, PHONE, { width: 1520, height: 730 }]) {
     await page.setViewportSize(size)
+    await redrawn(page, '#tank')
     expect(await paid(page).evaluate((e) => e.scrollWidth - e.clientWidth), `${size.width}`).toBeLessThanOrEqual(0)
   }
   await page.setViewportSize(DESKTOP)

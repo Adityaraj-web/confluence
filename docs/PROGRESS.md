@@ -660,3 +660,10 @@ Entry format:
 - **The build is complete:** v2's three phases, V2-00 to P3-05.
 - **Checks:** docs only; no test or forge run.
 - **Next:** Adityaraj opens the second PR (docs only) and posts the film.
+
+## 2026-12-26 · P3-05 · Adityaraj · the web check's failure on PR #21
+- **GitHub:** run 52013421137 at `7fc1a59`: 159 passed, 1 failed; `test_P305_links` measured `/xray` before its redraw, 558 px too wide. A test fault; the site is right.
+- **Done:** `redrawn()` added there and at three more places of the same pattern. Proof with the redraw held back 700 ms, and 10 of 10. Details in `docs/evidence/p3-05-docs-film.md`.
+- **Checks:** unit 534; typecheck, lint clean; `docs`, `lab`, `xray` browser files 37 of 37. `web/src` unchanged.
+- **Carry over:** after a resize on `/xray`, `/lab` or `/docs`, a browser test waits with `redrawn` before it measures (D-179).
+- **Next:** Adityaraj pushes; the full suite runs on GitHub.

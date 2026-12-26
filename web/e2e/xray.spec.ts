@@ -308,6 +308,7 @@ test('test_P304_follow: one line moves and opacity changes; nothing is drawn aga
   await go.click()
   await page.waitForTimeout(500)
   await page.setViewportSize({ width: 1100, height: 900 })
+  await redrawn(page, '#bed')
   await expect(go).toHaveText('Follow it')
   expect(await leftOver(page)).toEqual(WHOLE)
   const widths = await bed(page).evaluate((svg) => [svg.getAttribute('viewBox')!.split(' ')[2], svg.querySelector('[data-clip]')!.getAttribute('width')])
