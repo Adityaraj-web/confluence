@@ -142,3 +142,46 @@ The web workflow's job stops at 45 minutes. Read with `gh`, read-only:
 | full browser suite here, after (160 tests) | 24 min 41 s |
 
 The new browser tests take about 30 s here; the difference between the two local runs is larger than that and is the machine. Expected on CI: about 23 to 24 minutes. Not measured: nothing is pushed.
+
+# C2: the README
+
+141 lines (at most 180). `docs/site-home.png` was taken again, 1440x900, from the live site: Home's header has had "Swap" and "Activity" since it was first taken, and the quote now has "Swap this amount" under it.
+
+## Where each figure and address comes from
+| In the README | File |
+| --- | --- |
+| 1,000 mUSDC, 21 December, Universal Router, the transaction | `web/src/data/history.json` (`demo.exactIn`), `docs/evidence/p2-03-live-run.txt` |
+| maker's 551.312543 mUSDC | the same, `legIn` |
+| pool alone 984.934194542570551127 mMUMB | `history.json`, `demo.exactIn.before.poolOnlyOut` |
+| this swap 991.549859869719173233 mMUMB | `history.json`, `amountOut`; `p2-03-live-run.txt` |
+| difference 6.615665327148622106 | 991549859869719173233 - 984934194542570551127 |
+| contracts, tokens, faucet, pool id, chain id | `deployments/unichain.json` |
+| the faucet's source not yet verified | `docs/evidence/p3-02-faucet-verify.md`. Not checked again: Sourcify has no match, and Blockscout answers a script with a browser challenge |
+| known limits | the six lines of `/docs`, then `docs/GAS.md` 5; `docs/THREATS.md` |
+| Node 22 | `.github/workflows/web.yml` |
+| the hackathon | `docs/PRIZES.md`, the tag `v1-hackathon` (on GitHub) |
+
+`scripts/` is v1's demo (the hint quoter, the demo runner, v1's strategy; last changed 6 November), and the README says so. `reference/sdk/gen_t1.ts` uses its packages.
+
+## The web commands, in a fresh clone
+| Command | Result |
+| --- | --- |
+| `git clone --recurse-submodules https://github.com/Adityaraj-web/confluence.git` | exit 0, 2 min 19 s, `main` at `f5971cb`; this branch was then fetched from the working copy and checked out (nothing is pushed) |
+| `pnpm --dir web install --frozen-lockfile` | exit 0, with Node 22.23.4 and pnpm 12.16.1 |
+| `pnpm --dir web dev` | ready on `localhost:5173`; the seven pages answer 200, each with its heading and no error in the console |
+
+## The contract commands, not run again (D-178)
+`cp .env.example .env`, `forge build` and `forge test -vvv` were not run: no forge run for this spec.
+- **Last full run:** `forge test`, 393 passed, 0 failed, 0 skipped, at `7d23281` (P2-03, in `docs/PROGRESS.md`).
+- **Since then** `git diff 7d23281 HEAD -- contracts` is P3-02's nine files in `contracts/faucet/` and `[profile.faucet]` in `foundry.toml`. The diff of `contracts/src`, `test`, `script`, `lib` and `.gitmodules` is empty.
+- **On the PR,** `gas.yml` checks the gas snapshot of the V2-11 scenarios and nothing else, and passes without running if its RPC secret is missing. `web.yml` runs no forge.
+
+## `test_P305_readme`
+Red on the old README: 328 lines, and no "What you can do". Its link and address checks passed on the old one. It also holds what you asked of the links: the seven pages, and `/docs` under "How one swap works".
+
+| Mutation | Caught by |
+| --- | --- |
+| `docs/THREATS.md` linked as `docs/THREAT.md` | "no file docs/THREAT.md" |
+| the gas section's anchor misspelt | "no anchor docs/GAS.md#5-the-gas-limit-..." |
+
+The diagram was drawn with mermaid 11.17.2 here; how GitHub draws it is for you to see. `/docs` answers 404 on the live site until this branch is merged, so that link and the seventh of "What you can do" do not open from the branch.
