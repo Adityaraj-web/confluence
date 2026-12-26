@@ -185,3 +185,77 @@ Red on the old README: 328 lines, and no "What you can do". Its link and address
 | the gas section's anchor misspelt | "no anchor docs/GAS.md#5-the-gas-limit-..." |
 
 The diagram was drawn with mermaid 11.17.2 here; how GitHub draws it is for you to see. `/docs` answers 404 on the live site until this branch is merged, so that link and the seventh of "What you can do" do not open from the branch.
+
+# C3, first half: the shot list, the script, the stills
+
+## What was filmed, and when
+
+26 December 2026, from `https://confluence-app.vercel.app`, which is `main` (`f5971cb`). **It was filmed before this branch
+was merged:** `/docs` answers 404 there, and no header or footer has the "Docs" link yet. Read-only: the pages ask what they
+always ask, no wallet is connected, nothing is sent.
+
+## The script
+
+`pnpm --dir web film`, `--shot <n>`, `--stills`, `--from <address>`. It needs `ffmpeg` (8.0.1 here). `test_P305_shots` was
+red first (no module), then 4 of 4.
+
+At 640 px not everything a caption talks about is in the first window, so shots 2, 3, 4, 6 and 7 start scrolled. Shots 4,
+6 and 7 start below the site's header. The plan said shot 4 would start 60 px down; it starts at its heading instead, so
+that both lines under the button are in the picture.
+
+## The waits for the chain
+
+An answer is handed to the page unchanged, or not at all. Each wait is shown at **0.80 s** of film, counted from the frame
+the page asks. (`/lab` asks 0.6 s after the last change, so its press is longer ago than that.) What they really took, in
+the run that made the stills:
+
+| shot | press | shown | really took | answers |
+| --- | --- | --- | --- | --- |
+| 4 | Rehearse this swap | 0.80 s | 4,629 ms | 15 |
+| 7 | Add a maker | 0.80 s | 979 ms | 2 |
+| 7 | the pool made deeper | 0.80 s | 1,735 ms | 2 |
+
+"Really took" adds up the slowest answer of each batch, one batch after another. The first version showed 0.90 to 1.47 s:
+it counted from the press, and a page's follow-up requests landed on later frames. Now the 0.8 s starts at the first request
+and what follows it is served in the same frame.
+
+## The stills (not committed)
+
+In `web/screenshots/film/`: `shot<n>-1.png`, `-2`, `-3` (first, middle and last frame), `press-<n>-<frame>.png` (where
+something is pressed) and `contact-sheet.png` (all 24). Looked at: nothing a caption talks about is cut off, the pointer is
+on what it presses, no debug panel, no "Reading", no "didn’t answer". No shot had to be thrown away.
+
+## Two trial shots, whole
+
+H.264 High, 1920x1080, `yuv420p`, BT.709, 30 frames a second, no audio.
+
+| shot | length | frames | size | filmed in |
+| --- | --- | --- | --- | --- |
+| 1 (Home's hero) | 11.000 s | 330 | 3,079,709 B | 629 s |
+| 6 (`/xray`, "Follow it") | 13.000 s | 390 | 716,022 B | 269 s |
+
+**Does anything stand still that should move?** Each frame was compared with the next, away from the pointer.
+
+- Shot 1, over the water (840x960 from x 1080): all 329 pairs differ. The least mean difference is 0.36 of 255, the median 0.64.
+- Shot 6, over the chart and the owed line (1920x600 from y 140): the line moves in every frame from 62 to 289. It stands
+  from 0 to 62 (before the press, but for the button's hover at 47), from 289 to 312, and from 313 to the end (after the
+  run). The 0.8 s from 289 is the page's own: `src/xray/follow.ts` waits 6 places of 130 ms past the end, "so the last debt
+  is seen to close".
+
+## Home's CSS had grown, and no longer does
+
+Tailwind reads every file under `web/`. Words in this branch's new files (the README test from C2, and `film.ts`) had added
+`.relative`, `.italic` and `.transition` to Home's CSS. The JavaScript sizes do not count CSS, so the build passed. Both
+files are reworded; the test checks what it checked. The strip and end card drawn by the reworded script are byte-identical.
+Shot 1's trial was filmed just before the rewording, shot 6's after it. **The build is now byte-identical to C1's, all files.**
+
+## Checks
+
+`pnpm --dir web test` 533 pass, 0 fail. `typecheck` and `lint` clean. `build` exits 0:
+
+JavaScript gzip: home 141,514 B (limit 146,000), swap 154,741 (185,000), activity 127,877 (130,000), maker 129,682
+(130,000), xray 111,879 (130,000), lab 124,519 (130,000), docs 79,535 (85,000); record 2,159 B (60,000); 8 traces, largest
+3,119 B (8,000); fonts 81,140 B (90,000); 46 files checked.
+
+The browser suite was not run again: no page's built files differ from the ones it ran on in C1.
+`git diff main -- contracts scripts deployments reference` is empty.
