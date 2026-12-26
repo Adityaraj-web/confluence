@@ -5,7 +5,7 @@ import { Paths } from '../activity/Frame.tsx'
 import { behind, level, limits, type Drawing } from './rules.ts'
 import { chart, discs, FOAM, geo, INK, JADE, LAND, SILT, spots, type Geo, type Size } from './chart.ts'
 import { COMMAND } from './quote.ts'
-import { SHARE, STOPS, WATER, type Link } from './stops.ts'
+import { chartLabel, SHARE, STOPS, WATER, type Link } from './stops.ts'
 
 const REPO = 'https://github.com/Adityaraj-web/confluence'
 const file = (path: string) => `${REPO}/blob/main/${path}`
@@ -161,7 +161,7 @@ function Map() {
     <>
       <div className="chart" ref={box} style={{ minHeight: bottom }}>
         <svg id="map" role="img" viewBox={g ? `0 0 ${g.W} ${g.H}` : undefined} style={{ height: narrow ? 210 : 404 }}
-          aria-label="The swap of 21 December as a chart: 1,000 mUSDC divides between a maker’s wallet and the pool, and comes out as one payment of 991.55 mMUMB.">
+          aria-label={chartLabel(WATER.paid, WATER.got)}>
           {g && <River g={g} on={on} />}
           {at?.map((p, i) => (
             <g key={i}>

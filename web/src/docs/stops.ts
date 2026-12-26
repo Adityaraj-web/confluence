@@ -21,6 +21,10 @@ export const WATER = {
   makerOut: cents(exactIn.legOut, MMUMB.decimals),
   poolOut: cents(exactIn.amountOut - exactIn.legOut, MMUMB.decimals),
 }
+/** The chart's name, for a screen reader: what goes in and what comes out. */
+export const chartLabel = (paid: string, got: string) =>
+  `The swap of 21 December as a chart: ${paid} ${MUSDC.symbol} divides between a maker’s wallet and the pool, and comes out as one payment of ${got} ${MMUMB.symbol}.`
+
 /** The maker's part of the swap, 0 to 1: the jade water's share of the river. */
 export const SHARE = Number((exactIn.legIn * 1_000_000n) / exactIn.amountIn) / 1_000_000
 const MORE = cut(exactIn.amountOut - exactIn.poolOnlyOut, MMUMB.decimals, 2)
