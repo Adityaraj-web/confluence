@@ -1,5 +1,6 @@
 // What /docs shows, without a browser: its six stops, the map's shapes at every width, and the command it prints.
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
 import { toFunctionSelector } from 'viem'
 import dep from '../../deployments/unichain.json' with { type: 'json' }
@@ -9,7 +10,7 @@ import { exactIn } from '../src/data/demo.ts'
 import history from '../src/data/history.json' with { type: 'json' }
 import { band, chart, discs, geo } from '../src/docs/chart.ts'
 import { COMMAND } from '../src/docs/quote.ts'
-import { SHARE, STOPS, WATER } from '../src/docs/stops.ts'
+import { chartLabel, SHARE, STOPS, WATER } from '../src/docs/stops.ts'
 import { readCommand } from './fixtures/command.ts'
 
 /** Of a figure in units of 10^-18 or 10^-6: two places, to the nearest cent. */
@@ -28,6 +29,15 @@ describe('test_P305_stops', () => {
     ])
     // The 2% is this maker's own band.
     assert.equal(dep.demo.maker.params.bandBps, 200)
+  })
+
+  it('the chart’s name takes its two amounts from WATER', () => {
+    assert.match(chartLabel('7', '8'), /: 7 mUSDC .* 8 mMUMB\.$/)
+    assert.equal(chartLabel(WATER.paid, WATER.got), 'The swap of 21 December as a chart: 1,000 mUSDC divides between a maker’s wallet and the pool, and comes out as one payment of 991.55 mMUMB.')
+    // The page asks for it with those two, so no amount is typed there.
+    const source = readFileSync(new URL('../src/docs/DocsPage.tsx', import.meta.url), 'utf8')
+    assert.ok(source.includes('aria-label={chartLabel(WATER.paid, WATER.got)}'), 'the page does not take the chart’s name from chartLabel')
+    assert.doesNotMatch(source, /991\.55/)
   })
 
   it('every address is the deployment’s or constants.ts’s, and every link is Uniscan’s', () => {
