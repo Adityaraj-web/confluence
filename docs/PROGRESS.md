@@ -641,3 +641,11 @@ Entry format:
 - **Carry over:** `/maker` has 318 B left under its 130,000 limit, so any word or link added to the shared frame has to be measured.
 - **Carry over:** every file under `web/` is read by Tailwind; after a change, the older pages' built CSS was compared byte for byte.
 - **Next:** Adityaraj looks at C1. Then C2, the README; then C3, the film.
+
+## 2026-12-26 · P3-05 · Adityaraj · C2, the film's script, before the PR
+- **Done:** the README about what is live now (143 lines), the film's shot list and script, stills of all eight shots, two trial shots. Nothing pushed.
+- **Checks:** unit 533; live 36 of 36; e2e 160 of 160 in one run, 24 min 14 s; typecheck, lint, build clean. Nothing run again.
+- **Carry over, the second PR (D-181):** after the merge, `pnpm --dir web film` from the live site (about 50 minutes), then its evidence and the README's link to the uploaded film.
+- **Carry over:** Lighthouse for `/docs` is open (Adityaraj).
+- **Carry over:** a new file under `web/` can add a rule to Home's CSS through a word in it, and the size check does not count CSS. Compare `web/dist` with the build before the file.
+- **Next:** Adityaraj opens the PR.

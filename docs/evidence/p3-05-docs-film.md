@@ -145,7 +145,7 @@ The new browser tests take about 30 s here; the difference between the two local
 
 # C2: the README
 
-141 lines (at most 180). `docs/site-home.png` was taken again, 1440x900, from the live site: Home's header has had "Swap" and "Activity" since it was first taken, and the quote now has "Swap this amount" under it.
+143 lines (at most 180). `docs/site-home.png` was taken again, 1440x900, from the live site: Home's header has had "Swap" and "Activity" since it was first taken, and the quote now has "Swap this amount" under it.
 
 ## Where each figure and address comes from
 | In the README | File |
@@ -160,6 +160,7 @@ The new browser tests take about 30 s here; the difference between the two local
 | known limits | the six lines of `/docs`, then `docs/GAS.md` 5; `docs/THREATS.md` |
 | Node 22 | `.github/workflows/web.yml` |
 | the hackathon | `docs/PRIZES.md`, the tag `v1-hackathon` (on GitHub) |
+| thanks to the mentors | `README.md` at the tag, its thanks; the line's words are Adityaraj's |
 
 `scripts/` is v1's demo (the hint quoter, the demo runner, v1's strategy; last changed 6 November), and the README says so. `reference/sdk/gen_t1.ts` uses its packages.
 
@@ -169,6 +170,7 @@ The new browser tests take about 30 s here; the difference between the two local
 | `git clone --recurse-submodules https://github.com/Adityaraj-web/confluence.git` | exit 0, 2 min 19 s, `main` at `f5971cb`; this branch was then fetched from the working copy and checked out (nothing is pushed) |
 | `pnpm --dir web install --frozen-lockfile` | exit 0, with Node 22.23.4 and pnpm 12.16.1 |
 | `pnpm --dir web dev` | ready on `localhost:5173`; the seven pages answer 200, each with its heading and no error in the console |
+| `pnpm --dir web test` | 533 pass, 0 fail, 0 skipped, 36 s, at `3a43611`; no contract is built in the clone |
 
 ## The contract commands, not run again (D-178)
 `cp .env.example .env`, `forge build` and `forge test -vvv` were not run: no forge run for this spec.
@@ -259,3 +261,21 @@ JavaScript gzip: home 141,514 B (limit 146,000), swap 154,741 (185,000), activit
 
 The browser suite was not run again: no page's built files differ from the ones it ran on in C1.
 `git diff main -- contracts scripts deployments reference` is empty.
+
+These two shots are trials, not the film: it is made after the merge (D-181).
+
+# Before the PR
+
+26 December 2026, at `455be08`.
+
+| Check | Result |
+| --- | --- |
+| `test` | 533 pass, 0 fail |
+| `typecheck`, `lint` | clean |
+| `build` | exit 0; the seven sizes as above; byte-identical to C1's build |
+| `run test:live`, alone | 36 of 36, 151 s. The command's call and the Lens both gave 980313738153353163276 at block 67,529,433 |
+| `e2e`, the full run, alone | **160 of 160, 24 min 14 s** |
+
+Nothing was run again. `git diff main --stat -- contracts scripts deployments reference` is empty. No forge run.
+
+**Open:** Lighthouse for `/docs` (Adityaraj). The whole film, its evidence and the README's link (second PR).
