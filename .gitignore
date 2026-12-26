@@ -11,6 +11,9 @@ deployments/last-demo.json
 # F10 checkpoint screenshots
 web/screenshots/
 
+# P3-05: the film and its working frames
+web/film/
+
 # Python bytecode (reference/ tests)
 __pycache__/
 

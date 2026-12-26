@@ -19,6 +19,7 @@
     "history": "tsx scripts/history.ts",
     "traces": "tsx scripts/traces.ts",
     "og": "tsx scripts/og.ts",
+    "film": "tsx scripts/film.ts",
     "pool": "tsx scripts/pool.ts",
     "watch": "tsx scripts/watch.ts",
     "parity": "tsx e2e/parity.ts"

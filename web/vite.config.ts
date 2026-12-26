@@ -3,11 +3,11 @@ import react from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, type Connect, type Plugin } from 'vite'
 
-/** `/swap` is `swap/index.html`, and /activity, /maker, /xray and /lab the same. Without this, Vite's dev server and preview answer
- *  them with the home page; on Vercel the same are rewrites in vercel.json. */
+/** `/swap` is `swap/index.html`, and /activity, /maker, /xray, /lab and /docs the same. Without this, Vite's dev server and
+ *  preview answer them with the home page; on Vercel the same are rewrites in vercel.json. */
 function pagePaths(): Plugin {
   const rewrite: Connect.NextHandleFunction = (req, _res, next) => {
-    req.url = req.url?.replace(/^\/(swap|activity|maker|xray|lab)\/?(?=\?|$)/, '/$1/index.html')
+    req.url = req.url?.replace(/^\/(swap|activity|maker|xray|lab|docs)\/?(?=\?|$)/, '/$1/index.html')
     next()
   }
   return {
@@ -87,9 +87,9 @@ const page = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 const FIRST = {
   home: page('index.html'), swap: page('swap/index.html'), activity: page('activity/index.html'), maker: page('maker/index.html'),
 }
-/** /xray and /lab are built apart (`vite build --mode inside`), into the same folder: in one build the shared chunks
+/** /xray, /lab and /docs are built apart (`vite build --mode inside`), into the same folder: in one build the shared chunks
  *  are cut differently, and /activity and /maker pass their limits with no change to either (D-136). */
-const INSIDE = { xray: page('xray/index.html'), lab: page('lab/index.html') }
+const INSIDE = { xray: page('xray/index.html'), lab: page('lab/index.html'), docs: page('docs/index.html') }
 
 // https://vite.dev/config/
 export default defineConfig(({ command, mode }) => ({
@@ -97,7 +97,7 @@ export default defineConfig(({ command, mode }) => ({
     react(), tailwindcss(), pagePaths(), historyDemoOnly, trimmedDeployments(otherDeployments), noOffchainLookup(),
     ...(otherDeployments ? [deploymentsFrom(otherDeployments)] : []),
   ],
-  // Six pages and no router (D-74): no fallback to the home page for unknown paths.
+  // Seven pages and no router (D-74): no fallback to the home page for unknown paths.
   appType: 'mpa',
   // The manifest is what scripts/budget.ts counts each page's files from.
   build: {

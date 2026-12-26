@@ -8,7 +8,7 @@ import { createServer, type ViteDevServer } from 'vite'
 import { RECEIPT_ENDPOINTS, TRACE_ENDPOINT } from '../src/chain/constants.ts'
 import { frozenRecord as record } from '../test/fixtures/frozen.ts'
 import { MADE, RECORDED as RECORDED_STATES, STATES, type StateName } from '../test/fixtures/p304/states.ts'
-import { countShifts, footerBelow, hold, shifted } from './browser.ts'
+import { countShifts, footerBelow, hold, redrawn, shifted } from './browser.ts'
 import { serveFrozen } from './chain.ts'
 
 // No WebGL on this page, so without the config's software GL, as log.spec.ts.
@@ -362,9 +362,9 @@ async function tabbed(page: Page, most: number) {
 test('test_P304_keyboard: on /xray, every control is reached in order, shows where the focus is and works', async ({ page }) => {
   await state(page, 'Recorded')
   expect(await tabbed(page, 30)).toEqual([
-    'Confluence, home', 'Home', 'Swap', 'Activity', 'Maker', 'Lab', 'GitHub', 'See it on Uniscan',
+    'Confluence, home', 'Home', 'Swap', 'Activity', 'Maker', 'Lab', 'Docs', 'GitHub', 'See it on Uniscan',
     '1 Ask', '2 Plan', '3 Borrow', '4 Guard', '5 Maker pays', '6 Pool fills', '7 Settle',
-    'Follow it', 'Change it in the lab', 'All 54 calls', 'Known risks', 'Contracts',
+    'Follow it', 'Change it in the lab', 'All 54 calls', 'Docs', 'Known risks', 'Contracts',
   ])
   await page.locator('[data-step="borrow"]').focus()
   await page.keyboard.press('Enter')
@@ -403,9 +403,11 @@ test('test_P304_noSidewaysScroll: /xray from 320 to 1920 px, in every state, and
   for (const name of STATES) {
     await state(page, name, PHONE)
     if (await page.locator('#xcalls summary').count()) await page.locator('#xcalls summary').click()
+    // Some states have no drawing to wait for.
+    const drawn = await page.locator('#bed').count()
     for (const width of [320, 360, 390, 430, 700, 701, 768, 1024, 1060, 1061, 1280, 1440, 1520, 1920]) {
       await page.setViewportSize({ width, height: 800 })
-      await page.waitForTimeout(100)
+      if (drawn) await redrawn(page, '#bed')
       const out = await page.evaluate(() => [...document.body.querySelectorAll<HTMLElement>('*')]
         .filter((e) => e instanceof HTMLElement && e.getClientRects().length > 0)
         .filter((e) => e.getBoundingClientRect().right > innerWidth + 0.5 || e.getBoundingClientRect().left < -0.5 ||

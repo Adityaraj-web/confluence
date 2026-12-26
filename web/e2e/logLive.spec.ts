@@ -223,9 +223,8 @@ test('test_P303_links: from Home and Swap to the two pages, and between them', a
   await between('/maker')
 })
 
-test('test_P304_links: into /xray and /lab from Home and Activity, and “Lab” in the headers that have it', async ({ page }) => {
+test('test_P304_links: into /xray and /lab from Home and Activity', async ({ page }) => {
   const header = page.locator('header')
-  const lab = header.getByRole('link', { name: 'Lab', exact: true })
   const wide = { width: 1440, height: 900 }
   const phone = { width: 390, height: 844 }
 
@@ -267,8 +266,16 @@ test('test_P304_links: into /xray and /lab from Home and Activity, and “Lab”
   await expect(page.locator('.inrow').getByRole('link', { name: 'See inside it' })).toHaveAttribute('href', `/xray?tx=${listed[1]!.tx}`)
   await inside.click()
   await expect(page.locator('#bed')).toBeVisible()
+})
 
-  // “Lab” in the other headers, the current page on /lab alone; on /swap from 1024 px up (D-128).
+test('test_P304_links: “Lab” in the headers that have it, the current page on /lab alone', async ({ page }) => {
+  const header = page.locator('header')
+  const lab = header.getByRole('link', { name: 'Lab', exact: true })
+  const wide = { width: 1440, height: 900 }
+  const phone = { width: 390, height: 844 }
+  await attach(page, chainAfter())
+
+  // In the other headers; on /swap from 1024 px up (D-128).
   for (const path of ['/activity', '/maker', '/xray', '/lab']) {
     await page.goto(path)
     for (const size of [wide, phone]) {

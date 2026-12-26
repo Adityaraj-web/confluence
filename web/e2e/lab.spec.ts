@@ -14,7 +14,7 @@ import { VISITOR } from '../src/swap/calls.ts'
 import { frozenRecord as record } from '../test/fixtures/frozen.ts'
 import { STATES, type StateName } from '../test/fixtures/p304/lab-states.ts'
 import { swapLogs } from '../test/fixtures/swapLogs.ts'
-import { countShifts, footerBelow, hold, shifted } from './browser.ts'
+import { countShifts, footerBelow, hold, redrawn, shifted } from './browser.ts'
 import { serveFrozen } from './chain.ts'
 
 // No WebGL on this page, so without the config's software GL, as log.spec.ts.
@@ -537,7 +537,7 @@ test('test_P304_labColumns: with none to three makers, each control has its own 
     await state(page, name)
     for (const width of [1920, 1520, 1440, 1366, 1280, 1200, 1100, 1061, 1024, 820, 768, 701]) {
       await page.setViewportSize({ width, height: 800 })
-      await page.waitForTimeout(150)
+      await redrawn(page, '#tank')
       const seen = await page.evaluate(() => {
         const box = (e: Element) => {
           const { left, right, top, bottom } = e.getBoundingClientRect()
@@ -599,8 +599,8 @@ test('test_P304_keyboard: on /lab, every control is reached in order, shows wher
   await built(page, '/lab')
   await expect(page.locator('#tank')).toBeVisible()
   expect(await tabbed(page, 30)).toEqual([
-    'Confluence, home', 'Home', 'Swap', 'Activity', 'Maker', 'Lab', 'GitHub', 'lamt', 'Amount to swap', 'Add a maker', 'depth',
-    'stock-1', 'Take out the maker', 'rlim', 'Known risks', 'Contracts',
+    'Confluence, home', 'Home', 'Swap', 'Activity', 'Maker', 'Lab', 'Docs', 'GitHub', 'lamt', 'Amount to swap', 'Add a maker', 'depth',
+    'stock-1', 'Take out the maker', 'rlim', 'Docs', 'Known risks', 'Contracts',
   ])
   await expect(slider(page, 'ramt')).toHaveAttribute('aria-valuetext', '1,000 mUSDC')
   await expect(slider(page, 'depth')).toHaveAttribute('aria-valuetext', '2,500 mMUMB to give')
@@ -636,7 +636,7 @@ test('test_P304_noSidewaysScroll: /lab from 320 to 1920 px, in every state, and 
     await state(page, name, PHONE)
     for (const width of [320, 360, 390, 430, 700, 701, 768, 1024, 1060, 1061, 1280, 1440, 1520, 1920]) {
       await page.setViewportSize({ width, height: 800 })
-      await page.waitForTimeout(100)
+      await redrawn(page, '#tank')
       const out = await page.evaluate(() => [...document.body.querySelectorAll<HTMLElement>('*')]
         .filter((e) => e instanceof HTMLElement && e.getClientRects().length > 0)
         .filter((e) => e.getBoundingClientRect().right > innerWidth + 0.5 || e.getBoundingClientRect().left < -0.5 ||

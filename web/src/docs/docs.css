@@ -1,0 +1,48 @@
+/* /docs, from docs/design/p3-05-docs.html. The frame and the heading are the activity page's; here the map and its
+   stops, the three rules, the ways in, and what to know first. */
+@import "../activity/activity.css";
+
+#docs .chart{position:relative;margin-top:clamp(10px,2vh,22px)}
+#map{display:block;width:100%;overflow:visible}
+#docs .stops{list-style:none;margin:0;padding:0}
+#docs .stops button[data-i]{position:absolute;transform:translateX(-50%);display:flex;align-items:center;gap:9px;white-space:nowrap;min-height:40px;padding:4px 12px 4px 5px;background:var(--land);border-color:var(--line);border-radius:22px;font-size:16px}
+#docs .stops i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--foam);display:grid;place-items:center;font:700 15px/1 var(--road);padding-top:2px}
+#docs .stops button[data-i]:hover{background:var(--land);color:var(--ink);border-color:var(--ink)}
+#docs .stops button[aria-pressed=true]{background:var(--ink);color:var(--foam);border-color:var(--ink)}
+#docs .stops button[aria-pressed=true] i{background:var(--foam);color:var(--ink)}
+.stop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:10px clamp(40px,6vw,110px);margin-top:18px;min-height:148px;align-items:start}
+.stop h2{font-size:clamp(30px,2.9vw,42px);line-height:1.06} .stop p{margin-top:9px;font-size:18px;max-width:31em}
+#docs .adr{margin:0;font-size:16px;width:100%}
+#docs .adr div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0 18px;border-top:1px solid var(--line);align-items:center;min-height:44px}
+.adr dt{font-weight:650} .adr dd{margin:0;color:var(--ink-2);font-variant-numeric:tabular-nums}
+/* The clipboard refused: the whole address, on a line of its own, to be selected. */
+#docs .adr div.whole{padding:6px 0} #docs .adr div.whole dd:first-of-type{grid-row:2;grid-column:1/-1;overflow-wrap:anywhere}
+#docs .adr div.whole dd:last-of-type{grid-row:1;grid-column:-2}
+#docs .copy{border:0;min-height:40px;padding:6px 0 3px;font-weight:500;font-size:15px;text-decoration:underline;text-underline-offset:.22em;min-width:3.6em;text-align:right}
+#docs .copy:hover{background:none;color:var(--ink);text-decoration-thickness:2px}
+
+#docs .rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px clamp(30px,4vw,72px);margin-top:clamp(48px,7vh,76px)}
+.sketch{display:block;width:100%;height:190px}
+.rules h2,.ways h2,.end h2{font-size:clamp(30px,2.7vw,40px);line-height:1.05}
+.rules h2{margin-top:16px} .rules p{margin-top:8px;max-width:24em} .rules a,.ways a.go{font-weight:650} .rules p+p,#docs .more{margin-top:10px}
+
+#docs .ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px clamp(30px,4vw,72px);margin-top:clamp(56px,8vh,92px)}
+.ways ol,.end ul{list-style:none;margin:16px 0 0;padding:0}
+.ways li,.end li{border-top:1px solid var(--line);padding:11px 0 9px;font-size:17px;line-height:1.45} .ways li b{font-weight:650;display:block}
+#code{margin:16px 0 0;background:var(--ink);color:var(--foam);font:500 13.5px/1.6 ui-monospace,Menlo,Consolas,monospace;padding:16px 18px;border-radius:3px;overflow-x:auto;white-space:pre}
+.under{display:flex;justify-content:space-between;gap:14px;align-items:baseline;font-size:16px;color:var(--ink-2)}
+.end{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:44px clamp(40px,6vw,110px);margin-top:clamp(56px,8vh,92px)}
+#docs .end .adr{margin-top:16px}
+
+@media (max-width:1060px){
+  #docs .rules,#docs .ways{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .stop,.end{grid-template-columns:minmax(0,760px)} .stop{min-height:0}
+  #docs .stops{display:grid;margin-top:8px}
+  #docs .stops button[data-i]{position:static;transform:none;width:100%;border:0;border-top:1px solid var(--line);border-radius:0;min-height:48px;font-size:17px;padding:4px 6px}
+  .stops .stop{margin:0;padding:12px 6px 18px}
+}
+@media (max-width:700px){
+  #docs .rules,#docs .ways{grid-template-columns:minmax(0,1fr)} .sketch{height:170px}
+  #docs .adr div{grid-template-columns:minmax(0,1fr) auto;padding:4px 0} .adr dd{grid-row:2}
+  #code{font-size:12.5px}
+}

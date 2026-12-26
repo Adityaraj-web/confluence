@@ -279,8 +279,8 @@ async function tabbed(page: Page, stops: number) {
   }
   return seen
 }
-const NAV = ['Confluence, home', 'Home', 'Swap', 'Activity', 'Maker', 'Lab', 'GitHub']
-const FOOT = ['Known risks', 'Contracts']
+const NAV = ['Confluence, home', 'Home', 'Swap', 'Activity', 'Maker', 'Lab', 'Docs', 'GitHub']
+const FOOT = ['Docs', 'Known risks', 'Contracts']
 
 test('test_P303_keyboard: every control is reached in order, shows where the focus is and works', async ({ page }) => {
   await open(page, '/activity')

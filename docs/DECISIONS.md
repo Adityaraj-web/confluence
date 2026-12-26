@@ -1187,3 +1187,85 @@ While there was nothing to draw, the page was short, so the footer was on the sc
 - **Checked before it was recorded:** the port, given the pool and the maker as the chain held them one block before, equals the chain to the wei, and so does `ConfluenceLens.quote` at that block.
 - **[VERIFY] 7:** `/xray` and `/lab` open on the preview without a trailing slash.
 - **No test changes with the record** (D-134): those with exact figures read the frozen copy. The new swap's trace and lab state were held to the same assertions once, by hand.
+
+## D-170 P3-05: one docs page, mostly drawn (Dec 25, 2026; Adityaraj left the choice open)
+
+One page, `/docs`, drawn from the swap of 21 December, so that a visitor from a post stays on the site. Depth stays on GitHub.
+
+## D-171 P3-05: no new analytics (Dec 25, 2026; Adityaraj)
+
+`/activity` already shows the swaps, the maker's share and the gain. No visitor counting either.
+
+## D-172 P3-05: the README describes the current version only (Dec 25, 2026; Adityaraj)
+
+With a short last part, "Initially built at ETHGlobal Mumbai". The v1 text is not copied to another file: it is whole at the tag `v1-hackathon`, and the README links there.
+
+## D-173 P3-05: the film is made by a script (Dec 25, 2026; Adityaraj)
+
+From the live site, with captions under the picture and no voice or music. The file is not committed.
+
+## D-174 P3-05: "Docs" in the header only where there is room (Dec 25, 2026)
+
+In the footer everywhere. Not in the header of `/swap` (51 px were left before it) or Home (D-131).
+
+## D-175 P3-05: `/docs` may be 85,000 B of JavaScript (Dec 25, 2026; Adityaraj, at the plan)
+
+The spec said 80,000. Its figure came from a prototype without the page's own code: React, the shared frame and the addresses alone are about 72,700 B, and a prototype with the reference's own drawing code came to 77,992, and 78,006 with the links. No other limit changes.
+
+## D-176 P3-05: where the build differs from the reference, and the spec's readings (Dec 25, 2026; Adityaraj, at the plan)
+
+The reference is not edited.
+
+- **The upper stops** stand above the highest bank across their own width, and at least 8 px from one another. In the reference, from 1061 to about 1095 px "The guard" and "The maker" overlap by up to 5 px, and from 1061 to about 1240 px "The hook" reaches up to 4 px into the maker's water.
+- **The Universal Router** is written `0xEf74…Eaf3`, as `shortAddress` writes every address. The reference has five characters at the end.
+- **"No label on the water"** means the stop buttons. Up to 1060 px the numbered discs stand on the water, as in the reference.
+- **"The widths' ratio is the swap's split within 3 points"** is held by the mean width along the island (worst 2.5, at 283 px). At one x the banks' wobble, which does not scale down on a phone, gives up to 7.5.
+- **The amounts on the water** show above 1060 px only, as in the reference; the chart's name carries 1,000 and 991.55.
+- **The map is as tall as its lowest stop.** "The pool" reaches past the drawing, and in the reference onto the contracts under it (found at 1061 px by `test_P305_layout`). The words below start 18 px under it.
+- **"Docs" is in all seven footers,** as the spec says. The reference's footer has none.
+- **The two splitters' addresses** are read in `web/src/docs/stops.ts` from `deployments/unichain.json`: `chain/constants.ts` has neither, and adding them there would grow every page (P3-04's carry-over).
+- **Files beyond the spec's list:** `activity/Frame.tsx`, `swap/SwapView.tsx`, `page/Sea.tsx` (links), `page/Scene.tsx` (the plate), the swap page's model (the waiting lines), `package.json` (the film script) and the tests.
+
+## D-177 P3-05: the first rule's sentence (Dec 25, 2026; Adityaraj, at the plan)
+
+"The best split leaves the maker and the pool at the same price, until one reaches its limit." The reference stops at "price", which holds only while no limit binds. Its other sentences stay.
+
+## D-178 P3-05: the README's contract commands are not re-run (Dec 25, 2026; Adityaraj, at the plan)
+
+The spec said each command in "Run it" is run. No forge runs for this spec. The two contract commands are copied as CLAUDE.md has them; the evidence names the last full run (393 passed, at `7d23281`, P2-03, in `docs/PROGRESS.md`) and shows `git diff 7d23281 HEAD -- contracts`: P3-02's faucet folder and its own profile, nothing in `src`, `test`, `script` or `lib`. Every web command in the README is run.
+
+## D-179 P3-05: a browser test that measures a redrawn drawing waits for the redraw (Dec 25, 2026; Adityaraj)
+
+`redrawn(page, drawing)` in `web/e2e/browser.ts` waits until the drawing's `viewBox` is as wide as the drawing on screen, and fails if that never happens. It replaces a fixed wait after a resize in `test_P304_labColumns` and both `test_P304_noSidewaysScroll`, and the docs layout test uses it. `test_P304_labColumns` had failed on unchanged code; the cause was reproduced to the digit (`docs/evidence/p3-05-docs-film.md`). No assertion, tolerance or width changed.
+
+## D-180 P3-05: where `/swap` says a long wait on a low window (Dec 25, 2026)
+
+At `(min-width: 1141px) and (max-height: 800px)` (two columns, and the line under the button below the fold) "Still waiting." and "Nothing showing? Open your wallet." are the alert, over the gain sentence, and leave the line under the button, so a screen reader hears them once. If an alert is already there it stays, and the wait keeps its place under the button. On the page as built no alert can stand during such a wait: the only one possible needs no wallet, and a swap cannot be waiting without one. That case is tested in the model alone.
+
+## D-181 P3-05: the film is made after the merge (Dec 26, 2026; Adityaraj)
+
+From the live site, so that it shows the finished pages: before the merge no header or footer there has "Docs", and `/docs` is not there. Its evidence and the README's link to it come in a small second PR. This branch has the script, the shot list, the stills and two trial shots. The trial shots are not the film.
+
+## D-182 P3-05: what a shot does with an answer from the chain (Dec 26, 2026; Adityaraj, at the plan and at C3)
+
+The spec had every answer arrive before its shot starts. A press inside a shot (the rehearsal, the lab's check) asks during it. The answer is fetched at once and handed to the page unchanged, 0.8 s of film after the page asked, or not at all; what the page asks next is served in the same frame. So the wait in the film does not depend on the network, and the evidence gives what each really took. A shot whose page says that Unichain did not answer is thrown away.
+
+## D-183 P3-05: the film's frames are JPEG (Dec 26, 2026; Adityaraj, at the plan)
+
+Quality 95. On Home's hero a frame took 1.2 s as JPEG and 2.7 s as PNG, and the film is H.264 4:2:0 either way.
+
+## D-184 P3-05: stills before the film (Dec 26, 2026; Adityaraj)
+
+`pnpm --dir web film --stills`, not in the spec: the first, middle and last frame of each shot with its caption strip, one sheet of all 24, and the frames where something is pressed, in `web/screenshots/film/` (not committed).
+
+## D-185 P3-05: where the film's shots start (Dec 26, 2026; accepted with C3's first half)
+
+At 1280x640 not everything a caption speaks of is in the first window. Shots 2, 3, 4, 6 and 7 start scrolled; 4, 6 and 7 start below the site's header. Nothing on the page is resized or hidden for this; only the river's debug panels and the line they come with are hidden (the spec's "What was measured", 3).
+
+## D-186 P3-05: two of the film's captions (Dec 26, 2026; Adityaraj)
+
+Shot 1: "A pool and a market maker fill one swap together." (was "One swap, fed by two waters."). Shot 3: "Too far from the opening price, the maker refuses." (was "The maker sets the limits."). The spec's table, `shots.ts` and `test_P305_shots` changed together. The pages' own headings are unchanged.
+
+## D-187 P3-05: the film does not show the site's footer (Dec 26, 2026; Adityaraj)
+
+In shot 7's first frames the caption's strip cut it in half. The footer is made see-through, not removed, so no page is any shorter and no shot's scroll changes. This amends the last sentence of D-185.

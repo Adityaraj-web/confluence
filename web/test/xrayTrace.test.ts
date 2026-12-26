@@ -1,7 +1,7 @@
 // The traces of the recorded swaps, as committed, and four made by drpc's debug_traceCall for states that never happened
 // (test/fixtures/p304/make.ts). The recorded swaps' figures are compared with the frozen record.
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
 import { toFunctionSelector, toEventSelector } from 'viem'
 import dep from '../../deployments/unichain.json' with { type: 'json' }
@@ -270,17 +270,20 @@ describe('test_P304_noTrader', () => {
   // The first swap was sent by the deployer, who is also the maker.
   const deployer = dep.deployer.slice(2).toLowerCase()
   const KEEP = new Set(['type', 'from', 'to', 'input', 'output', 'gasUsed', 'error', 'logs', 'calls'])
+  /** Every committed trace, not only the frozen seven: `history` adds one with each swap. */
+  const committed = readdirSync(new URL('../public/traces/', import.meta.url)).map((name) => name.replace(/\.json$/, ''))
 
   it('no committed trace holds a trader’s address or what gives it back; the marker stands in its place', () => {
-    for (const row of ROWS) {
-      const text = readFileSync(new URL(`../public/traces/${row.tx}.json`, import.meta.url), 'utf8').toLowerCase()
-      assert.ok(!text.includes(trader), `${row.tx}: the demo trader`)
-      if (row.tx === noMaker.tx) assert.ok(!text.includes(deployer), `${row.tx}: the deployer`)
-      const traced = raw(row.tx)
-      assert.equal(traced.from, TRADER_MARK)
+    for (const row of ROWS) assert.ok(committed.includes(row.tx), `${row.tx}: no trace`)
+    for (const tx of committed) {
+      const text = readFileSync(new URL(`../public/traces/${tx}.json`, import.meta.url), 'utf8').toLowerCase()
+      assert.ok(!text.includes(trader), `${tx}: the demo trader`)
+      if (tx === noMaker.tx) assert.ok(!text.includes(deployer), `${tx}: the deployer`)
+      const traced = raw(tx)
+      assert.equal(traced.from, TRADER_MARK, `${tx}: its sender`)
       const walk = (c: RawCall) => {
-        for (const key of Object.keys(c)) assert.ok(KEEP.has(key), `${row.tx}: kept ${key}`)
-        if (c.to && BigInt(c.to) === 1n) assert.equal(c.input.slice(2 + 128), '0'.repeat(128), `${row.tx}: a signature`)
+        for (const key of Object.keys(c)) assert.ok(KEEP.has(key), `${tx}: kept ${key}`)
+        if (c.to && BigInt(c.to) === 1n) assert.equal(c.input.slice(2 + 128), '0'.repeat(128), `${tx}: a signature`)
         c.calls?.forEach(walk)
       }
       walk(traced)

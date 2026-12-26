@@ -79,8 +79,9 @@ export default function Scene({ geo, onScreen }: { geo: Geometry | null; onScree
     const row = y - top
     plates = (
       <>
+        {/* On a phone the first stands higher, clear of the plate that waits at the scene's top. */}
         {CAPTIONS.map(([where, text]) => (
-          <p className="cap" key={where} style={{ top: where * height - (geo.small ? 52 : 16) }}>{text}</p>
+          <p className="cap" key={where} style={{ top: where * height - (geo.small ? (where ? 52 : 68) : 16) }}>{text}</p>
         ))}
         <div className="gate" style={{
           top: gate - top,

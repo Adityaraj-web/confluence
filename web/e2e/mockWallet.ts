@@ -25,6 +25,8 @@ export class MockWallet {
   signed = 0
   /** A method whose prompt is turned down. */
   refuse: string | null = null
+  /** A method that is never answered: a wallet whose prompt nobody sees. */
+  silent: string | null = null
   /** Sent transactions stay pending until `land` is called. */
   slow = false
   private chain: Chain
@@ -56,8 +58,9 @@ export class MockWallet {
     }, { name, rdns })
   }
 
-  private answer(method: string, params?: unknown[]): { result?: unknown; code?: number } {
+  private answer(method: string, params?: unknown[]): Promise<never> | { result?: unknown; code?: number } {
     this.asked.push(method)
+    if (method === this.silent) return new Promise<never>(() => {})
     if (method === this.refuse) return { code: 4001 }
     if (method === 'eth_requestAccounts' || method === 'eth_accounts') return { result: this.accounts }
     if (method === 'eth_chainId') return { result: this.chainId }

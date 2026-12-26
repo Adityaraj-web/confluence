@@ -183,5 +183,5 @@ test('test_P301_footer: the closing line, the two links and the pause button, an
   await open(page)
   const footer = page.locator('footer')
   expect((await footer.innerText()).split(/\n+/).map((l) => l.trim()).filter(Boolean).join(' ').replace(/\s+/g, ' '))
-    .toBe('Two waters, one swap, nothing left over Source on GitHub Known risks Pause the water')
+    .toBe('Two waters, one swap, nothing left over Docs Source on GitHub Known risks Pause the water')
 })
