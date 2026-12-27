@@ -1,15 +1,6 @@
 # Working loop with Claude Code
 
-This file is for us, the humans. It holds the kickoff steps and the prompts we paste into Claude Code.
-
-## At kickoff (hour 0)
-
-1. Create an empty public GitHub repo, `confluence`, and clone it on both laptops.
-2. Copy this whole folder in: `CLAUDE.md`, `docs/`, `.claude/`. Copy `docs/claude-settings.example.json` to `.claude/settings.json` (pre-approves forge, pnpm, make and git commands; blocks reading `.env`). Commit: `docs: project context`.
-3. Copy `.env.example` to `.env` (each teammate, with their own RPC key). Run `cast block-number --rpc-url $MAINNET_RPC_URL`, round down to a multiple of 100, and put the same `FORK_BLOCK` in both `.env` files and in DECISIONS D-01. Commit DECISIONS.
-4. Open Claude Code in the repo. Run `/context` and check that CLAUDE.md is listed under memory files.
-5. Re-read both prize pages; update `docs/PRIZES.md` if anything changed.
-6. T1 and T2 start F00 together (one laptop), then split.
+This file is for us, the humans. It holds the prompts we paste into Claude Code.
 
 ## The loop for every feature
 

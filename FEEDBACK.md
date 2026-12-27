@@ -70,7 +70,7 @@ This is not a bug in v4; it follows from calling an external contract inside `be
 
 ### 7. Deployment from a script: the CREATE2 deployer (code comment in `Setup.s.sol`)
 
-For hook mining, a `forge script --broadcast` CREATE2 deploy goes through the deterministic factory, so that factory (not the script's `msg.sender`) is the deployer in the address maths. `Setup.s.sol` checks the mined address against the deployed one (`HookAddressMismatch`) and carries a comment about this. We do not know how many people would trip on it, but it is the kind of thing that is worth a note next to `HookMiner`.
+For hook mining, a `forge script --broadcast` CREATE2 deploy goes through the deterministic factory, so that factory (not the script's `msg.sender`) is the deployer in the address maths. [`Setup.s.sol`](https://github.com/Adityaraj-web/confluence/blob/v1-hackathon/contracts/script/Setup.s.sol) checks the mined address against the deployed one (`HookAddressMismatch`) and carries a comment about this. We do not know how many people would trip on it, but it is the kind of thing that is worth a note next to `HookMiner`.
 
 ## Smaller notes
 

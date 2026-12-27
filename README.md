@@ -118,9 +118,8 @@ Every known risk: [docs/THREATS.md](docs/THREATS.md).
 ## Where things are
 
 - [`contracts/`](contracts/): the contracts and their tests. `src/v1/` is the frozen hackathon code.
-- [`reference/`](reference/): the Python model the maths is checked against.
+- [`reference/`](reference/): the Python model the maths is checked against, and `reference/sdk/`, which builds the 1inch SDK test vectors.
 - [`web/`](web/): the site.
-- [`scripts/`](scripts/): v1's local demo, from the hackathon. `reference/sdk/` uses its packages.
 - [`deployments/`](deployments/): what is on chain.
 - [`docs/`](docs/): [design](docs/ARCHITECTURE.md), [gas](docs/GAS.md), [risks](docs/THREATS.md), [decisions](docs/DECISIONS.md) and [the log](docs/PROGRESS.md).
 - [`FEEDBACK.md`](FEEDBACK.md): what we found building with Uniswap.

@@ -1,13 +1,13 @@
 // V2-05: golden vectors for template T1, produced by the 1inch SDK (@1inch/swap-vm-sdk 0.4.0), never by our
 // Solidity. The guard args are packed with viem, as the SDK has no BandGuardV2 type.
-// Run from the repo root:  scripts/node_modules/.bin/tsx reference/sdk/gen_t1.ts
+// Run from the repo root:  pnpm --dir reference/sdk gen
 // Output: contracts/test/sdk-vectors/t1_sdk.json (kept out of contracts/test/vectors, which V200 asserts holds exactly
 // the five files reference/gen_vectors.py writes; sorted keys, no timestamps: byte-identical on rerun).
 import { writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { Address, AquaProgramBuilder, HexString, MakerTraits, Order, instructions } from "../../scripts/node_modules/@1inch/swap-vm-sdk/dist/index.mjs";
-import { encodePacked, keccak256, type Address as Addr, type Hex } from "../../scripts/node_modules/viem/_esm/index.js";
+import { Address, AquaProgramBuilder, HexString, MakerTraits, Order, instructions } from "@1inch/swap-vm-sdk";
+import { encodePacked, keccak256, type Address as Addr, type Hex } from "viem";
 
 const { ExtructionArgs, extruction } = instructions.extruction;
 

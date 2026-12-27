@@ -10,14 +10,14 @@ Build in this order. A feature starts only when the features it depends on are D
 | F03 | PoolPriceBand extruction (no router changes) | T2 | F02 | Done | Must (1inch) |
 | F04 | Pool, seed position and hook skeleton (pool-only swaps) | T1 | F01 | Done | Must |
 | F05 | Aqua leg inside the hook (phase 1, hint) | T1 + T2 | F03, F04 | Done | **Hour-8 gate** |
-| F05-ALT | Router-level split fallback | T1 + T2 | F03, F04 | Todo | Only if F05 misses hour 8 |
+| F05-ALT | Router-level split fallback | T1 + T2 | F03, F04 | Dropped (F05 passed) | Only if F05 misses hour 8 |
 | F06 | Safety: try/catch unwind and skip cases | T1 | F05 | Done | Must |
 | F07 | Off-chain quoter | T2 | F05 | Done | Must (demo) |
 | F08 | Invariant and fuzz tests | T1 | F06 | Done | Should |
 | F09 | Setup and demo runner scripts | T2 | F05, F07 | Done | Must (demo) |
 | F10 | Demo web app | Both | F09 | Done for v1 (tag `v1-hackathon`); retired by P3-01 (D-60) | Should |
-| F11 | Submission pack: README, FEEDBACK.md, video | Both | F09 | In progress (README and FEEDBACK.md written, links verified; video, Uniswap form and partner prizes pending) | Must (prizes) |
-| F12 | On-chain bounded search (phase 2) | T2 | F06 | Todo | Stretch |
+| F11 | Submission pack: README, FEEDBACK.md, video | Both | F09 | Closed (v1 was submitted on Nov 7, 2026) | Must (prizes) |
+| F12 | On-chain bounded search (phase 2) | T2 | F06 | Dropped (superseded by V2-07) | Stretch |
 
 ## Parallel tracks
 

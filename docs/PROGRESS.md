@@ -667,3 +667,8 @@ Entry format:
 - **Checks:** unit 534; typecheck, lint clean; `docs`, `lab`, `xray` browser files 37 of 37. `web/src` unchanged.
 - **Carry over:** after a resize on `/xray`, `/lab` or `/docs`, a browser test waits with `redrawn` before it measures (D-179).
 - **Next:** Adityaraj pushes; the full suite runs on GitHub.
+
+## 2026-12-27 · cleanup · Adityaraj · chore/cleanup
+- **Done:** the hackathon leftovers and the v1 demo are removed; the v1 demo lives at the tag `v1-hackathon`. `reference/sdk/` has its own package (D-189).
+- **Checks:** web unit 534; typecheck, lint, build clean; `web/dist` byte-identical to the build before the first change (46 files); reference model 15 of 15; `t1_sdk.json` byte-identical; `forge build` successful. `forge test` and the browser tests were not run.
+- **Next:** Adityaraj looks at the three commits and opens the PR.

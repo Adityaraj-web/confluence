@@ -1,0 +1,15 @@
+{
+  "name": "confluence-sdk-vectors",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "gen": "tsx gen_t1.ts"
+  },
+  "dependencies": {
+    "@1inch/swap-vm-sdk": "0.4.0",
+    "viem": "2.21.0"
+  },
+  "devDependencies": {
+    "tsx": "4.19.0"
+  }
+}
