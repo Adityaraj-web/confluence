@@ -12,7 +12,7 @@ optimizer_runs = 700
 # MAINNET_RPC_URL and FORK_BLOCK come from the repo-root .env. forge finds it by
 # searching parent directories from contracts/. FORK_BLOCK is read in tests with
 # vm.envUint, not set here.
-# Setup.s.sol (pulled forward from F09, D-21) writes ../deployments/local.json.
+# ../deployments is read-write since v1's Setup.s.sol (D-21, now at the tag v1-hackathon); unchanged.
 # ./out is read by P201Deploy.t.sol for each artifact's immutableReferences (D-52).
 fs_permissions = [{ access = "read-write", path = "../deployments" }, { access = "read", path = "./test/vectors" }, { access = "read", path = "./test/sdk-vectors" }, { access = "read", path = "./out" }]
 
