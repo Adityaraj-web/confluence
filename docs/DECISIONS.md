@@ -1273,3 +1273,7 @@ In shot 7's first frames the caption's strip cut it in half. The footer is made 
 ## D-188 P3-05: the film is for the X post only (Dec 26, 2026; Adityaraj)
 
 No YouTube upload, and no link to the film in the README. This changes D-173 (the film is still made by a script and not committed; it is used in one post on X) and D-181 (the second PR has the film's evidence and these docs, and no README link). `docs/demo-video-link.md` belongs to v1 and stays as it is.
+
+## D-189 Cleanup: the v1 demo lives at the tag v1-hackathon (Dec 27, 2026; Adityaraj)
+
+`scripts/` and `contracts/script/Setup.s.sol` are removed, with the hackathon's prize, demo and video files and five screenshot scripts in `web/e2e/`. They are at the tag `v1-hackathon`. `reference/sdk/` now installs its own packages (`@1inch/swap-vm-sdk` 0.4.0, viem 2.21.0, tsx 4.19.0; `pnpm --dir reference/sdk gen`), and `t1_sdk.json` is byte-identical. `@1inch/aqua-sdk`, pinned by D-04, is no longer installed by anything. `contracts/src/v1/`, `MockMUMB.sol` and every contract test stay. This removes `docs/demo-video-link.md`, which D-188 had left as it was. Older entries, specs and evidence are unchanged, so their paths are as of their date.
